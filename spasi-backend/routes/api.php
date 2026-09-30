@@ -14,11 +14,13 @@ use App\Http\Controllers\Api\AiController;
 |--------------------------------------------------------------------------
 */
 Route::prefix('v1')->group(function () {
-    
+
     // Autentikasi Publik
     Route::prefix('auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+        Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     });
 
     // Wilayah (Frontend butuh ini di awal untuk render peta Bogor dasar)
@@ -37,7 +39,7 @@ Route::prefix('v1')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
-    
+
     // Autentikasi Pengguna
     Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']); // Ambil profil user
@@ -60,8 +62,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // CORE FEATURE: Analisis & Sistem Pendukung Keputusan (SPK)
     Route::prefix('analysis')->group(function () {
         // Endpoint utama kalkulasi lokasi strategis
-        Route::post('/calculate', [AnalysisController::class, 'calculate']); 
-        
+        Route::post('/calculate', [AnalysisController::class, 'calculate']);
+
         // Riwayat Analisis User
         Route::get('/history', [AnalysisController::class, 'history']); // List riwayat user
         Route::get('/history/{id}', [AnalysisController::class, 'showHistory']); // Detail 1 riwayat
@@ -71,7 +73,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Integrasi AI (Gemini)
     Route::prefix('ai')->group(function () {
         // Kirim hasil kalkulasi, kembalikan teks rekomendasi/insight bisnis
-        Route::post('/insights', [AiController::class, 'generateInsight']); 
+        Route::post('/insights', [AiController::class, 'generateInsight']);
     });
 
 });
