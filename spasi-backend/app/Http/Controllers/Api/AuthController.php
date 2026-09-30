@@ -3,9 +3,86 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    //
+    /**
+     * Daftarkan pengguna baru.
+     */
+    public function register(Request $request)
+    {
+        // 1. Validasi input
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+        ]);
+
+        // 2. Buat user di database
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password), // Enkripsi password
+        ]);
+
+        // 3. Buat token Sanctum
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        // 4. Kembalikan response JSON
+        return response()->json([
+            'message' => 'Registrasi berhasil',
+            'data' => $user,
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+        ], 201);
+    }
+
+    /**
+     * Login pengguna.
+     */
+    public function login(Request $request)
+    {
+        // 1. Validasi input
+        $request->validate([
+            'email' => 'required|string|email',
+            'password' => 'required|string',
+        ]);
+
+        // 2. Cari user berdasarkan email
+        $user = User::where('email', $request->email)->first();
+
+        // 3. Cek apakah user ada dan password cocok
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'message' => 'Email atau password salah'
+            ], 401);
+        }
+
+        // 4. Buat token baru
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Login berhasil',
+            'data' => $user,
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+        ]);
+    }
+
+    /**
+     * Logout pengguna (Hapus token).
+     */
+    public function logout(Request $request)
+    {
+        // Hapus token yang sedang digunakan untuk request ini
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Logout berhasil'
+        ]);
+    }
 }
