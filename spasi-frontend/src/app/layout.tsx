@@ -31,6 +31,13 @@ export const metadata: Metadata = {
     "AI Consultant",
   ],
   authors: [{ name: "SPASI Team" }],
+  icons: {
+    icon: [
+      { url: "/favicon.webp", type: "image/webp" },
+    ],
+    shortcut: "/favicon.webp",
+    apple: "/favicon.webp",
+  },
 };
 
 export const viewport: Viewport = {
