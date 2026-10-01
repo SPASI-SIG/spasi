@@ -1,4 +1,5 @@
-import Link from "next/link";
+"use client";
+
 import Image from "next/image";
 import { KineticArrowButton } from "./KineticArrowButton";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
@@ -26,24 +27,22 @@ export function Footer() {
       </div>
 
       <div className="mx-auto w-full max-w-[1800px] px-6 py-20 sm:px-12 lg:px-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 lg:gap-16 items-center">
-          <div className="md:col-span-6">
-            <div className="flex items-center">
-              <Image
-                src="/images/spasi-logo.webp"
-                alt="Logo SPASI — Pintar Lokasi Raih Potensi"
-                width={320}
-                height={140}
-                className="h-16 sm:h-20 lg:h-24 w-auto object-contain mix-blend-multiply"
-              />
-            </div>
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-12">
+          <div className="flex items-center">
+            <Image
+              src="/images/spasi-logo.webp"
+              alt="Logo SPASI — Pintar Lokasi Raih Potensi"
+              width={320}
+              height={140}
+              className="h-16 sm:h-20 lg:h-24 w-auto object-contain mix-blend-multiply"
+            />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="space-y-4">
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900">
               Navigasi Platform
             </p>
-            <ul className="mt-5 space-y-3 text-sm text-slate-600">
+            <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-600">
               <li>
                 <a href="#solusi" className="hover:text-blue-600 transition-colors">
                   Fitur Unggulan
@@ -63,24 +62,6 @@ export function Footer() {
                 <a href="#faq" className="hover:text-blue-600 transition-colors">
                   Tanya Jawab (FAQ)
                 </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
-            <p className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900">
-              Akses &amp; Layanan
-            </p>
-            <ul className="mt-5 space-y-3 text-sm text-slate-600">
-              <li>
-                <Link href="/login" className="hover:text-blue-600 transition-colors">
-                  Masuk Akun Pengguna
-                </Link>
-              </li>
-              <li>
-                <Link href="/register" className="hover:text-blue-600 transition-colors">
-                  Registrasi Pengguna Baru
-                </Link>
               </li>
             </ul>
           </div>

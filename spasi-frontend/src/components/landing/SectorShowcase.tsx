@@ -93,7 +93,7 @@ export function SectorShowcase() {
   };
 
   return (
-    <section ref={sectionRef} id="sektor-usaha" className="bg-white py-24 sm:py-32 lg:py-40">
+    <section ref={sectionRef} id="sektor-usaha" className="bg-white py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">

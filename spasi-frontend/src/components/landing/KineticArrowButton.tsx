@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import React from "react";
+import React, { useRef } from "react";
+import { useCircularTransition } from "@/components/providers/CircularTransitionProvider";
 
 interface KineticArrowButtonProps {
   href: string;
@@ -53,14 +56,30 @@ export function KineticArrowButton({
   className = "",
   onClick,
 }: KineticArrowButtonProps) {
+  const bubbleRef = useRef<HTMLSpanElement>(null);
+  const { navigateWithCircle } = useCircularTransition();
+
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (onClick) onClick();
+
+    if (href.startsWith("/login") || href.startsWith("/register")) {
+      e.preventDefault();
+      const rect = bubbleRef.current?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : e.clientX || window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : e.clientY || window.innerHeight / 2;
+      navigateWithCircle(href, { x, y }, { direction: "forward" });
+    }
+  };
+
   return (
     <Link
       href={href}
-      onClick={onClick}
+      onClick={handleClick}
       className={`group relative inline-flex items-center justify-center rounded-full font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
     >
       <span>{children}</span>
       <span
+        ref={bubbleRef}
         aria-hidden="true"
         className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full transition-colors duration-200 ${bubbleSizes[size]} ${bubbleVariantClasses[variant]}`}
       >

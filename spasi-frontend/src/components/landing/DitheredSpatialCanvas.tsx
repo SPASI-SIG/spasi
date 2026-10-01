@@ -123,16 +123,19 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
 
             if (centerDist < 145) {
               const alpha = Math.min(0.85, 0.25 + intensity * 0.4);
-              ctx.fillStyle = `rgba(37, 99, 235, ${Math.round(alpha * 100) / 100})`;
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = "#2563EB";
               ctx.fillRect(px, py, dotSize, dotSize);
             } else if (intensity > 0.3) {
               const alpha = Math.min(0.45, 0.12 + intensity * 0.25);
-              ctx.fillStyle = `rgba(148, 163, 184, ${Math.round(alpha * 100) / 100})`;
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = "#94A3B8";
               ctx.fillRect(px, py, dotSize, dotSize);
             }
           }
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const renderLoop = () => {

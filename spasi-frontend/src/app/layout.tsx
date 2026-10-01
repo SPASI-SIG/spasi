@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { CircularTransitionProvider } from "@/components/providers/CircularTransitionProvider";
+import "@fontsource/iosevka/400.css";
+import "@fontsource/iosevka/600.css";
 import "./globals.css";
 
 const clashDisplay = localFont({
@@ -56,15 +59,10 @@ export default function RootLayout({
       lang="id"
       className={`scroll-smooth ${archivo.variable} ${clashDisplay.variable}`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `if('scrollRestoration' in history){history.scrollRestoration='manual';}window.addEventListener('load',function(){window.scrollTo(0,0);});`,
-          }}
-        />
-      </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        <CircularTransitionProvider>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </CircularTransitionProvider>
       </body>
     </html>
   );

@@ -30,7 +30,7 @@ const STEPS = [
 
 export function WorkflowSection() {
   return (
-    <section id="metodologi" className="bg-slate-50 py-24 sm:py-32 lg:py-36">
+    <section id="metodologi" className="bg-slate-50 py-24 sm:py-32 lg:py-36 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">

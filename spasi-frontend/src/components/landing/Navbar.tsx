@@ -9,6 +9,7 @@ export function Navbar() {
     <header className="fixed top-0 left-0 right-0 z-50 w-full pointer-events-none">
       <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between px-6 py-4 sm:px-12 sm:py-6 lg:px-20">
         <Link
+          id="navbar-logo"
           href="/"
           className="pointer-events-auto flex items-center rounded-2xl bg-white border border-slate-200/80 px-4 py-2 sm:px-5 sm:py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
