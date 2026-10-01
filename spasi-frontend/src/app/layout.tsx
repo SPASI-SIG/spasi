@@ -49,6 +49,13 @@ export default function RootLayout({
       lang="id"
       className={`scroll-smooth ${archivo.variable} ${clashDisplay.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if('scrollRestoration' in history){history.scrollRestoration='manual';}window.addEventListener('load',function(){window.scrollTo(0,0);});`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>

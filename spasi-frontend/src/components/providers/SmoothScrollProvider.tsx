@@ -11,8 +11,15 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      window.scrollTo(0, 0);
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.6,
@@ -27,6 +34,19 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     lenisRef.current = lenis;
     document.documentElement.classList.add("lenis");
 
+    lenis.scrollTo(0, { immediate: true });
+
+    const handleReset = () => {
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true });
+    };
+
+    if (document.readyState === "complete") {
+      handleReset();
+    } else {
+      window.addEventListener("load", handleReset, { once: true });
+    }
+
     function raf(time: number) {
       lenis.raf(time);
       requestAnimationFrame(raf);
@@ -35,6 +55,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     const rafId = requestAnimationFrame(raf);
 
     return () => {
+      window.removeEventListener("load", handleReset);
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
