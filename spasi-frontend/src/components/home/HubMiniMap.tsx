@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
 import { Crosshair } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
-import { FEASIBILITY_PALETTE } from "@/lib/feasibility";
 import type { RecentAnalysis } from "@/types/home";
-import type { FeasibilityClassification } from "@/types/spatial";
+import { ScoreMarker } from "@/components/ui/score-marker";
+import { MapLegend } from "./MapLegend";
 
 export const CARTO_API_KEY =
   process.env.NEXT_PUBLIC_CARTO_API_KEY ?? "cb1_4n9g_1_45fdd3ddc004a3d8acdd2000";
@@ -18,68 +19,46 @@ interface HubMiniMapProps {
   bottomPadding?: number;
 }
 
-function createPinIcon(
-  item: RecentAnalysis,
-  isSelected: boolean
-) {
-  const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
-  const scoreFormatted = item.score.toFixed(1);
-  const shortTitle = item.title.split("—")[0].trim();
+function getAccentColor(): string {
+  if (typeof window === "undefined") return "rgb(37, 99, 235)";
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  if (!raw) return "rgb(37, 99, 235)";
+  return raw.includes(" ") ? `rgb(${raw.split(/\s+/).join(", ")})` : raw;
+}
+
+function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
+  const html = renderToStaticMarkup(
+    <ScoreMarker
+      score={item.score}
+      classification={item.classification}
+      title={item.title}
+      variant={isSelected ? "callout" : "compact"}
+    />
+  );
 
   if (isSelected) {
-    // Unified selected marker callout element at the coordinates (no duplicate popup)
     return L.divIcon({
-      className: "custom-map-pin-active",
-      iconSize: [260, 40],
-      iconAnchor: [130, 40],
-      html: `
-        <div style="height: 40px; display: flex; align-items: center; justify-content: center;">
-          <div data-testid="mini-hud-pill" class="mini-hud-pill relative flex items-center gap-2 rounded-full bg-text-primary px-3.5 py-1.5 text-white shadow-hud border border-white/20 cursor-pointer select-none">
-            <span style="height: 7px; width: 7px; border-radius: 9999px; background: ${palette.dot}; display: inline-block; flex-shrink: 0;"></span>
-            <span class="font-semibold text-[13px] text-white max-w-[110px] truncate" title="${item.title}">${shortTitle}</span>
-            <span class="text-white/40 text-[13px] leading-none">·</span>
-            <span class="font-semibold text-[13px] tabular-nums text-white">${scoreFormatted}<span class="text-[13px] text-white/60 font-normal">/100</span></span>
-            <span class="text-white/40 text-[13px] leading-none">·</span>
-            <span class="text-[13px] font-semibold px-2 py-0.5 rounded-full ${palette.badge}">${item.classification}</span>
-            <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-text-primary border-r border-b border-white/20 pointer-events-none"></div>
-          </div>
-        </div>
-      `,
+      className: "custom-map-pin-active !bg-transparent !border-0",
+      iconSize: [280, 52],
+      iconAnchor: [140, 52],
+      html,
     });
   }
 
-  // Inactive unselected marker pill
   return L.divIcon({
-    className: "custom-map-pin",
-    iconSize: [64, 40],
-    iconAnchor: [32, 20],
-    html: `
-      <div style="height: 40px; width: 64px; display: flex; align-items: center; justify-content: center;">
-        <div style="
-          background: #FFFFFF;
-          border: 1px solid #E4E7EC;
-          color: #101828;
-          box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
-          border-radius: 9999px;
-          padding: 3px 8px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          font-family: inherit;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-        ">
-          <span style="height: 6px; width: 6px; border-radius: 9999px; background: ${palette.dot}; display: inline-block; flex-shrink: 0;"></span>
-          <span style="font-variant-numeric: tabular-nums;">${scoreFormatted}</span>
-        </div>
-      </div>
-    `,
+    className: "custom-map-pin !bg-transparent !border-0",
+    iconSize: [64, 36],
+    iconAnchor: [32, 18],
+    html,
   });
 }
 
-export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding = 0 }: HubMiniMapProps) {
+export default function HubMiniMap({
+  items,
+  selectedId,
+  onSelect,
+  bottomPadding = 0,
+}: HubMiniMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
@@ -120,11 +99,29 @@ export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding 
         attributionControl: false,
       });
 
-      // CartoDB Positron: neutral clean map with CARTO API key
+      // 1. Base layer: CartoDB Positron nolabels
       L.tileLayer(
-        `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+        `https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
         {
           maxZoom: 19,
+        }
+      ).addTo(map);
+
+      // 2. Labels pane with CSS filter toward text-tertiary and below markerPane (zIndex 350)
+      if (!map.getPane("labelsPane")) {
+        const labelsPane = map.createPane("labelsPane");
+        labelsPane.style.zIndex = "350";
+        labelsPane.style.pointerEvents = "none";
+        labelsPane.style.filter = "contrast(85%) opacity(0.85)";
+      }
+
+      // 3. Overlay labels layer (minZoom: 10)
+      L.tileLayer(
+        `https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+        {
+          pane: "labelsPane",
+          maxZoom: 19,
+          minZoom: 10,
         }
       ).addTo(map);
 
@@ -133,7 +130,7 @@ export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding 
 
     const map = mapInstanceRef.current;
 
-    // Bersihkan marker lama
+    // Clear old markers
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current.clear();
 
@@ -162,8 +159,8 @@ export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding 
 
     if (bounds.isValid()) {
       map.fitBounds(bounds.pad(0.25), {
-        paddingTopLeft: [48, 48],
-        paddingBottomRight: [48, 88],
+        paddingTopLeft: [80, 80],
+        paddingBottomRight: [80, 80 + bottomPadding],
         maxZoom: 13,
       });
     }
@@ -193,12 +190,13 @@ export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding 
     }
 
     if (selectedItem) {
+      const accentColor = getAccentColor();
       // Solid accent buffer circle (1.5px solid border, 12% fill)
       radiusCircleRef.current = L.circle(selectedItem.coordinates, {
         radius: selectedItem.radius_meters,
-        color: "#2563EB",
+        color: accentColor,
         weight: 1.5,
-        fillColor: "#2563EB",
+        fillColor: accentColor,
         fillOpacity: 0.12,
         interactive: false,
       }).addTo(map);
@@ -237,21 +235,24 @@ export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding 
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-border bg-canvas shadow-sm">
+    <div className="relative h-full w-full overflow-hidden rounded-card border border-border bg-canvas shadow-sm">
       {/* 1. Map Viewport */}
       <div className="absolute inset-0 z-0 h-full w-full">
         <div ref={mapContainerRef} className="h-full w-full" />
       </div>
 
-      {/* 2. Top-Right Fit Bounds 40x40 Control */}
+      {/* 2. Map Legend (bottom-left) */}
+      <MapLegend />
+
+      {/* 3. Top-Right Fit Bounds 40x40 Control */}
       <button
         type="button"
         onClick={handleFitBounds}
-        className="pointer-events-auto absolute right-4 top-4 z-20 flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-canvas active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-canvas active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         title="Pusatkan seluruh pin"
         aria-label="Pusatkan seluruh pin"
       >
-        <Crosshair className="h-4 w-4" />
+        <Crosshair className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
