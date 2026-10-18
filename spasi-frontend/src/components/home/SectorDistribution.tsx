@@ -45,38 +45,44 @@ export function SectorDistribution({
   return (
     <Section aria-label="Distribusi Sektor" className="gap-3.5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-card-title text-text-primary">Distribusi Sektor</h2>
-        <p className="text-caption text-text-secondary">
-          Peringkat sektor {sectorDisplayName}:
+        <h2 className="text-section-heading text-text-primary">Distribusi Sektor</h2>
+        <p className="text-body text-text-secondary">
+          Peringkat sektor {sectorDisplayName}
         </p>
       </div>
 
-      {/* Headline Stat: ~40px font-semibold */}
-      <div className="text-[40px] leading-tight font-semibold tabular-nums text-text-primary">
+      {/* Headline Stat: 36px font-semibold */}
+      <div className="text-stat-numeral font-semibold tabular-nums text-text-primary leading-tight">
         #{rankDisplay}{" "}
-        <span className="text-[18px] font-normal text-text-secondary">
+        <span className="text-delta-line font-normal text-text-secondary">
           dari {sameSectorItems.length} lokasi
         </span>
       </div>
 
-      {/* Sector Locations Comparison with one shared tick at sector average */}
-      <div className="flex flex-col gap-3 pt-1">
+      {/* Sector Locations Comparison with single shared legend */}
+      <div className="flex flex-col gap-2 pt-1">
         <div className="flex items-center justify-between text-caption text-text-tertiary">
           <span>Lokasi Sektor</span>
-          <span className="font-medium text-text-secondary">
-            Rata-rata {formatScore(sectorAvg)}
+          <span className="font-medium text-text-secondary tabular-nums">
+            Rata-rata sektor {formatScore(sectorAvg)}
           </span>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
           {sameSectorItems.map((item) => {
             const isCurrent = item.analysis_id === selectedAnalysis.analysis_id;
             return (
-              <div key={item.analysis_id} className="space-y-1">
+              <div
+                key={item.analysis_id}
+                className={cn(
+                  "space-y-1 p-2 rounded-inner transition-colors",
+                  isCurrent ? "bg-accent-soft" : "bg-transparent"
+                )}
+              >
                 <div className="flex items-center justify-between text-label">
                   <span
                     className={cn(
-                      "break-words",
+                      "break-words truncate",
                       isCurrent
                         ? "font-semibold text-text-primary"
                         : "text-text-secondary font-medium"

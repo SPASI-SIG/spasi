@@ -27,26 +27,26 @@ export function ScoreBlock({ item, avgScore }: ScoreBlockProps) {
       : "text-tier-danger-text";
 
   return (
-    <Section aria-label="Skor dan Benchmark" className="p-6">
+    <Section aria-label="Skor dan Benchmark" className="gap-3 border-b-0 pb-4">
+      <h2 className="text-section-heading text-text-primary">Skor & Benchmark</h2>
+
       <div className={cn("p-5 rounded-inner border flex flex-col gap-3.5", palette.tintClass)}>
-        {/* Header with Title and Tier Chip */}
-        <div className="flex items-center justify-between">
-          <span className="text-[18px] font-semibold text-text-primary">Skor & Benchmark</span>
+        {/* 72px Numeral + /100 with Baseline-Bound Tier Chip */}
+        <div className="flex items-baseline justify-between gap-2 flex-wrap">
+          <div className="flex items-baseline gap-2">
+            <span className="text-kpi font-semibold tabular-nums text-text-primary leading-none">
+              {formatScore(item.score)}
+            </span>
+            <span className="text-kpi-unit text-text-tertiary">/100</span>
+          </div>
+
           <Chip variant="status" classification={item.classification} dot>
             {item.classification}
           </Chip>
         </div>
 
-        {/* 72px Numeral + /100 */}
-        <div className="flex items-baseline gap-2">
-          <span className="text-kpi font-semibold tabular-nums text-text-primary leading-none">
-            {formatScore(item.score)}
-          </span>
-          <span className="text-kpi-unit text-text-tertiary">/100</span>
-        </div>
-
-        {/* Delta 18/600 Tier Text */}
-        <p className={cn("text-[18px] font-semibold tabular-nums", tierTextClass)}>
+        {/* Delta 18/600 in Tier Text */}
+        <p className={cn("text-delta-line font-semibold tabular-nums", tierTextClass)}>
           {deltaFormatted}
         </p>
 

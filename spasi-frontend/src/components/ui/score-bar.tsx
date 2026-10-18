@@ -57,7 +57,7 @@ export function ScoreBar({
       </div>
 
       {/* Labels */}
-      {(showLabels || avg !== undefined) && (
+      {showLabels && (
         <div className="relative flex items-center justify-between text-caption text-text-tertiary tabular-nums font-medium pt-0.5">
           <span>0</span>
 

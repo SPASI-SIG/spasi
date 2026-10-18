@@ -10,6 +10,7 @@ export interface LocationListProps {
   items: RecentAnalysis[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  subtitle?: string;
 }
 
 const SECTOR_LABELS: Record<BusinessType, string> = {
@@ -18,13 +19,21 @@ const SECTOR_LABELS: Record<BusinessType, string> = {
   services: "Jasa",
 };
 
-export function LocationList({ items, selectedId, onSelect }: LocationListProps) {
+export function LocationList({ items, selectedId, onSelect, subtitle }: LocationListProps) {
   const displayItems = items.slice(0, 4);
 
   return (
     <Section aria-label="Daftar lokasi analisis" className="gap-3">
-      <h2 className="text-card-title text-text-primary">Lokasi Terkini</h2>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-section-heading text-text-primary">Lokasi Terkini</h2>
+        {subtitle && (
+          <p className="text-caption text-text-secondary [text-wrap:balance]">
+            {subtitle}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1">
         {displayItems.map((item) => {
           const isSelected = item.analysis_id === selectedId;
           const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
@@ -37,10 +46,10 @@ export function LocationList({ items, selectedId, onSelect }: LocationListProps)
               onClick={() => onSelect(item.analysis_id)}
               aria-current={isSelected ? "true" : undefined}
               className={cn(
-                "flex min-h-[56px] w-full items-center justify-between p-3 rounded-inner border transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "flex h-[52px] w-full items-center justify-between px-3 py-1.5 rounded-inner transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 isSelected
-                  ? "border-accent bg-accent-soft shadow-xs"
-                  : "border-border bg-surface hover:bg-canvas"
+                  ? "border border-accent bg-accent-soft shadow-xs"
+                  : "border border-transparent bg-transparent hover:bg-accent-soft/60"
               )}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -48,17 +57,17 @@ export function LocationList({ items, selectedId, onSelect }: LocationListProps)
                   className={cn("h-2 w-2 shrink-0 rounded-full", palette.dotClass)}
                   aria-hidden="true"
                 />
-                <div className="flex flex-col min-w-0">
+                <div className="flex flex-col min-w-0 justify-center">
                   <span
                     className={cn(
-                      "text-label leading-tight break-words",
+                      "text-label leading-tight truncate",
                       isSelected ? "font-semibold text-text-primary" : "font-medium text-text-primary"
                     )}
                   >
                     {item.title}
                   </span>
-                  <span className="text-caption text-text-tertiary leading-normal font-normal">
-                    {sectorLabel}
+                  <span className="text-caption text-text-tertiary leading-tight font-normal truncate">
+                    {sectorLabel} · {item.classification}
                   </span>
                 </div>
               </div>

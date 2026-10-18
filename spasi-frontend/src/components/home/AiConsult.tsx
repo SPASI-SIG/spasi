@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { HubOverview, RecentAnalysis } from "@/types/home";
@@ -15,30 +15,39 @@ export interface AiConsultProps {
 
 export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-
-  if (!selectedAnalysis || !overview) return null;
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
 
   const matchedAiSession =
-    overview.recent_ai_sessions.find(
-      (s) => s.analysis_id === selectedAnalysis.analysis_id
+    overview?.recent_ai_sessions.find(
+      (s) => s.analysis_id === selectedAnalysis?.analysis_id
     ) ??
-    overview.recent_ai_sessions[0] ??
+    overview?.recent_ai_sessions[0] ??
     null;
+
+  useEffect(() => {
+    if (textRef.current) {
+      setHasOverflow(textRef.current.scrollHeight > textRef.current.clientHeight);
+    }
+  }, [matchedAiSession?.last_reply_snippet]);
+
+  if (!selectedAnalysis || !overview) return null;
 
   return (
     <Section aria-label="Konsultasi AI Terkini" className="p-6">
       <div className="bg-accent-soft border border-blue-200/60 p-5 rounded-inner flex flex-col gap-3.5">
-        <h2 className="text-card-title text-text-primary">Konsultasi AI Terkini</h2>
+        <h2 className="text-section-heading text-text-primary">Konsultasi AI Terkini</h2>
 
         {matchedAiSession ? (
           <div className="flex flex-col gap-2.5">
             {/* Question wraps without truncation */}
-            <p className="text-[16px] font-semibold text-text-primary leading-snug break-words">
+            <p className="text-[15px] font-semibold text-text-primary leading-snug break-words">
               &ldquo;{matchedAiSession.last_prompt}&rdquo;
             </p>
 
             {/* Answer body at 15px / 1.6 */}
             <p
+              ref={textRef}
               className={cn(
                 "text-[15px] leading-[1.6] text-text-secondary break-words",
                 !isExpanded && "line-clamp-4"
@@ -47,11 +56,11 @@ export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
               {matchedAiSession.last_reply_snippet}
             </p>
 
-            {matchedAiSession.last_reply_snippet.length > 120 && (
+            {(hasOverflow || isExpanded) && (
               <button
                 type="button"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="self-start min-h-[40px] py-1 text-[14px] font-medium text-accent hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-inner"
+                className="self-start min-h-[40px] py-1 text-body font-medium text-accent hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-inner"
               >
                 {isExpanded ? "Sembunyikan" : "Baca selengkapnya"}
               </button>

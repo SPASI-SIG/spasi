@@ -10,9 +10,10 @@ import { PanelHeader } from "./PanelHeader";
 import { LocationList } from "./LocationList";
 import { SelectedLocation } from "./SelectedLocation";
 import { ScoreBlock } from "./ScoreBlock";
+import { LocationActions } from "./LocationActions";
 import { SectorDistribution } from "./SectorDistribution";
-import { SpatialParams } from "./SpatialParams";
 import { AiConsult } from "./AiConsult";
+import { SpatialParams } from "./SpatialParams";
 
 export interface PortfolioPanelProps {
   overview: HubOverview | null;
@@ -37,6 +38,11 @@ export function PortfolioPanel({
 }: PortfolioPanelProps) {
   const isDesktop = useIsDesktop();
   const sheetRef = React.useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  const handleScroll = (e: React.UIEvent<HTMLElement>) => {
+    setIsScrolled(e.currentTarget.scrollTop > 8);
+  };
 
   React.useEffect(() => {
     if (isDesktop || !isOpen || !sheetRef.current) {
@@ -84,26 +90,28 @@ export function PortfolioPanel({
   const panelContent =
     overview && selectedAnalysis ? (
       <>
-        <PanelHeader subtitle={subtitle} />
+        <PanelHeader isScrolled={isScrolled} />
         <LocationList
           items={overview.recent_analyses}
           selectedId={selectedAnalysisId}
           onSelect={onSelect}
+          subtitle={subtitle}
         />
         <SelectedLocation item={selectedAnalysis} />
         <ScoreBlock
           item={selectedAnalysis}
           avgScore={overview.stats.average_score ?? selectedAnalysis.score}
         />
+        <LocationActions item={selectedAnalysis} />
         <SectorDistribution
           selectedAnalysis={selectedAnalysis}
           overview={overview}
         />
-        <SpatialParams item={selectedAnalysis} />
         <AiConsult
           selectedAnalysis={selectedAnalysis}
           overview={overview}
         />
+        <SpatialParams item={selectedAnalysis} />
       </>
     ) : (
       <div className="p-6 space-y-4 animate-pulse">
@@ -119,8 +127,9 @@ export function PortfolioPanel({
         aria-label="Panel informasi lokasi"
         tabIndex={0}
         data-lenis-prevent
+        onScroll={handleScroll}
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scroll-thin overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scroll-thin scroll-pt-16 pb-8 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -172,7 +181,8 @@ export function PortfolioPanel({
           <div
             tabIndex={0}
             data-lenis-prevent
-            className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            onScroll={handleScroll}
+            className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin scroll-pt-16 pb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {panelContent}
           </div>

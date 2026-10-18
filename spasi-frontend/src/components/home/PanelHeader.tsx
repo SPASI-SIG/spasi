@@ -5,21 +5,31 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { analysisHref } from "@/lib/sectors";
 
+import { cn } from "@/lib/utils";
+
 export interface PanelHeaderProps {
-  subtitle: string;
+  subtitle?: string;
+  isScrolled?: boolean;
 }
 
-export function PanelHeader({ subtitle }: PanelHeaderProps) {
+export function PanelHeader({ isScrolled = false }: PanelHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-surface px-6 py-4 border-b border-border">
-      <div className="flex flex-col min-w-0">
-        <h1 className="text-card-title text-text-primary leading-tight">Portofolio</h1>
-        <p className="mt-0.5 text-caption text-text-secondary leading-snug break-words">
-          {subtitle}
-        </p>
-      </div>
+    <header
+      className={cn(
+        "sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 bg-surface px-6 border-b border-border transition-shadow duration-200",
+        isScrolled ? "shadow-sm" : ""
+      )}
+    >
+      <h1 className="text-card-title text-text-primary whitespace-nowrap">Portofolio</h1>
 
-      <Button as={Link} href={analysisHref()} variant="accent" size="sm" className="min-h-[40px] shrink-0" aria-label="Buat analisis baru di Ruang Analisis">
+      <Button
+        as={Link}
+        href={analysisHref()}
+        variant="accent"
+        size="sm"
+        className="min-h-[36px] h-9 shrink-0 whitespace-nowrap"
+        aria-label="Buat analisis baru di Ruang Analisis"
+      >
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span>Analisis baru</span>
       </Button>

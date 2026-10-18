@@ -14,8 +14,8 @@ export function SpatialParams({ item }: SpatialParamsProps) {
   const areaKm2 = (Math.PI * Math.pow(item.radius_meters, 2)) / 1_000_000;
 
   return (
-    <Section aria-label="Parameter Spasial" className="gap-2">
-      <h2 className="text-card-title text-text-primary">Parameter Spasial</h2>
+    <Section aria-label="Parameter Spasial" className="gap-3">
+      <h2 className="text-section-heading text-text-primary">Parameter Spasial</h2>
       <div className="flex flex-col">
         <Row
           label="Radius Buffer"
