@@ -25,7 +25,6 @@ export function ScoreMarker({
     return (
       <div
         data-testid="mini-hud-pill"
-        role="dialog"
         aria-label={ariaLabel}
         className="mini-hud-pill relative flex min-w-[200px] max-w-[280px] flex-col gap-1 rounded-xl bg-surface p-2.5 text-text-primary shadow-md border border-border/80 select-none"
       >
@@ -72,8 +71,6 @@ export function ScoreMarker({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
       aria-label={ariaLabel}
       title={ariaLabel}
       className="custom-map-pin h-10 min-w-[40px] flex items-center justify-center gap-1.5 rounded-full bg-surface border border-border px-3 py-1 shadow-sm text-text-primary text-caption font-semibold cursor-pointer select-none transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"

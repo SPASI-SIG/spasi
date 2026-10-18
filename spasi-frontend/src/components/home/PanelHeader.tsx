@@ -27,11 +27,11 @@ export function PanelHeader({ isScrolled = false }: PanelHeaderProps) {
         href={analysisHref()}
         variant="accent"
         size="sm"
-        className="min-h-[36px] h-9 shrink-0 whitespace-nowrap"
+        className="min-h-[36px] h-9 shrink-0 whitespace-nowrap text-white font-semibold"
         aria-label="Buat analisis baru di Ruang Analisis"
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>Analisis baru</span>
+        <Plus className="h-4 w-4 text-white" aria-hidden="true" />
+        <span className="text-white">Analisis baru</span>
       </Button>
     </header>
   );
