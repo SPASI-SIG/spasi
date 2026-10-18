@@ -230,7 +230,7 @@ export default function HubMiniMap({
 
       map.flyTo(targetCenter, targetZoom, { duration: isReduced ? 0 : 0.5 });
     }
-  }, [activeId, items, selectedItem, isReduced]);
+  }, [activeId, items, selectedItem, isReduced, bottomPadding]);
 
   // Keep Leaflet tile layout stable when flex container resizes
   useEffect(() => {
