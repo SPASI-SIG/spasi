@@ -54,7 +54,7 @@ export default function RegisterPage() {
         password,
         password_confirmation: confirmPassword,
       });
-      router.push("/workspace/analysis");
+      router.push("/home");
     } catch (err) {
       if (err instanceof ApiError) {
         const firstError = err.errors ? Object.values(err.errors)[0]?.[0] : null;

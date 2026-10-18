@@ -51,8 +51,8 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-balance font-display text-5xl font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-8xl">
+        <div className="mx-auto max-w-5xl text-center">
+          <h1 className="text-balance font-display text-2xl font-bold tracking-wide text-white sm:text-4xl lg:text-5xl xl:text-[56px] leading-[1.15]">
             <WordFadeIn words="Validasi Lokasi Bisnis Tanpa Spekulasi" viewportMargin="0px" />
           </h1>
 
@@ -203,7 +203,7 @@ export function HeroSection() {
                       </div>
                     </div>
                     <div className="mt-2 rounded-xl bg-white border border-slate-200/80 px-3 py-1.5 text-center backdrop-blur-sm">
-                      <p className="font-display text-xs font-bold text-slate-900 leading-tight">
+                      <p className="font-display text-[10px] font-bold tracking-wide text-slate-900 leading-tight">
                         Target: Kafe &amp; Eatery
                       </p>
                       <p className="font-mono text-[9px] text-slate-500 tabular-nums">
@@ -273,8 +273,8 @@ export function HeroSection() {
                   <div className="mt-4 flex items-baseline justify-between">
                     <div>
                       <p className="text-xs font-medium text-slate-500">Potential Score</p>
-                      <p className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 tabular-nums">
-                        84.5<span className="text-2xl sm:text-3xl font-bold text-slate-400">%</span>
+                      <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+                        84.5<span className="text-xl sm:text-2xl font-bold text-slate-400">%</span>
                       </p>
                     </div>
                     <div className="text-right">
@@ -321,7 +321,7 @@ export function HeroSection() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-blue-600" />
-                      <span className="font-display text-sm font-semibold text-slate-900">
+                      <span className="font-display text-xs sm:text-sm font-bold text-slate-900">
                         Konsultan Bisnis Virtual
                       </span>
                     </div>

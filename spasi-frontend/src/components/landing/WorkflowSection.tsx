@@ -32,8 +32,8 @@ export function WorkflowSection() {
   return (
     <section id="metodologi" className="bg-slate-50 py-24 sm:py-32 lg:py-36 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
             <WordFadeIn words="Tiga Langkah Validasi Lokasi" />
           </h2>
           <BlurFade delay={0.15}>
@@ -57,13 +57,13 @@ export function WorkflowSection() {
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-300 transition-colors duration-200 group-hover:bg-blue-50 group-hover:text-blue-600">
                       <Icon className="h-6 w-6 transition-colors duration-200" />
                     </div>
-                    <span className="font-display text-5xl font-black text-slate-300 transition-colors duration-200 group-hover:text-blue-600">
+                    <span className="font-display text-4xl sm:text-5xl font-bold text-slate-300 transition-colors duration-200 group-hover:text-blue-600">
                       {step.number}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-display text-2xl font-semibold text-slate-900 sm:text-3xl">
+                    <h3 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 leading-snug">
                       {step.title}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">

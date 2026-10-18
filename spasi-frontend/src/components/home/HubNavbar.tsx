@@ -1,0 +1,159 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Compass, LayoutGrid, LogOut, Map as MapIcon, UserRound } from "lucide-react";
+import { authService } from "@/services/auth.service";
+import type { User } from "@/types/auth";
+import { ServerStatusIndicator } from "./ServerStatusIndicator";
+
+interface HubNavbarProps {
+  user: User | null;
+}
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export function HubNavbar({ user }: HubNavbarProps) {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authService.logout();
+    } finally {
+      router.push("/login");
+    }
+  };
+
+  return (
+    <aside
+      aria-label="Sidebar Navigasi"
+      className="flex w-full shrink-0 items-center justify-between p-2 lg:h-full lg:w-[68px] lg:flex-col lg:justify-between lg:py-4 lg:px-1.5 bg-sidebar rounded-2xl shadow-sm text-sidebar-label"
+    >
+      {/* Top Anchor: Brand Logo & Navigation Stack */}
+      <div className="flex items-center gap-4 lg:flex-col lg:gap-6">
+        <Link
+          id="navbar-logo"
+          href="/home"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm border border-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          title="SPASI — Sistem Pendukung Analisis Spasial Investasi"
+          aria-label="SPASI Beranda"
+        >
+          <Image
+            src="/images/spasi-logo.webp"
+            alt="SPASI"
+            width={44}
+            height={44}
+            priority
+            className="h-auto w-full object-contain"
+          />
+        </Link>
+
+        <nav aria-label="Navigasi utama" className="flex items-center gap-2 lg:flex-col">
+          <Link
+            href="/home"
+            aria-current="page"
+            className="relative flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl bg-white/12 text-white shadow-xs transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            title="Beranda"
+          >
+            {/* Clear Accent Indicator */}
+            <span className="absolute -left-1.5 top-3.5 bottom-3.5 w-1 rounded-r-full bg-accent" aria-hidden="true" />
+            <LayoutGrid className="h-5 w-5 text-white" />
+            <span className="text-[13px] font-semibold leading-none text-white">Beranda</span>
+          </Link>
+
+          <Link
+            href="/workspace/analysis"
+            className="flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-sidebar-label hover:text-white hover:bg-white/10 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            title="Ruang Analisis"
+          >
+            <Compass className="h-5 w-5" />
+            <span className="text-[13px] font-medium leading-none text-sidebar-label">Analisis</span>
+          </Link>
+        </nav>
+      </div>
+
+      {/* Bottom Anchor: User Account Avatar with Prominent Ring */}
+      <div className="flex items-center justify-center">
+        <DropdownMenu.Root modal={false}>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-white hover:bg-white/20 ring-2 ring-white/30 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              aria-label="Menu akun pengguna"
+              title={user ? `Akun: ${user.name}` : "Menu akun"}
+            >
+              {user ? (
+                <span className="font-sans text-[13px] font-semibold tabular-nums">
+                  {initialsOf(user.name)}
+                </span>
+              ) : (
+                <UserRound className="h-4 w-4" />
+              )}
+            </button>
+          </DropdownMenu.Trigger>
+
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              side="right"
+              align="end"
+              sideOffset={14}
+              collisionPadding={16}
+              className="z-[60] min-w-[260px] max-w-[320px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-2xl border border-border bg-surface p-3 text-xs text-text-secondary shadow-floating"
+            >
+              {/* Profil Singkat */}
+              <div className="mb-2 rounded-xl bg-canvas p-3">
+                <p className="font-semibold text-text-primary text-[15px] truncate">{user?.name ?? "Pengguna"}</p>
+                <p className="mt-0.5 text-[13px] text-text-tertiary truncate font-normal">{user?.email ?? "—"}</p>
+              </div>
+
+              {/* Tautan Navigasi */}
+              <DropdownMenu.Item asChild>
+                <Link
+                  href="/workspace/analysis"
+                  className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium text-text-secondary outline-none hover:bg-canvas hover:text-text-primary focus:bg-canvas focus:text-text-primary transition-colors duration-150"
+                >
+                  <MapIcon className="h-4 w-4 text-text-tertiary" aria-hidden="true" />
+                  <span>Buka Ruang Analisis</span>
+                </Link>
+              </DropdownMenu.Item>
+
+              <div className="my-2 border-t border-border" />
+
+              {/* Status Server Terintegrasi */}
+              <div className="px-1 py-1">
+                <ServerStatusIndicator />
+              </div>
+
+              <div className="my-2 border-t border-border" />
+
+              {/* Keluar */}
+              <DropdownMenu.Item
+                disabled={loggingOut}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void handleLogout();
+                }}
+                className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium text-status-danger-text outline-none hover:bg-status-danger-bg/60 focus:bg-status-danger-bg/60 disabled:cursor-not-allowed disabled:opacity-60 transition-colors duration-150"
+              >
+                <LogOut className="h-4 w-4 text-status-danger-text" aria-hidden="true" />
+                <span>{loggingOut ? "Keluar..." : "Keluar dari Akun"}</span>
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      </div>
+    </aside>
+  );
+}

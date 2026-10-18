@@ -1,0 +1,53 @@
+:root {
+  /* Canvas & Surfaces */
+  --canvas: 229 232 237;
+  --surface: 255 255 255;
+  --border: 228 231 236;
+
+  /* Typography */
+  --text-primary: 16 24 40;
+  --text-secondary: 71 84 103;
+  --text-tertiary: 102 112 133;
+
+  /* Brand Accent */
+  --accent: 37 99 235;
+  --accent-hover: 29 78 216;
+  --accent-soft: 239 244 255;
+  --on-accent: 255 255 255;
+
+  /* Sidebar */
+  --sidebar: 15 27 61;
+  --sidebar-label: 203 213 225;
+  --sidebar-active: 255 255 255;
+
+  /* Tier: Sangat Layak (Success) */
+  --tier-success-text: 22 101 52;
+  --tier-success-bg: 220 252 231;
+  --tier-success-dot: 22 163 74;
+  --tier-success-subtle: 240 253 244;
+  --tier-success-border: 187 247 208;
+
+  /* Tier: Layak (Warning) */
+  --tier-warning-text: 146 64 14;
+  --tier-warning-bg: 254 243 199;
+  --tier-warning-dot: 217 119 6;
+  --tier-warning-subtle: 255 251 235;
+  --tier-warning-border: 253 230 138;
+
+  /* Tier: Kurang Layak (Danger) */
+  --tier-danger-text: 153 27 27;
+  --tier-danger-bg: 254 226 226;
+  --tier-danger-dot: 220 38 38;
+  --tier-danger-subtle: 254 242 242;
+  --tier-danger-border: 254 202 202;
+
+  /* Sizing & Radii */
+  --panel-w: 380px;
+  --panel-w-wide: 420px;
+  --sidebar-w: 80px;
+  --radius-card: 16px;
+  --radius-inner: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+}

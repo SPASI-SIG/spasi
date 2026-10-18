@@ -54,8 +54,8 @@ export function FaqSection() {
   return (
     <section id="faq" className="bg-slate-50 py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
             <WordFadeIn words="Transparansi Metodologi & Sistem" />
           </h2>
           <BlurFade delay={0.15}>

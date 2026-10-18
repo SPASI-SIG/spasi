@@ -6,15 +6,40 @@ import "@fontsource/iosevka/400.css";
 import "@fontsource/iosevka/600.css";
 import "./globals.css";
 
-const clashDisplay = localFont({
-  src: "../fonts/ClashDisplay-Variable.ttf",
+const venera = localFont({
+  src: [
+    {
+      path: "../fonts/Venera-500.otf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Venera-700.otf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Venera-900.otf",
+      weight: "900",
+      style: "normal",
+    },
+  ],
   variable: "--font-display",
   display: "swap",
   preload: true,
 });
 
-const archivo = localFont({
-  src: "../fonts/Archivo-Variable.ttf",
+const hostGrotesk = localFont({
+  src: [
+    {
+      path: "../fonts/HostGrotesk-VariableFont_wght.ttf",
+      style: "normal",
+    },
+    {
+      path: "../fonts/HostGrotesk-Italic-VariableFont_wght.ttf",
+      style: "italic",
+    },
+  ],
   variable: "--font-body",
   display: "swap",
   preload: true,
@@ -57,7 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`scroll-smooth ${archivo.variable} ${clashDisplay.variable}`}
+      className={`scroll-smooth ${hostGrotesk.variable} ${venera.variable}`}
     >
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
         <CircularTransitionProvider>

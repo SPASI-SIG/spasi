@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="bg-white">
       <div className="bg-slate-900 py-24 text-white sm:py-32">
         <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20 text-center">
-          <h2 className="text-balance font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h2 className="mx-auto max-w-4xl text-balance font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white leading-tight">
             <WordFadeIn words="Ambil Keputusan Lokasi Berbasis Data" />
           </h2>
           <BlurFade delay={0.15}>

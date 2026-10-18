@@ -6,6 +6,7 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  transpilePackages: ["framer-motion"],
   webpack: (config, { dev }) => {
     if (dev) {
       config.watchOptions = {

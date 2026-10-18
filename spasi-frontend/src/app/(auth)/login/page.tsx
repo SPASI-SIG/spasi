@@ -31,7 +31,7 @@ export default function LoginPage() {
     try {
       setLoading(true);
       await authService.login({ email, password });
-      router.push("/workspace/analysis");
+      router.push("/home");
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message);
