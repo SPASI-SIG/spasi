@@ -39,7 +39,7 @@ export function HubNavbar({ user }: HubNavbarProps) {
   return (
     <aside
       aria-label="Sidebar Navigasi"
-      className="flex w-full shrink-0 items-center justify-between p-2 lg:h-full lg:w-[68px] lg:flex-col lg:justify-between lg:py-4 lg:px-1.5 bg-sidebar rounded-2xl shadow-sm text-sidebar-label"
+      className="flex w-full shrink-0 items-center justify-between p-2 lg:h-full lg:w-sidebar lg:flex-col lg:justify-between lg:py-4 lg:px-2 bg-sidebar rounded-card shadow-sm text-sidebar-label"
     >
       {/* Top Anchor: Brand Logo & Navigation Stack */}
       <div className="flex items-center gap-4 lg:flex-col lg:gap-6">
@@ -90,12 +90,12 @@ export function HubNavbar({ user }: HubNavbarProps) {
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-white hover:bg-white/20 ring-2 ring-white/30 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white/10 text-caption font-semibold text-white hover:bg-white/20 ring-2 ring-white/30 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               aria-label="Menu akun pengguna"
               title={user ? `Akun: ${user.name}` : "Menu akun"}
             >
               {user ? (
-                <span className="font-sans text-[13px] font-semibold tabular-nums">
+                <span className="font-sans text-caption font-semibold tabular-nums">
                   {initialsOf(user.name)}
                 </span>
               ) : (
@@ -110,12 +110,12 @@ export function HubNavbar({ user }: HubNavbarProps) {
               align="end"
               sideOffset={14}
               collisionPadding={16}
-              className="z-[60] min-w-[260px] max-w-[320px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-2xl border border-border bg-surface p-3 text-xs text-text-secondary shadow-floating"
+              className="z-[60] min-w-[260px] max-w-[320px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-2xl border border-border bg-surface p-3 text-caption text-text-secondary shadow-floating"
             >
               {/* Profil Singkat */}
               <div className="mb-2 rounded-xl bg-canvas p-3">
-                <p className="font-semibold text-text-primary text-[15px] truncate">{user?.name ?? "Pengguna"}</p>
-                <p className="mt-0.5 text-[13px] text-text-tertiary truncate font-normal">{user?.email ?? "—"}</p>
+                <p className="font-semibold text-text-primary text-[15px] break-words">{user?.name ?? "Pengguna"}</p>
+                <p className="mt-0.5 text-caption text-text-tertiary break-all font-normal">{user?.email ?? "—"}</p>
               </div>
 
               {/* Tautan Navigasi */}

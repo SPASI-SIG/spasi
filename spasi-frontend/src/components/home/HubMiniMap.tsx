@@ -15,6 +15,7 @@ interface HubMiniMapProps {
   items: RecentAnalysis[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  bottomPadding?: number;
 }
 
 function createPinIcon(
@@ -78,7 +79,7 @@ function createPinIcon(
   });
 }
 
-export default function HubMiniMap({ items, selectedId, onSelect }: HubMiniMapProps) {
+export default function HubMiniMap({ items, selectedId, onSelect, bottomPadding = 0 }: HubMiniMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
@@ -95,8 +96,8 @@ export default function HubMiniMap({ items, selectedId, onSelect }: HubMiniMapPr
     const bounds = L.latLngBounds(items.map((i) => i.coordinates));
     if (bounds.isValid()) {
       mapInstanceRef.current.fitBounds(bounds.pad(0.25), {
-        paddingTopLeft: [48, 48],
-        paddingBottomRight: [48, 88],
+        paddingTopLeft: [80, 80],
+        paddingBottomRight: [80, 80 + bottomPadding],
         maxZoom: 13,
         animate: !isReduced,
         duration: isReduced ? 0 : 0.45,
