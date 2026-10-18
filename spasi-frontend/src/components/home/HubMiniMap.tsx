@@ -238,7 +238,10 @@ export default function HubMiniMap({
     <div className="relative h-full w-full overflow-hidden rounded-card border border-border bg-canvas shadow-sm">
       {/* 1. Map Viewport */}
       <div className="absolute inset-0 z-0 h-full w-full">
-        <div ref={mapContainerRef} className="h-full w-full" />
+        <div
+          ref={mapContainerRef}
+          className="h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        />
       </div>
 
       {/* 2. Map Legend (bottom-left) */}

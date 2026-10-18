@@ -57,6 +57,17 @@ export function PortfolioPanel({
     return () => observer.disconnect();
   }, [isDesktop, isOpen, onSheetHeightChange]);
 
+  React.useEffect(() => {
+    if (isDesktop || !isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onOpenChange?.(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isDesktop, isOpen, onOpenChange]);
+
   const subtitle =
     overview && overview.recent_analyses.length > 0
       ? `${overview.recent_analyses.length} lokasi dianalisis · terakhir ${
@@ -107,8 +118,9 @@ export function PortfolioPanel({
       <aside
         aria-label="Panel informasi lokasi"
         tabIndex={0}
+        data-lenis-prevent
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-surface border border-border rounded-card shadow-sm scroll-thin overflow-y-auto overscroll-contain [scrollbar-gutter:stable] data-lenis-prevent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-surface border border-border rounded-card shadow-sm scroll-thin overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -159,7 +171,8 @@ export function PortfolioPanel({
 
           <div
             tabIndex={0}
-            className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin data-lenis-prevent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            data-lenis-prevent
+            className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {panelContent}
           </div>
