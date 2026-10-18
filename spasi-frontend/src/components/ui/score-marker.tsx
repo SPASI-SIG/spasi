@@ -51,7 +51,7 @@ export function ScoreMarker({
   }
 
   return (
-    <div className="custom-map-pin flex items-center justify-center gap-1.5 rounded-full bg-surface border border-border px-2.5 py-1 shadow-sm text-text-primary text-caption font-semibold cursor-pointer select-none">
+    <div className="custom-map-pin h-10 min-w-[40px] flex items-center justify-center gap-1.5 rounded-full bg-surface border border-border px-3 py-1 shadow-sm text-text-primary text-caption font-semibold cursor-pointer select-none">
       <span
         className={cn("h-1.5 w-1.5 shrink-0 rounded-full", palette.dotClass)}
         aria-hidden="true"

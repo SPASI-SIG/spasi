@@ -47,8 +47,8 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
 
   return L.divIcon({
     className: "custom-map-pin !bg-transparent !border-0",
-    iconSize: [64, 36],
-    iconAnchor: [32, 18],
+    iconSize: [64, 40],
+    iconAnchor: [32, 20],
     html,
   });
 }

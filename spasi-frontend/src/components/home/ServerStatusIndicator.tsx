@@ -48,7 +48,7 @@ export function ServerStatusIndicator() {
     : "Offline";
 
   return (
-    <div className="rounded-xl border border-border bg-canvas p-3 text-xs text-text-secondary font-sans">
+    <div className="rounded-xl border border-border bg-canvas p-3 text-caption text-text-secondary font-sans">
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <div className="flex items-center gap-1.5">
           {isConnected ? (
@@ -59,7 +59,7 @@ export function ServerStatusIndicator() {
             <WifiOff className="h-4 w-4 text-status-danger-dot" />
           )}
           <span className="font-semibold text-text-primary">Konektivitas</span>
-          <span className="flex items-center gap-1 text-xs text-text-secondary">
+          <span className="flex items-center gap-1 text-caption text-text-secondary">
             <span className={cn("inline-block h-2 w-2 rounded-full", dotColor)} />
             {label}
           </span>
@@ -74,18 +74,18 @@ export function ServerStatusIndicator() {
           disabled={checking}
           aria-label="Ping koneksi server"
           title="Uji ulang latensi koneksi server"
-          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-xs font-semibold text-text-primary hover:bg-canvas hover:text-accent disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-canvas hover:text-accent disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} />
           <span>Ping</span>
         </button>
       </div>
 
-      <div className="space-y-1.5 pt-2 text-xs">
+      <div className="space-y-1.5 pt-2 text-caption">
         <div className="flex items-center justify-between">
           <span className="text-text-tertiary">Endpoint</span>
           <span
-            className="max-w-[130px] truncate text-xs font-medium text-text-primary"
+            className="break-all text-caption font-medium text-text-primary"
             title={status?.endpoint ?? "—"}
           >
             {status?.endpoint ?? "—"}
@@ -94,21 +94,21 @@ export function ServerStatusIndicator() {
 
         <div className="flex items-center justify-between">
           <span className="text-text-tertiary">Latensi</span>
-          <span className="text-xs font-semibold text-text-primary tabular-nums">
+          <span className="text-caption font-semibold text-text-primary tabular-nums">
             {status ? `${status.latency_ms} ms` : "—"}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-text-tertiary">Pembaruan</span>
-          <span className="text-xs text-text-secondary tabular-nums">
+          <span className="text-caption text-text-secondary tabular-nums">
             {status ? new Date(status.last_checked).toLocaleTimeString("id-ID") : "Memeriksa..."}
           </span>
         </div>
       </div>
 
       {status?.message && (
-        <p className="mt-2 border-t border-border pt-2 text-xs leading-snug text-text-tertiary">
+        <p className="mt-2 border-t border-border pt-2 text-caption leading-snug text-text-tertiary">
           {status.message}
         </p>
       )}

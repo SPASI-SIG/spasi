@@ -77,6 +77,23 @@
     box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
   }
 
+  .w-sidebar {
+    width: var(--sidebar-w);
+  }
+
+  .w-panel {
+    width: var(--panel-w);
+  }
+
+  .w-panel-wide {
+    width: var(--panel-w-wide);
+  }
+
+  .custom-map-pin {
+    min-height: 40px;
+    height: 40px;
+  }
+
   .bg-white\/12 {
     background-color: rgba(255, 255, 255, 0.12);
   }

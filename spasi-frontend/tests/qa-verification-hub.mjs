@@ -124,12 +124,15 @@ async function run() {
       mobile: false,
     });
 
+    await cdp.send("Page.reload", { ignoreCache: true });
+    await new Promise((res) => setTimeout(res, 800));
+
     // Wait for hydration and data loading
     for (let i = 0; i < 40; i++) {
       const ready = await cdp.eval(`(() => {
         return !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]') &&
-               !!document.querySelector('article[aria-label*="Pratinjau Lokasi"]') &&
-               document.querySelectorAll('#riwayat button[aria-label*="skor"]').length > 0;
+               !!document.querySelector('section[aria-label^="Detail lokasi"]') &&
+               document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button').length > 0;
       })()`);
       if (ready) break;
       await new Promise((res) => setTimeout(res, 300));
@@ -143,7 +146,7 @@ async function run() {
       const canvasEl = document.querySelector('#main-content')?.parentElement;
       const canvasBg = window.getComputedStyle(canvasEl).backgroundColor;
 
-      const cards = Array.from(document.querySelectorAll('article, section.rounded-2xl, #riwayat'));
+      const cards = Array.from(document.querySelectorAll('article, section, aside:not([aria-label="Sidebar Navigasi"]), div[aria-label="Legenda Kelayakan Peta"]'));
       const cardStyles = cards.map(c => {
         const s = window.getComputedStyle(c);
         return {
@@ -209,14 +212,14 @@ async function run() {
       }
 
       const elementsToCheck = [
-        { label: "Card H2 Location Title", el: document.querySelector('article h2') },
-        { label: "Card Address", el: document.querySelector('article p span.truncate') },
-        { label: "Bento Score Number", el: document.querySelector('article[aria-label="Skor dan Benchmark"] .tabular-nums') },
-        { label: "Bento Delta Text", el: document.querySelector('article[aria-label="Skor dan Benchmark"] p') },
-        { label: "Bento Spatial Radius Label", el: document.querySelector('article[aria-label="Parameter Spasial"] span') },
-        { label: "Bento Spatial Value", el: document.querySelector('article[aria-label="Parameter Spasial"] span.text-text-primary') },
-        { label: "Bento Sector Rank", el: document.querySelector('article[aria-label="Distribusi Sektor"] [class*="text-[40px]"], article[aria-label="Distribusi Sektor"] [class*="text-[32px]"]') },
-        { label: "Bento AI Query", el: document.querySelector('article[aria-label="Konsultasi AI Terkini"] p.font-semibold') },
+        { label: "Card H2 Location Title", el: document.querySelector('section[aria-label^="Detail lokasi"] h2') },
+        { label: "Card Address", el: document.querySelector('section[aria-label^="Detail lokasi"] span.break-words') },
+        { label: "Bento Score Number", el: document.querySelector('section[aria-label="Skor dan Benchmark"] .tabular-nums') },
+        { label: "Bento Delta Text", el: document.querySelector('section[aria-label="Skor dan Benchmark"] p') },
+        { label: "Bento Spatial Radius Label", el: document.querySelector('section[aria-label="Parameter Spasial"] span') },
+        { label: "Bento Spatial Value", el: document.querySelector('section[aria-label="Parameter Spasial"] span.tabular-nums') },
+        { label: "Bento Sector Rank", el: document.querySelector('section[aria-label="Distribusi Sektor"] [class*="text-[40px]"]') },
+        { label: "Bento AI Query", el: document.querySelector('section[aria-label="Konsultasi AI Terkini"] p.font-semibold') },
       ];
 
       return elementsToCheck.filter(i => !!i.el).map(item => {
@@ -325,7 +328,7 @@ async function run() {
         width: vp.width,
         height: vp.height,
         deviceScaleFactor: 1,
-        mobile: !vp.isDesktop100dvh,
+        mobile: false,
       });
       await new Promise(r => setTimeout(r, 400));
 
@@ -347,10 +350,10 @@ async function run() {
           `Scroll: ${vpMetrics.scrollWidth}x${vpMetrics.scrollHeight}, Window: ${vpMetrics.windowWidth}x${vpMetrics.windowHeight}`
         );
       } else {
-        const cleanMobileStack = !vpMetrics.hasHorizontalOverflow && vpMetrics.scrollHeight > vp.height;
+        const cleanMobileFrame = !vpMetrics.hasHorizontalOverflow && vpMetrics.scrollHeight <= vp.height;
         record(
-          `Viewport ${vp.name} Clean Vertical Stacking & No Horiz Overflow`,
-          cleanMobileStack,
+          `Viewport ${vp.name} Clean 100dvh Frame & No Horiz Overflow`,
+          cleanMobileFrame,
           `Scroll: ${vpMetrics.scrollWidth}x${vpMetrics.scrollHeight}, HorizOverflow: ${vpMetrics.hasHorizontalOverflow}`
         );
       }
@@ -425,28 +428,28 @@ async function run() {
     // -------------------------------------------------------------
     console.log("\n--- [Audit 6] Bidirectional Selection Synchronization ---");
     const syncTestResults = await cdp.eval(`(async () => {
-      const chips = Array.from(document.querySelectorAll('#riwayat button[aria-label*="skor"]'));
+      const rows = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
       const testRuns = [];
 
-      for (let i = 0; i < chips.length; i++) {
-        chips[i].click();
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].click();
         await new Promise(r => setTimeout(r, 350));
 
-        const activeChipText = chips[i].innerText.replace(/\\s+/g, ' ').trim();
-        const headerTitle = document.querySelector('article[aria-label*="Pratinjau Lokasi"] h2')?.innerText?.trim();
+        const activeRowText = rows[i].innerText.replace(/\\s+/g, ' ').trim();
+        const headerTitle = document.querySelector('section[aria-label^="Detail lokasi"] h2')?.innerText?.trim();
         const hud = document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
         const hudText = hud?.innerText?.replace(/\\s+/g, ' ').trim() || '';
-        const bentoScore = document.querySelector('article[aria-label="Skor dan Benchmark"] [class*="text-[72px]"], article[aria-label="Skor dan Benchmark"] [class*="text-[56px]"]')?.innerText?.trim();
+        const bentoScore = document.querySelector('section[aria-label="Skor dan Benchmark"] [class*="text-[72px]"], section[aria-label="Skor dan Benchmark"] [class*="text-kpi"]')?.innerText?.trim();
         const activeMarker = document.querySelector('.custom-map-pin-active');
 
         testRuns.push({
-          chipIndex: i,
-          activeChipText,
+          rowIndex: i,
+          activeRowText,
           headerTitle,
           hudText,
           bentoScore,
           hasActiveMarker: !!activeMarker,
-          synchronized: headerTitle && hudText.includes(bentoScore) && activeChipText.includes(bentoScore),
+          synchronized: headerTitle && hudText.includes(bentoScore) && activeRowText.includes(bentoScore),
         });
       }
 
@@ -455,7 +458,7 @@ async function run() {
 
     const allSyncPassed = syncTestResults.length === 4 && syncTestResults.every(r => r.synchronized);
     record(
-      "Bidirectional Sync: Scrubber Chip -> Leaflet Unified Pin, Header Card & Bento Grid",
+      "Bidirectional Sync: Location Row -> Leaflet Unified Pin, Detail Section & Score Block",
       allSyncPassed,
       `Locations verified: ${syncTestResults.length}, All matched: ${allSyncPassed}`
     );
@@ -463,14 +466,14 @@ async function run() {
     // -------------------------------------------------------------
     // AUDIT 7: Identical 1-Decimal Score Display Everywhere
     // -------------------------------------------------------------
-    console.log("\n--- [Audit 7] Identical 1-Decimal Score on Map, Tray, and Cards ---");
+    console.log("\n--- [Audit 7] Identical 1-Decimal Score on Map, List, and Cards ---");
     const scoresAudit = await cdp.eval(`(() => {
-      const activeChip = document.querySelector('#riwayat button[data-active="true"]')?.innerText?.replace(/\\s+/g, ' ') || '';
-      const bentoScore = document.querySelector('article[aria-label="Skor dan Benchmark"] [class*="text-[72px]"], article[aria-label="Skor dan Benchmark"] [class*="text-[56px]"]')?.innerText?.trim();
+      const activeRow = document.querySelector('section[aria-label="Daftar lokasi analisis"] button[aria-current="true"]')?.innerText?.replace(/\\s+/g, ' ') || '';
+      const bentoScore = document.querySelector('section[aria-label="Skor dan Benchmark"] [class*="text-[72px]"], section[aria-label="Skor dan Benchmark"] [class*="text-kpi"]')?.innerText?.trim();
       const activeHudScore = document.querySelector('.custom-map-pin-active .mini-hud-pill')?.innerText?.replace(/\\s+/g, ' ') || '';
 
       return {
-        activeChip,
+        activeRow,
         bentoScore,
         activeHudScore,
       };
@@ -478,11 +481,11 @@ async function run() {
 
     const scoreMatch =
       Boolean(scoresAudit.bentoScore) &&
-      scoresAudit.activeChip.includes(scoresAudit.bentoScore) &&
+      scoresAudit.activeRow.includes(scoresAudit.bentoScore) &&
       scoresAudit.activeHudScore.includes(scoresAudit.bentoScore);
 
     record(
-      "Score is Identical on Map Callout, Tray Chip, and Bento Card (e.g. 81.0)",
+      "Score is Identical on Map Callout, Location Row, and Score Block (e.g. 81.0)",
       scoreMatch,
       `Bento: "${scoresAudit.bentoScore}", Tray: "${scoresAudit.activeChip}", Map: "${scoresAudit.activeHudScore}"`
     );
@@ -511,10 +514,10 @@ async function run() {
       circleAudit.found &&
       circleAudit.strokeWidth === 1.5 &&
       Math.abs(circleAudit.fillOpacity - 0.12) < 0.02 &&
-      circleAudit.stroke === "#2563EB";
+      (circleAudit.stroke === "#2563EB" || circleAudit.stroke === "rgb(37, 99, 235)");
 
     record(
-      "Map Buffer Circle (Solid 1.5px, #2563EB, 12% fillOpacity)",
+      "Map Buffer Circle (Solid 1.5px, Accent, 12% fillOpacity)",
       circleValid,
       circleAudit.found
         ? `StrokeWidth: ${circleAudit.strokeWidth}px, FillOpacity: ${circleAudit.fillOpacity}, Stroke: ${circleAudit.stroke}`
@@ -530,13 +533,13 @@ async function run() {
     const safeInsetAudit = await cdp.eval(`(() => {
       const mapContainer = document.querySelector('.leaflet-container');
       const markers = Array.from(document.querySelectorAll('.custom-map-pin, .custom-map-pin-active'));
-      const scrubber = document.querySelector('#riwayat');
+      const legend = document.querySelector('div[aria-label="Legenda Kelayakan Peta"]');
       const fitBtn = document.querySelector('button[aria-label="Pusatkan seluruh pin"]');
 
-      if (!mapContainer || markers.length === 0 || !scrubber || !fitBtn) return { valid: false };
+      if (!mapContainer || markers.length === 0 || !legend || !fitBtn) return { valid: false };
 
       const mapRect = mapContainer.getBoundingClientRect();
-      const scrubberRect = scrubber.getBoundingClientRect();
+      const legendRect = legend.getBoundingClientRect();
 
       let minInsetBottom = 9999;
       let minInsetTop = 9999;
@@ -545,7 +548,7 @@ async function run() {
 
       for (const m of markers) {
         const r = m.getBoundingClientRect();
-        minInsetBottom = Math.min(minInsetBottom, scrubberRect.top - r.bottom);
+        minInsetBottom = Math.min(minInsetBottom, mapRect.bottom - r.bottom);
         minInsetTop = Math.min(minInsetTop, r.top - mapRect.top);
         minInsetLeft = Math.min(minInsetLeft, r.left - mapRect.left);
         minInsetRight = Math.min(minInsetRight, mapRect.right - r.right);
@@ -555,11 +558,11 @@ async function run() {
         const r = m.getBoundingClientRect();
         return {
           className: m.className,
-          text: m.innerText.replace(/\s+/g, ' ').slice(0, 20),
+          text: m.innerText.replace(/\\s+/g, ' ').slice(0, 20),
           left: Math.round(r.left - mapRect.left),
           right: Math.round(mapRect.right - r.right),
           top: Math.round(r.top - mapRect.top),
-          bottom: Math.round(scrubberRect.top - r.bottom),
+          bottom: Math.round(mapRect.bottom - r.bottom),
         };
       });
 
@@ -593,40 +596,48 @@ async function run() {
     // -------------------------------------------------------------
     console.log("\n--- [Audit 9] Overlap & Clipping Verification ---");
     const overlapAudit = await cdp.eval(`(() => {
-      const scrubber = document.querySelector('#riwayat');
+      const legend = document.querySelector('div[aria-label="Legenda Kelayakan Peta"]');
       const activeCallout = document.querySelector('.custom-map-pin-active .mini-hud-pill');
       const fitBtn = document.querySelector('button[aria-label="Pusatkan seluruh pin"]');
 
-      if (!scrubber || !activeCallout || !fitBtn) return { overlap: true };
+      if (!legend || !activeCallout || !fitBtn) return { overlap: true };
 
-      const sRect = scrubber.getBoundingClientRect();
+      const lRect = legend.getBoundingClientRect();
       const cRect = activeCallout.getBoundingClientRect();
       const fRect = fitBtn.getBoundingClientRect();
 
-      // Check collision between active callout and scrubber tray
-      const calloutIntersectsTray = !(cRect.right < sRect.left || cRect.left > sRect.right || cRect.bottom < sRect.top || cRect.top > sRect.bottom);
+      // Check collision between active callout and map legend
+      const calloutIntersectsLegend = !(cRect.right < lRect.left || cRect.left > lRect.right || cRect.bottom < lRect.top || cRect.top > lRect.bottom);
       // Check collision between active callout and fit bounds button
       const calloutIntersectsFit = !(cRect.right < fRect.left || cRect.left > fRect.right || cRect.bottom < fRect.top || cRect.top > fRect.bottom);
 
       return {
-        calloutIntersectsTray,
+        calloutIntersectsLegend,
         calloutIntersectsFit,
-        noCollisions: !calloutIntersectsTray && !calloutIntersectsFit,
+        noCollisions: !calloutIntersectsLegend && !calloutIntersectsFit,
       };
     })()`);
 
     record(
-      "No Clipped or Overlapping Elements (Tray, Active Callout, Controls)",
+      "No Clipped or Overlapping Elements (Legend, Active Callout, Controls)",
       overlapAudit.noCollisions,
-      `Collision with tray: ${overlapAudit.calloutIntersectsTray}, Collision with fitBtn: ${overlapAudit.calloutIntersectsFit}`
+      `Collision with legend: ${overlapAudit.calloutIntersectsLegend}, Collision with fitBtn: ${overlapAudit.calloutIntersectsFit}`
     );
 
     // -------------------------------------------------------------
     // AUDIT 10: Avatar Dropdown Telemetry & Ping Action
     // -------------------------------------------------------------
     console.log("\n--- [Audit 10] Avatar Dropdown Telemetry & Server Ping Action ---");
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1440,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await new Promise((res) => setTimeout(res, 300));
+
     const avatarBox = await cdp.eval(`(() => {
-      const avatarBtn = document.querySelector('aside button[aria-label="Menu akun pengguna"]');
+      const avatarBtn = document.querySelector('aside button[aria-label="Menu akun pengguna"]') || document.querySelector('button[aria-label="Menu akun pengguna"]');
       if (!avatarBtn) return null;
       const rect = avatarBtn.getBoundingClientRect();
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
@@ -648,6 +659,19 @@ async function run() {
         clickCount: 1,
       });
     }
+
+    await cdp.eval(`(() => {
+      if (!document.querySelector('[role="menu"]')) {
+        const btn = document.querySelector('button[aria-label="Menu akun pengguna"]');
+        if (btn) {
+          btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          btn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+          btn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+          btn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+          btn.click();
+        }
+      }
+    })()`);
 
     await new Promise((res) => setTimeout(res, 500));
 

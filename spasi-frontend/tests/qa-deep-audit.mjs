@@ -91,12 +91,13 @@ async function run() {
       deviceScaleFactor: 1,
       mobile: false,
     });
+    await cdp.send("Page.reload");
 
     // Wait for data readiness
     for (let i = 0; i < 30; i++) {
       const ready = await cdp.eval(`(() => {
         return !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]') &&
-               !!document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
+               !!document.querySelector('section[aria-label^="Detail lokasi"]');
       })()`);
       if (ready) break;
       await new Promise((res) => setTimeout(res, 300));
@@ -139,46 +140,73 @@ async function run() {
       `Sidebar dark: ${navAudit.isSidebarDark}, Active: ${navAudit.hasActiveFrostedPill}`
     );
 
-    // 3. 50/50 Split Grid Geometry Audit
+    // 3. Three-Column Hero Layout Geometry Audit
     const layoutGeometry = await cdp.eval(`(() => {
-      const grid = Array.from(document.querySelectorAll('main > div, #main-content > div')).find(d => d.className.includes('lg:grid-cols-2'));
-      if (!grid) return null;
-      const leftCol = grid.children[0];
-      const rightCol = grid.children[1];
-      const gridRect = grid.getBoundingClientRect();
-      const leftRect = leftCol.getBoundingClientRect();
-      const rightRect = rightCol.getBoundingClientRect();
+      const main = document.querySelector('#main-content');
+      if (!main) return null;
+      const cols = Array.from(main.children);
+      const colDetails = cols.map(c => ({
+        tag: c.tagName,
+        className: c.className,
+        width: Math.round(c.getBoundingClientRect().width),
+        height: Math.round(c.getBoundingClientRect().height)
+      }));
+      const sidebar = cols[0];
+      const panel = cols[1];
+      const map = cols[2];
+      const sRect = sidebar?.getBoundingClientRect() || { width: 0 };
+      const pRect = panel?.getBoundingClientRect() || { width: 0 };
+      const mRect = map?.getBoundingClientRect() || { width: 0 };
+      const csS = window.getComputedStyle(sidebar);
+      const csP = window.getComputedStyle(panel);
+      const rootCs = window.getComputedStyle(document.documentElement);
       return {
-        gridWidth: gridRect.width,
-        leftRatio: (leftRect.width / gridRect.width).toFixed(2),
-        rightRatio: (rightRect.width / gridRect.width).toFixed(2),
+        windowInnerWidth: window.innerWidth,
+        windowInnerHeight: window.innerHeight,
+        sidebarVar: rootCs.getPropertyValue("--sidebar-w"),
+        panelVar: rootCs.getPropertyValue("--panel-w"),
+        sidebarComputedWidth: csS.width,
+        panelComputedWidth: csP.width,
+        sidebarFlex: csS.flexGrow + " " + csS.flexShrink + " " + csS.flexBasis + " min:" + csS.minWidth + " max:" + csS.maxWidth,
+        panelFlex: csP.flexGrow + " " + csP.flexShrink + " " + csP.flexBasis + " min:" + csP.minWidth + " max:" + csP.maxWidth,
+        colDetails,
+        sidebarWidth: Math.round(sRect.width),
+        panelWidth: Math.round(pRect.width),
+        mapWidth: Math.round(mRect.width),
+        is3Col: cols.length === 3,
       };
     })()`);
+    console.log("Sidebar Flex:", layoutGeometry?.sidebarFlex);
+    console.log("Panel Flex:", layoutGeometry?.panelFlex);
+    console.log("Window Inner:", layoutGeometry?.windowInnerWidth, "x", layoutGeometry?.windowInnerHeight);
+    console.log("CSS Vars:", "sidebar:", layoutGeometry?.sidebarVar, "panel:", layoutGeometry?.panelVar);
+    console.log("Sidebar Computed:", layoutGeometry?.sidebarComputedWidth, "Panel Computed:", layoutGeometry?.panelComputedWidth);
+    console.log("Col Details:", JSON.stringify(layoutGeometry?.colDetails, null, 2));
     record(
-      "Split-Screen 50/50 Hero Layout Geometry",
-      Boolean(layoutGeometry && Math.abs(parseFloat(layoutGeometry.leftRatio) - 0.5) < 0.05),
-      `Left Ratio: ${layoutGeometry?.leftRatio}, Right Ratio: ${layoutGeometry?.rightRatio}`
+      "Three-Column Layout Geometry (Sidebar 80px, Panel 380px, Map flex-1)",
+      Boolean(layoutGeometry && layoutGeometry.is3Col && layoutGeometry.sidebarWidth === 80 && layoutGeometry.panelWidth === 380 && layoutGeometry.mapWidth > 0),
+      `Sidebar: ${layoutGeometry?.sidebarWidth}px, Panel: ${layoutGeometry?.panelWidth}px, Map: ${layoutGeometry?.mapWidth}px`
     );
 
-    // 4. Frosted Map Controls (40x40 Fit Bounds & Bottom Scrubber)
+    // 4. Map Controls (40x40 Fit Bounds & Map Legend)
     const controlsAudit = await cdp.eval(`(() => {
       const fitBtn = document.querySelector('button[aria-label="Pusatkan seluruh pin"]');
-      const scrubber = document.querySelector('#riwayat');
-      if (!fitBtn || !scrubber) return null;
+      const legend = document.querySelector('div[aria-label="Legenda Kelayakan Peta"]');
+      if (!fitBtn || !legend) return null;
       const fitRect = fitBtn.getBoundingClientRect();
-      const fitHasBorder = fitBtn.classList.contains('border-border') || fitBtn.classList.contains('border-[#E4E7EC]') || fitBtn.classList.contains('border-white/40');
-      const scrubberHasBorder = scrubber.classList.contains('border-border') || scrubber.classList.contains('border-[#E4E7EC]') || scrubber.classList.contains('border-white/40');
+      const fitHasBorder = fitBtn.classList.contains('border-border');
+      const legendHasBorder = legend.classList.contains('border-border');
       return {
         fitWidth: fitRect.width,
         fitHeight: fitRect.height,
         fitHasBorder,
-        scrubberHasBorder,
+        legendHasBorder,
       };
     })()`);
     record(
-      "Map Controls (40x40 Fit-Bounds & White Scrubber Tray)",
-      Boolean(controlsAudit && controlsAudit.fitWidth === 40 && controlsAudit.fitHeight === 40 && controlsAudit.fitHasBorder && controlsAudit.scrubberHasBorder),
-      `Fit size: ${controlsAudit?.fitWidth}x${controlsAudit?.fitHeight}, Fit Border: ${controlsAudit?.fitHasBorder}, Scrubber Border: ${controlsAudit?.scrubberHasBorder}`
+      "Map Controls (40x40 Fit-Bounds & Semantic Map Legend)",
+      Boolean(controlsAudit && controlsAudit.fitWidth === 40 && controlsAudit.fitHeight === 40 && controlsAudit.fitHasBorder && controlsAudit.legendHasBorder),
+      `Fit size: ${controlsAudit?.fitWidth}x${controlsAudit?.fitHeight}, Fit Border: ${controlsAudit?.fitHasBorder}, Legend Border: ${controlsAudit?.legendHasBorder}`
     );
 
     // 5. Mini HUD Pill Stem & Content
@@ -202,14 +230,14 @@ async function run() {
 
     // 6. Street View URL Dynamic Updating Across All 4 Locations
     const streetViewAudit = await cdp.eval(`(async () => {
-      const chips = Array.from(document.querySelectorAll('#riwayat button[aria-label*="skor"]'));
+      const rows = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
       const results = [];
-      for (let i = 0; i < chips.length; i++) {
-        chips[i].click();
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].click();
         await new Promise(r => setTimeout(r, 250));
-        const preview = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-        const svLink = preview?.querySelector('a[href*="google.com/maps"]');
-        const title = preview?.querySelector('h2')?.innerText;
+        const selected = document.querySelector('section[aria-label^="Detail lokasi"]');
+        const svLink = selected?.querySelector('a[href*="google.com/maps"]');
+        const title = selected?.querySelector('h2')?.innerText;
         results.push({
           title,
           href: svLink?.getAttribute('href') || "",
@@ -224,54 +252,42 @@ async function run() {
       `Locations verified: ${streetViewAudit.length}, first URL: ${streetViewAudit[0]?.href.substring(0, 55)}...`
     );
 
-    // 7. Image Fallback Robustness Test
-    const imageFallbackAudit = await cdp.eval(`(() => {
-      const img = document.querySelector('article[aria-label*="Pratinjau Lokasi"] img');
-      if (!img) return { found: false };
-      // Simulate image load error
-      img.dispatchEvent(new Event('error'));
+    // 7. SelectedLocation Clean Architecture
+    const selectedAudit = await cdp.eval(`(() => {
+      const selected = document.querySelector('section[aria-label^="Detail lokasi"]');
+      const hasChip = !!selected?.querySelector('[class*="border"]');
+      const hasPin = !!selected?.querySelector('svg');
       return {
-        found: true,
-        alt: img.getAttribute('alt'),
-      };
-    })()`);
-    await new Promise((res) => setTimeout(res, 200));
-
-    const fallbackRenderAudit = await cdp.eval(`(() => {
-      const preview = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-      const fallbackContainer = preview?.querySelector('.bg-slate-100');
-      const fallbackSvg = fallbackContainer?.querySelector('svg');
-      return {
-        hasFallbackContainer: !!fallbackContainer,
-        hasFallbackSvg: !!fallbackSvg,
+        hasChip,
+        hasPin,
       };
     })()`);
     record(
-      "Image onError Graceful Degradation & Fallback",
-      Boolean(fallbackRenderAudit.hasFallbackContainer && fallbackRenderAudit.hasFallbackSvg),
-      `Fallback container: ${fallbackRenderAudit.hasFallbackContainer}, Fallback icon: ${fallbackRenderAudit.hasFallbackSvg}`
+      "SelectedLocation Clean Architecture (Category Chip & Spatial Pin, Photo Eliminated)",
+      Boolean(selectedAudit.hasChip && selectedAudit.hasPin),
+      `Chip: ${selectedAudit.hasChip}, Pin: ${selectedAudit.hasPin}`
     );
 
-    // 8. 2x2 Bento Grid Telemetry Verification
+    // 8. Info Panel Telemetry Verification
     const bentoAudit = await cdp.eval(`(() => {
-      const b1 = document.querySelector('article[aria-label="Skor dan Benchmark"]');
-      const b2 = document.querySelector('article[aria-label="Parameter Spasial"]');
-      const b3 = document.querySelector('article[aria-label="Distribusi Sektor"]');
-      const b4 = document.querySelector('article[aria-label="Konsultasi AI Terkini"]');
+      const b1 = document.querySelector('section[aria-label="Skor dan Benchmark"]');
+      const b2 = document.querySelector('section[aria-label="Parameter Spasial"]');
+      const b3 = document.querySelector('section[aria-label="Distribusi Sektor"]');
+      const b4 = document.querySelector('section[aria-label="Konsultasi AI Terkini"]');
 
       return {
         b1HasScoreStrip: !!b1?.querySelector('.rounded-full'),
-        b1HasDelta: b1?.innerText.includes("dari rata-rata") || b1?.innerText.includes("vs rata-rata"),
+        b1HasDelta: b1?.innerText.includes("dari rata-rata"),
         b2HasRadius: b2?.innerText.includes("Radius Buffer") && b2?.innerText.includes("m"),
         b2HasArea: b2?.innerText.includes("Luas Area") && b2?.innerText.includes("km²"),
         b3HasRank: b3?.innerText.includes("Peringkat"),
         b4HasRujukan: b4?.innerText.includes("rujukan data") || b4?.innerText.includes("Basis spasial"),
-        b4HasCTA: b4?.innerText.includes("Lanjutkan →"),
+        b4HasCTA: b4?.innerText.includes("Lanjutkan"),
       };
     })()`);
     const allBentoValid = Object.values(bentoAudit).every(v => v === true);
     record(
-      "2x2 Bento Grid Telemetry (Benchmark, Spatial, Sector, AI)",
+      "Info Panel Telemetry (Benchmark, Spatial, Sector, AI)",
       allBentoValid,
       JSON.stringify(bentoAudit)
     );

@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from "react";
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 function subscribe(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -17,5 +19,13 @@ function getServerSnapshot() {
 }
 
 export function useIsDesktop() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [mounted, setMounted] = useState(false);
+  const isDesktop = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return true;
+  return isDesktop;
 }

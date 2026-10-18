@@ -85,54 +85,64 @@ async function run() {
     await cdp.send("Page.enable");
     await cdp.send("Runtime.enable");
 
+    // Wait for data readiness
+    for (let i = 0; i < 30; i++) {
+      const ready = await cdp.eval(`(() => {
+        return !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]') &&
+               !!document.querySelector('section[aria-label^="Detail lokasi"]');
+      })()`);
+      if (ready) break;
+      await new Promise((res) => setTimeout(res, 300));
+    }
+
     // 1. STRESS TEST: Reduced Motion Emulation
     await cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });
-    await new Promise((res) => setTimeout(res, 2000));
+    await new Promise((res) => setTimeout(res, 1000));
 
     const reducedMotionState = await cdp.eval(`(() => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const preview = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-      return { reduced, hasPreview: !!preview };
+      const selected = document.querySelector('section[aria-label^="Detail lokasi"]');
+      return { reduced, hasSelected: !!selected };
     })()`);
     record(
       "Reduced Motion Support (prefers-reduced-motion: reduce)",
-      reducedMotionState.reduced && reducedMotionState.hasPreview,
-      "Preview rendered without animation hitches"
+      reducedMotionState.reduced && reducedMotionState.hasSelected,
+      "Panel rendered without animation hitches"
     );
 
-    // 2. STRESS TEST: Rapid Alternating Click Storm (30 rapid clicks on scrubber chips)
+    // 2. STRESS TEST: Rapid Alternating Click Storm (30 rapid clicks on location rows)
     const rapidClickResult = await cdp.eval(`(async () => {
-      const chips = Array.from(document.querySelectorAll('#riwayat button[aria-label*="skor"]'));
+      const rows = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
       const errors = [];
       window.addEventListener('error', (e) => errors.push(e.message));
 
-      if (chips.length === 0) return { success: false, reason: "No elements" };
+      if (rows.length === 0) return { success: false, reason: "No elements" };
 
       for (let i = 0; i < 30; i++) {
-        const target = chips[i % chips.length];
+        const target = rows[i % rows.length];
         target.click();
         await new Promise(r => setTimeout(r, 20));
       }
 
       await new Promise(r => setTimeout(r, 200));
-      const activeChip = document.querySelector('#riwayat button[data-active="true"], #riwayat button.bg-slate-900');
-      const preview = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
+      const activeRow = document.querySelector('section[aria-label="Daftar lokasi analisis"] button[aria-current="true"]');
+      const selected = document.querySelector('section[aria-label^="Detail lokasi"]');
       const miniHud = document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
 
       return {
         success: true,
         errors,
-        hasActiveChip: !!activeChip,
-        hasPreview: !!preview,
+        hasActiveRow: !!activeRow,
+        hasSelected: !!selected,
         hasMiniHud: !!miniHud,
       };
     })()`);
 
     record(
-      "Rapid Click Stress Harness (30 rapid alternations between scrubber chips)",
-      rapidClickResult.success && rapidClickResult.errors.length === 0 && rapidClickResult.hasActiveChip && rapidClickResult.hasPreview,
+      "Rapid Click Stress Harness (30 rapid alternations between location rows)",
+      rapidClickResult.success && rapidClickResult.errors.length === 0 && rapidClickResult.hasActiveRow && rapidClickResult.hasSelected,
       `Errors: ${rapidClickResult.errors.length}, Final sync state intact`
     );
 

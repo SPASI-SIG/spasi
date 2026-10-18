@@ -66,7 +66,7 @@ export function HomeHub() {
     <div className="bg-canvas font-sans h-[100dvh] w-screen overflow-hidden text-text-primary p-4">
       <main
         id="main-content"
-        className="mx-auto flex h-full w-full max-w-[1920px] gap-4 items-stretch"
+        className="mx-auto flex h-full w-full max-w-[1920px] flex-col lg:flex-row gap-4 items-stretch"
       >
         {/* Navigation Sidebar */}
         <HubNavbar user={data?.user ?? null} />

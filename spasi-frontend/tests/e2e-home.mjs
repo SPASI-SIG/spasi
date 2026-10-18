@@ -130,19 +130,19 @@ async function run() {
       mobile: false,
     });
 
-    // Wait for page hydration, STC data, Leaflet markers, and Mini HUD pill / preview card
+    // Wait for page hydration, STC data, Leaflet markers, and Mini HUD pill / selected location
     let isDataReady = false;
     for (let w = 0; w < 30; w++) {
       const readyState = await cdp.eval(`(() => {
-        const hasChips = document.querySelectorAll('#riwayat button').length > 0;
+        const hasList = document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button').length > 0;
         const hasMarkers = document.querySelectorAll('.custom-map-pin, .custom-map-pin-active, .leaflet-marker-icon').length > 0;
         const hasHud = !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
-        const hasPreview = !!document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
+        const hasSelected = !!document.querySelector('section[aria-label^="Detail lokasi"]');
         const hasError = !!document.querySelector('div[role="alert"]');
         const errorText = hasError ? document.querySelector('div[role="alert"]').innerText : "";
-        return { hasChips, hasMarkers, hasHud, hasPreview, hasError, errorText };
+        return { hasList, hasMarkers, hasHud, hasSelected, hasError, errorText };
       })()`);
-      if (readyState.hasChips && readyState.hasMarkers && (readyState.hasHud || readyState.hasPreview)) {
+      if (readyState.hasList && readyState.hasMarkers && (readyState.hasHud || readyState.hasSelected)) {
         isDataReady = true;
         break;
       }
@@ -195,54 +195,50 @@ async function run() {
       `Links: ${navInspection.links.map(l => l.text).join(", ")} | Active frosted: ${navInspection.isActiveFrosted}`
     );
 
-    // Test 3: Header 'Ringkasan', LocationPreviewCard, and 2x2 Bento Grid
+    // Test 3: Header 'Portofolio', SelectedLocation, and Info Panel Sections
     const layoutCards = await cdp.eval(`(() => {
-      const h1 = document.querySelector('h1');
-      const h1Text = h1 ? h1.innerText.trim() : "";
-      
-      const previewCard = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-      const previewText = previewCard ? previewCard.innerText : "";
-      const hasStreetViewLink = previewCard ? !!previewCard.querySelector('a[href*="google.com/maps"]') : false;
-      const hasWorkspaceLink = previewCard ? !!previewCard.querySelector('a[href*="/workspace/analysis"]') : false;
+      const headerTitle = document.querySelector('header h1')?.innerText?.trim();
+      const selectedSection = document.querySelector('section[aria-label^="Detail lokasi"]');
+      const hasStreetViewLink = selectedSection ? !!selectedSection.querySelector('a[href*="google.com/maps"]') : false;
+      const hasWorkspaceLink = selectedSection ? !!selectedSection.querySelector('a[href*="/workspace/analysis"]') : false;
 
-      const bentoCard1 = document.querySelector('article[aria-label="Skor dan Benchmark"]');
-      const bentoCard2 = document.querySelector('article[aria-label="Parameter Spasial"]');
-      const bentoCard3 = document.querySelector('article[aria-label="Distribusi Sektor"]');
-      const bentoCard4 = document.querySelector('article[aria-label="Konsultasi AI Terkini"]');
+      const card1 = document.querySelector('section[aria-label="Skor dan Benchmark"]');
+      const card2 = document.querySelector('section[aria-label="Parameter Spasial"]');
+      const card3 = document.querySelector('section[aria-label="Distribusi Sektor"]');
+      const card4 = document.querySelector('section[aria-label="Konsultasi AI Terkini"]');
 
       return {
-        h1Text,
-        hasPreviewCard: !!previewCard,
+        headerTitle,
+        hasSelectedSection: !!selectedSection,
         hasStreetViewLink,
         hasWorkspaceLink,
-        hasBento1: !!bentoCard1,
-        hasBento2: !!bentoCard2,
-        hasBento3: !!bentoCard3,
-        hasBento4: !!bentoCard4,
+        hasCard1: !!card1,
+        hasCard2: !!card2,
+        hasCard3: !!card3,
+        hasCard4: !!card4,
       };
     })()`);
 
     record(
-      "LocationPreviewCard & 2x2 Bento Present",
+      "SelectedLocation & Info Panel Sections Present",
       Boolean(
-        layoutCards.hasPreviewCard &&
+        layoutCards.hasSelectedSection &&
         layoutCards.hasStreetViewLink &&
         layoutCards.hasWorkspaceLink &&
-        layoutCards.hasBento1 &&
-        layoutCards.hasBento2 &&
-        layoutCards.hasBento3 &&
-        layoutCards.hasBento4
+        layoutCards.hasCard1 &&
+        layoutCards.hasCard2 &&
+        layoutCards.hasCard3 &&
+        layoutCards.hasCard4
       ),
-      `Preview: ${layoutCards.hasPreviewCard}, StreetView: ${layoutCards.hasStreetViewLink}, Bento: [${layoutCards.hasBento1},${layoutCards.hasBento2},${layoutCards.hasBento3},${layoutCards.hasBento4}]`
+      `Selected: ${layoutCards.hasSelectedSection}, StreetView: ${layoutCards.hasStreetViewLink}, Sections: [${layoutCards.hasCard1},${layoutCards.hasCard2},${layoutCards.hasCard3},${layoutCards.hasCard4}]`
     );
 
-    // Test 4: Hero Mini Map, 40x40 Frosted Fit Bounds, Markers, Scrubber & Sleek Mini HUD Pill
+    // Test 4: Hero Mini Map, 40x40 Fit Bounds, Markers, Map Legend & ScoreMarker Callout
     const mapInspection = await cdp.eval(`(() => {
       const fitBoundsBtn = document.querySelector('button[aria-label="Pusatkan seluruh pin"]');
       const leafletMap = document.querySelector('.leaflet-container');
       const leafletMarkers = document.querySelectorAll('.custom-map-pin, .custom-map-pin-active, .leaflet-marker-icon');
-      const bottomScrubber = document.querySelector('#riwayat');
-      const scrubberChips = bottomScrubber ? bottomScrubber.querySelectorAll('button[aria-label*="skor"]').length : 0;
+      const mapLegend = document.querySelector('div[aria-label="Legenda Kelayakan Peta"]');
       const miniHudPill = document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
       const hudText = miniHudPill ? miniHudPill.innerText : "";
 
@@ -250,53 +246,52 @@ async function run() {
         hasFitBounds: !!fitBoundsBtn,
         hasLeaflet: !!leafletMap,
         markerCount: leafletMarkers.length,
-        hasScrubber: !!bottomScrubber,
-        scrubberChips,
+        hasLegend: !!mapLegend,
         hasMiniHud: !!miniHudPill,
         hudScore: hudText.includes("/100"),
       };
     })()`);
 
     record(
-      "Hero Map, 40x40 Frosted Fit Bounds, Leaflet Markers, Scrubber & Mini HUD Pill",
-      Boolean(mapInspection.hasFitBounds && mapInspection.hasLeaflet && mapInspection.markerCount > 0 && mapInspection.hasScrubber && mapInspection.hasMiniHud),
-      `Markers: ${mapInspection.markerCount}, Scrubber chips: ${mapInspection.scrubberChips}, Mini HUD score: ${mapInspection.hudScore}`
+      "Hero Map, 40x40 Fit Bounds, Leaflet Markers, Legend & Mini HUD Callout",
+      Boolean(mapInspection.hasFitBounds && mapInspection.hasLeaflet && mapInspection.markerCount > 0 && mapInspection.hasLegend && mapInspection.hasMiniHud),
+      `Markers: ${mapInspection.markerCount}, Legend: ${mapInspection.hasLegend}, Mini HUD score: ${mapInspection.hudScore}`
     );
 
     // 2. INTERACTIVE BIDIRECTIONAL SELECTION SYNC
-    // Test 5A: Click different chip in RecentAnalysesList scrubber
+    // Test 5A: Click different row in LocationList
     const syncTest1 = await cdp.eval(`(() => {
-      const chips = Array.from(document.querySelectorAll('#riwayat button[aria-label*="skor"]'));
-      if (chips.length < 2) return { success: false, reason: "Less than 2 chips" };
+      const rows = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
+      if (rows.length < 2) return { success: false, reason: "Less than 2 rows" };
 
-      // Pick an unselected chip
-      const unselectedChip = chips.find(c => !c.getAttribute('data-active') && !c.classList.contains('bg-slate-900')) || chips[1];
-      const chipLabel = unselectedChip.getAttribute('aria-label');
-      unselectedChip.click();
-      return { success: true, chipLabel };
+      // Pick an unselected row
+      const unselectedRow = rows.find(r => !r.getAttribute('aria-current')) || rows[1];
+      const rowLabel = unselectedRow.innerText;
+      unselectedRow.click();
+      return { success: true, rowLabel };
     })()`);
 
     await new Promise((res) => setTimeout(res, 400));
 
-    const syncStateAfterChipClick = await cdp.eval(`(() => {
-      const previewCard = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-      const previewTitle = previewCard ? previewCard.querySelector('h2')?.innerText : "";
-      const activeChip = document.querySelector('#riwayat button[data-active="true"], #riwayat button.bg-slate-900');
+    const syncStateAfterRowClick = await cdp.eval(`(() => {
+      const selectedSection = document.querySelector('section[aria-label^="Detail lokasi"]');
+      const selectedTitle = selectedSection ? selectedSection.querySelector('h2')?.innerText : "";
+      const activeRow = document.querySelector('section[aria-label="Daftar lokasi analisis"] button[aria-current="true"]');
       const miniHud = document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
       const hudText = miniHud ? miniHud.innerText : "";
 
       return {
-        previewTitle,
-        hasActiveChip: !!activeChip,
-        activeChipText: activeChip ? activeChip.innerText : "",
+        selectedTitle,
+        hasActiveRow: !!activeRow,
+        activeRowText: activeRow ? activeRow.innerText : "",
         hudText
       };
     })()`);
 
     record(
-      "Interactive Sync: Click Scrubber Chip Updates LocationPreviewCard & Mini HUD Pill",
-      Boolean(syncStateAfterChipClick.previewTitle && syncStateAfterChipClick.hasActiveChip),
-      `Preview Title: "${syncStateAfterChipClick.previewTitle}", Active Chip: "${syncStateAfterChipClick.activeChipText}"`
+      "Interactive Sync: Click Location Row Updates SelectedLocation & Mini HUD Callout",
+      Boolean(syncStateAfterRowClick.selectedTitle && syncStateAfterRowClick.hasActiveRow),
+      `Selected Title: "${syncStateAfterRowClick.selectedTitle}", Active Row: "${syncStateAfterRowClick.activeRowText}"`
     );
 
     // Test 5B: Click Leaflet Map Pin Marker
@@ -312,22 +307,22 @@ async function run() {
     await new Promise((res) => setTimeout(res, 400));
 
     const syncStateAfterMarkerClick = await cdp.eval(`(() => {
-      const previewCard = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
-      const previewTitle = previewCard ? previewCard.querySelector('h2')?.innerText : "";
-      const activeChip = document.querySelector('#riwayat button[data-active="true"], #riwayat button.bg-slate-900');
+      const selectedSection = document.querySelector('section[aria-label^="Detail lokasi"]');
+      const selectedTitle = selectedSection ? selectedSection.querySelector('h2')?.innerText : "";
+      const activeRow = document.querySelector('section[aria-label="Daftar lokasi analisis"] button[aria-current="true"]');
       const miniHud = document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
 
       return {
-        previewTitle,
-        hasActiveChip: !!activeChip,
+        selectedTitle,
+        hasActiveRow: !!activeRow,
         hasMiniHud: !!miniHud
       };
     })()`);
 
     record(
-      "Interactive Sync: Click Leaflet Pin Updates LocationPreviewCard & Mini HUD Pill",
-      Boolean(syncStateAfterMarkerClick.previewTitle && syncStateAfterMarkerClick.hasActiveChip && syncStateAfterMarkerClick.hasMiniHud),
-      `Preview: "${syncStateAfterMarkerClick.previewTitle}", Synced Chip & HUD: true`
+      "Interactive Sync: Click Leaflet Pin Updates SelectedLocation & Mini HUD Callout",
+      Boolean(syncStateAfterMarkerClick.selectedTitle && syncStateAfterMarkerClick.hasActiveRow && syncStateAfterMarkerClick.hasMiniHud),
+      `Selected: "${syncStateAfterMarkerClick.selectedTitle}", Synced Row & HUD: true`
     );
 
     // 3. NAVIGATION & USER AVATAR DROPDOWN
@@ -431,26 +426,24 @@ async function run() {
     await new Promise((res) => setTimeout(res, 600));
 
     const mobileDimensions = await cdp.eval(`(() => {
-      const main = document.querySelector('#main-content');
       const nav = document.querySelector('nav[aria-label="Navigasi utama"], nav[aria-label*="avigasi"]');
-      const previewCard = document.querySelector('article[aria-label*="Pratinjau Lokasi"]');
+      const sheet = document.querySelector('div[role="dialog"], [aria-label="Panel informasi lokasi"]');
       const map = document.querySelector('.leaflet-container');
 
       return {
         windowHeight: window.innerHeight,
         windowWidth: window.innerWidth,
         scrollHeight: document.documentElement.scrollHeight,
-        canScrollVertically: document.documentElement.scrollHeight > 812,
         hasNav: !!nav,
-        hasPreviewCard: !!previewCard,
+        hasSheet: !!sheet,
         hasMap: !!map,
       };
     })()`);
 
     record(
-      "Mobile Viewport (375x812) Responsive Clean Stacking & Scroll",
-      Boolean(mobileDimensions.canScrollVertically && mobileDimensions.hasNav && mobileDimensions.hasPreviewCard && mobileDimensions.hasMap),
-      `ScrollHeight: ${mobileDimensions.scrollHeight}px, Scrolls: ${mobileDimensions.canScrollVertically}`
+      "Mobile Viewport (375x812) Responsive Clean Stacking & Bottom Sheet",
+      Boolean(mobileDimensions.hasNav && mobileDimensions.hasSheet && mobileDimensions.hasMap),
+      `ScrollHeight: ${mobileDimensions.scrollHeight}px, Has Sheet: ${mobileDimensions.hasSheet}`
     );
 
     // Check for any unhandled runtime exceptions or errors

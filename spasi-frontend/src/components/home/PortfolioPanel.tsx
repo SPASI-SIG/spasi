@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { Layers, X } from "lucide-react";
 import type { HubOverview, RecentAnalysis } from "@/types/home";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { cn } from "@/lib/utils";
@@ -119,6 +119,19 @@ export function PortfolioPanel({
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={onOpenChange} modal={false}>
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          aria-label="Buka ringkasan portofolio"
+          className={cn(
+            "fixed bottom-4 left-1/2 -translate-x-1/2 z-30 min-h-[40px] items-center gap-2 rounded-full bg-surface border border-border px-4 py-2 text-caption font-semibold text-text-primary shadow-floating transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            isOpen ? "hidden" : "inline-flex"
+          )}
+        >
+          <Layers className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span>Panel Informasi</span>
+        </button>
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Content
           ref={sheetRef}
