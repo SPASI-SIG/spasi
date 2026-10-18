@@ -46,7 +46,7 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         {displayItems.map((item) => {
           const isSelected = item.analysis_id === selectedId;
           const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];

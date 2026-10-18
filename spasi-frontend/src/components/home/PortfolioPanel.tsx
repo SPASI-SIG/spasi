@@ -89,7 +89,7 @@ export function PortfolioPanel({
     overview && selectedAnalysis ? (
       <>
         <PanelHeader isScrolled={isScrolled} />
-        <div className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-col gap-3 pt-3">
           <LocationList
             items={overview.recent_analyses}
             selectedId={selectedAnalysisId}

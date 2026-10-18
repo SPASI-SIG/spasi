@@ -125,7 +125,7 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
         </div>
 
         {/* 3. Delta Line with trend arrow in tier text */}
-        <div className={cn("flex items-center gap-1.5 text-delta-line font-semibold tabular-nums", tierTextClass)}>
+        <div className={cn("flex items-center gap-1.5 text-[18px] font-semibold tabular-nums", tierTextClass)}>
           <TrendIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>{deltaFormatted}</span>
         </div>

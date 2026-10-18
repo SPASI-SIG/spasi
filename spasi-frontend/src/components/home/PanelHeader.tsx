@@ -26,8 +26,8 @@ export function PanelHeader({ isScrolled = false }: PanelHeaderProps) {
         as={Link}
         href={analysisHref()}
         variant="accent"
-        size="sm"
-        className="min-h-[36px] h-9 shrink-0 whitespace-nowrap text-white font-semibold"
+        size="md"
+        className="min-h-[40px] h-10 shrink-0 whitespace-nowrap text-white font-semibold"
         aria-label="Buat analisis baru di Ruang Analisis"
       >
         <Plus className="h-4 w-4 text-white" aria-hidden="true" />

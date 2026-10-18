@@ -91,8 +91,6 @@ export function ScoreMarker({
 
   return (
     <div
-      tabIndex={0}
-      role="button"
       aria-label={ariaLabel}
       title={ariaLabel}
       className="group relative custom-map-pin h-10 min-w-[40px] flex items-center justify-center gap-1.5 rounded-full bg-surface border border-border px-3 py-1 shadow-sm text-text-primary text-[13px] font-semibold cursor-pointer select-none transition-transform duration-ui ease-panel hover:scale-[1.06] focus-visible:scale-[1.06] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
