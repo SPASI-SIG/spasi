@@ -1,8 +1,14 @@
 :root {
   /* Shell & Surfaces */
   --shell: 11 18 32;
+  --panel-bg: 244 246 249;
   --surface: 255 255 255;
   --border: 228 231 236;
+
+  /* Motion */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur-ui: 150ms;
+  --dur-data: 600ms;
 
   /* Typography */
   --text-primary: 16 24 40;
@@ -50,4 +56,5 @@
 
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  --shadow-card: 0 1px 2px 0 rgba(16, 24, 40, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 1);
 }

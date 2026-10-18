@@ -61,8 +61,7 @@ export function SectorDistribution({
 
       {/* Sector Locations Comparison with single shared legend */}
       <div className="flex flex-col gap-2 pt-1">
-        <div className="flex items-center justify-between text-caption text-text-tertiary">
-          <span>Lokasi Sektor</span>
+        <div className="flex items-center justify-end text-caption text-text-tertiary">
           <span className="font-medium text-text-secondary tabular-nums">
             Rata-rata sektor {formatScore(sectorAvg)}
           </span>

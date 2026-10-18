@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -50,14 +49,10 @@ export function HubNavbar({ user }: HubNavbarProps) {
           title="SPASI — Sistem Pendukung Analisis Spasial Investasi"
           aria-label="SPASI Beranda"
         >
-          <Image
-            src="/images/spasi-logo.webp"
-            alt="SPASI"
-            width={44}
-            height={44}
-            priority
-            className="h-auto w-full object-contain"
-          />
+          <div className="flex flex-col items-center justify-center select-none" aria-hidden="true">
+            <span className="font-display text-2xl font-black tracking-tight text-white leading-none">S</span>
+            <span className="text-[9px] font-bold tracking-widest text-white/70 uppercase">SPASI</span>
+          </div>
         </Link>
 
         <nav aria-label="Navigasi utama" className="flex items-center gap-2 xl:flex-col">
@@ -68,7 +63,7 @@ export function HubNavbar({ user }: HubNavbarProps) {
             title="Beranda"
           >
             {/* Clear Accent Indicator */}
-            <span className="absolute -left-1.5 top-3.5 bottom-3.5 w-1 rounded-r-full bg-accent-light" aria-hidden="true" />
+            <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-accent-light" aria-hidden="true" />
             <LayoutGrid className="h-6 w-6 text-white" />
             <span className="text-[13px] font-semibold leading-none text-white">Beranda</span>
           </Link>

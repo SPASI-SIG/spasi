@@ -41,7 +41,7 @@ export function PortfolioPanel({
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
-    setIsScrolled(e.currentTarget.scrollTop > 8);
+    setIsScrolled(e.currentTarget.scrollTop > 4);
   };
 
   React.useEffect(() => {
