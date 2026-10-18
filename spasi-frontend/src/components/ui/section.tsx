@@ -13,7 +13,7 @@ export function Section({
 }: SectionProps) {
   return (
     <Component
-      className={cn("flex flex-col gap-4 p-6 border-b border-border last:border-b-0", className)}
+      className={cn("flex flex-col gap-3 p-6 border-b border-border last:border-b-0", className)}
       {...props}
     >
       {children}
