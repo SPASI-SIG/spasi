@@ -26,6 +26,16 @@ function getAccentColor(): string {
   return raw.includes(" ") ? `rgb(${raw.split(/\s+/).join(", ")})` : raw;
 }
 
+function calculateBufferZoom(lat: number, radiusMeters: number, mapHeight: number): number {
+  if (radiusMeters <= 0 || mapHeight <= 0) return 13;
+  const metersPerPixelEquator = 156543.03392;
+  const metersPerPixelLat = metersPerPixelEquator * Math.cos((lat * Math.PI) / 180);
+  const minRatio = 0.25;
+  const targetVal = (minRatio * mapHeight * metersPerPixelLat) / (2 * radiusMeters);
+  const zoom = Math.log2(targetVal);
+  return Math.min(16, Math.max(12, Math.ceil(zoom)));
+}
+
 function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
   const html = renderToStaticMarkup(
     <ScoreMarker
@@ -37,10 +47,12 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
   );
 
   if (isSelected) {
+    const width = 280;
+    const height = 76;
     return L.divIcon({
       className: "custom-map-pin-active !bg-transparent !border-0",
-      iconSize: [280, 52],
-      iconAnchor: [140, 52],
+      iconSize: [width, height],
+      iconAnchor: [width / 2, height + 16],
       html,
     });
   }
@@ -115,13 +127,13 @@ export default function HubMiniMap({
         labelsPane.style.filter = "contrast(85%) opacity(0.85)";
       }
 
-      // 3. Overlay labels layer (minZoom: 10)
+      // 3. Overlay labels layer (minZoom: 11) - major roads and city labels only
       L.tileLayer(
         `https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
         {
           pane: "labelsPane",
           maxZoom: 19,
-          minZoom: 10,
+          minZoom: 11,
         }
       ).addTo(map);
 
@@ -201,7 +213,22 @@ export default function HubMiniMap({
         interactive: false,
       }).addTo(map);
 
-      map.flyTo(selectedItem.coordinates, 13, { duration: isReduced ? 0 : 0.5 });
+      const mapHeight = map.getSize().y || 600;
+      const targetZoom = calculateBufferZoom(
+        selectedItem.coordinates[0],
+        selectedItem.radius_meters,
+        mapHeight
+      );
+
+      let targetCenter = selectedItem.coordinates;
+      if (bottomPadding > 0) {
+        const point = map.project(selectedItem.coordinates, targetZoom);
+        const offsetPoint = new L.Point(point.x, point.y + bottomPadding / 3);
+        const offsetLatLng = map.unproject(offsetPoint, targetZoom);
+        targetCenter = [offsetLatLng.lat, offsetLatLng.lng];
+      }
+
+      map.flyTo(targetCenter, targetZoom, { duration: isReduced ? 0 : 0.5 });
     }
   }, [activeId, items, selectedItem, isReduced]);
 
@@ -251,7 +278,7 @@ export default function HubMiniMap({
       <button
         type="button"
         onClick={handleFitBounds}
-        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] h-10 w-10 items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         title="Pusatkan seluruh pin"
         aria-label="Pusatkan seluruh pin"
       >
