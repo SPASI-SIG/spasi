@@ -1,6 +1,6 @@
 :root {
-  /* Canvas & Surfaces */
-  --canvas: 229 232 237;
+  /* Shell & Surfaces */
+  --shell: 11 18 32;
   --surface: 255 255 255;
   --border: 228 231 236;
 
@@ -13,12 +13,12 @@
   --accent: 37 99 235;
   --accent-hover: 29 78 216;
   --accent-soft: 239 244 255;
+  --accent-light: 96 165 250;
   --on-accent: 255 255 255;
 
-  /* Sidebar */
-  --sidebar: 15 27 61;
-  --sidebar-label: 203 213 225;
-  --sidebar-active: 255 255 255;
+  /* Navigation */
+  --nav-inactive: 168 179 199;
+  --nav-active: 255 255 255;
 
   /* Tier: Sangat Layak (Success) */
   --tier-success-text: 22 101 52;
@@ -45,7 +45,7 @@
   --panel-w: 380px;
   --panel-w-wide: 420px;
   --sidebar-w: 80px;
-  --radius-card: 16px;
+  --radius-card: 18px;
   --radius-inner: 12px;
 
   /* Shadows */

@@ -17,7 +17,7 @@ export function Chip({
   children,
   ...props
 }: ChipProps) {
-  let styleClasses = "bg-canvas text-text-secondary border border-border";
+  let styleClasses = "bg-surface text-text-secondary border border-border";
   let dotClass: string | null = null;
 
   if (variant === "status" && classification) {

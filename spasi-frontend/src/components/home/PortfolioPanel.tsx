@@ -107,9 +107,9 @@ export function PortfolioPanel({
       </>
     ) : (
       <div className="p-6 space-y-4 animate-pulse">
-        <div className="h-10 w-48 bg-canvas rounded-inner" />
-        <div className="h-32 w-full bg-canvas rounded-inner" />
-        <div className="h-40 w-full bg-canvas rounded-inner" />
+        <div className="h-10 w-48 bg-accent-soft/60 rounded-inner" />
+        <div className="h-32 w-full bg-accent-soft/60 rounded-inner" />
+        <div className="h-40 w-full bg-accent-soft/60 rounded-inner" />
       </div>
     );
 
@@ -120,7 +120,7 @@ export function PortfolioPanel({
         tabIndex={0}
         data-lenis-prevent
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-surface border border-border rounded-card shadow-sm scroll-thin overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scroll-thin overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -161,7 +161,7 @@ export function PortfolioPanel({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner text-text-tertiary hover:text-text-primary hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner text-text-tertiary hover:text-text-primary hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
                 aria-label="Tutup panel informasi"
               >
                 <X className="h-5 w-5" />

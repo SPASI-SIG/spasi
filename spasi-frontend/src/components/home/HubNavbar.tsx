@@ -39,14 +39,14 @@ export function HubNavbar({ user }: HubNavbarProps) {
   return (
     <aside
       aria-label="Sidebar Navigasi"
-      className="flex w-full shrink-0 items-center justify-between p-2 lg:h-full lg:w-sidebar lg:flex-col lg:justify-between lg:py-4 lg:px-2 bg-sidebar rounded-card shadow-sm text-sidebar-label"
+      className="fixed bottom-0 inset-x-0 z-30 flex h-16 w-full items-center justify-around px-4 bg-shell/95 backdrop-blur-md border-t border-white/10 xl:static xl:h-full xl:w-sidebar xl:flex-col xl:justify-between xl:border-0 xl:p-0 xl:py-4 xl:px-2 xl:bg-transparent text-nav-inactive"
     >
       {/* Top Anchor: Brand Logo & Navigation Stack */}
-      <div className="flex items-center gap-4 lg:flex-col lg:gap-6">
+      <div className="flex items-center gap-4 xl:flex-col xl:gap-6">
         <Link
           id="navbar-logo"
           href="/home"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm border border-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          className="hidden xl:flex h-12 w-12 shrink-0 items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
           title="SPASI — Sistem Pendukung Analisis Spasial Investasi"
           aria-label="SPASI Beranda"
         >
@@ -60,37 +60,37 @@ export function HubNavbar({ user }: HubNavbarProps) {
           />
         </Link>
 
-        <nav aria-label="Navigasi utama" className="flex items-center gap-2 lg:flex-col">
+        <nav aria-label="Navigasi utama" className="flex items-center gap-2 xl:flex-col">
           <Link
             href="/home"
             aria-current="page"
-            className="relative flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl bg-white/12 text-white shadow-xs transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="relative flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl bg-white/[0.08] text-white shadow-xs transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
             title="Beranda"
           >
             {/* Clear Accent Indicator */}
-            <span className="absolute -left-1.5 top-3.5 bottom-3.5 w-1 rounded-r-full bg-accent" aria-hidden="true" />
-            <LayoutGrid className="h-5 w-5 text-white" />
+            <span className="absolute -left-1.5 top-3.5 bottom-3.5 w-1 rounded-r-full bg-accent-light" aria-hidden="true" />
+            <LayoutGrid className="h-6 w-6 text-white" />
             <span className="text-[13px] font-semibold leading-none text-white">Beranda</span>
           </Link>
 
           <Link
             href="/workspace/analysis"
-            className="flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-sidebar-label hover:text-white hover:bg-white/10 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-nav-inactive hover:text-white hover:bg-white/[0.08] transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
             title="Ruang Analisis"
           >
-            <Compass className="h-5 w-5" />
-            <span className="text-[13px] font-medium leading-none text-sidebar-label">Analisis</span>
+            <Compass className="h-6 w-6" />
+            <span className="text-[13px] font-medium leading-none text-nav-inactive">Analisis</span>
           </Link>
         </nav>
       </div>
 
-      {/* Bottom Anchor: User Account Avatar with Prominent Ring */}
+      {/* Bottom Anchor: User Account Avatar with 1px Ring */}
       <div className="flex items-center justify-center">
         <DropdownMenu.Root modal={false}>
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white/10 text-caption font-semibold text-white hover:bg-white/20 ring-2 ring-white/30 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white/10 text-caption font-semibold text-white hover:bg-white/20 ring-1 ring-white/[0.24] transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
               aria-label="Menu akun pengguna"
               title={user ? `Akun: ${user.name}` : "Menu akun"}
             >
@@ -99,7 +99,7 @@ export function HubNavbar({ user }: HubNavbarProps) {
                   {initialsOf(user.name)}
                 </span>
               ) : (
-                <UserRound className="h-4 w-4" />
+                <UserRound className="h-5 w-5" />
               )}
             </button>
           </DropdownMenu.Trigger>
@@ -113,7 +113,7 @@ export function HubNavbar({ user }: HubNavbarProps) {
               className="z-[60] min-w-[260px] max-w-[320px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-2xl border border-border bg-surface p-3 text-caption text-text-secondary shadow-floating"
             >
               {/* Profil Singkat */}
-              <div className="mb-2 rounded-xl bg-canvas p-3">
+              <div className="mb-2 rounded-xl bg-accent-soft/50 p-3">
                 <p className="font-semibold text-text-primary text-[15px] break-words">{user?.name ?? "Pengguna"}</p>
                 <p className="mt-0.5 text-caption text-text-tertiary break-all font-normal">{user?.email ?? "—"}</p>
               </div>
@@ -122,7 +122,7 @@ export function HubNavbar({ user }: HubNavbarProps) {
               <DropdownMenu.Item asChild>
                 <Link
                   href="/workspace/analysis"
-                  className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium text-text-secondary outline-none hover:bg-canvas hover:text-text-primary focus:bg-canvas focus:text-text-primary transition-colors duration-150"
+                  className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium text-text-secondary outline-none hover:bg-accent-soft hover:text-text-primary focus:bg-accent-soft focus:text-text-primary transition-colors duration-150"
                 >
                   <MapIcon className="h-4 w-4 text-text-tertiary" aria-hidden="true" />
                   <span>Buka Ruang Analisis</span>

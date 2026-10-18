@@ -235,7 +235,7 @@ export default function HubMiniMap({
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-card border border-border bg-canvas shadow-sm">
+    <div className="relative h-full w-full overflow-hidden rounded-card bg-surface shadow-sm">
       {/* 1. Map Viewport */}
       <div className="absolute inset-0 z-0 h-full w-full">
         <div
@@ -251,7 +251,7 @@ export default function HubMiniMap({
       <button
         type="button"
         onClick={handleFitBounds}
-        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-canvas active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         title="Pusatkan seluruh pin"
         aria-label="Pusatkan seluruh pin"
       >

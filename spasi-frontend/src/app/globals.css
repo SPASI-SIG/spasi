@@ -41,7 +41,7 @@
   }
 
   body {
-    background-color: rgb(var(--canvas));
+    background-color: rgb(var(--shell));
     color: rgb(var(--text-primary));
     font-feature-settings: "kern" 1, "liga" 1;
     -webkit-font-smoothing: antialiased;

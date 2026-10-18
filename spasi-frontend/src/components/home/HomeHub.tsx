@@ -63,10 +63,10 @@ export function HomeHub() {
     null;
 
   return (
-    <div className="bg-canvas font-sans h-[100dvh] w-screen overflow-hidden text-text-primary p-4">
+    <div className="bg-shell font-sans h-[100dvh] w-screen overflow-hidden text-text-primary p-3 wide:p-4">
       <main
         id="main-content"
-        className="mx-auto flex h-full w-full max-w-[1920px] flex-col lg:flex-row gap-4 items-stretch"
+        className="mx-auto flex h-full w-full max-w-[1920px] flex-col xl:flex-row gap-3 wide:gap-4 items-stretch pb-16 xl:pb-0"
       >
         {/* Navigation Sidebar */}
         <HubNavbar user={data?.user ?? null} />
@@ -85,7 +85,7 @@ export function HomeHub() {
         {/* Map Viewport */}
         <section
           aria-label="Peta Spasial"
-          className="relative flex-1 h-full min-w-0 rounded-card overflow-hidden border border-border bg-surface shadow-sm"
+          className="relative flex-1 h-full min-w-0 rounded-card overflow-hidden bg-surface shadow-sm"
         >
           {state.status === "error" && (
             <div

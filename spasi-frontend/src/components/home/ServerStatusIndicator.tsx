@@ -48,7 +48,7 @@ export function ServerStatusIndicator() {
     : "Offline";
 
   return (
-    <div className="rounded-xl border border-border bg-canvas p-3 text-caption text-text-secondary font-sans">
+    <div className="rounded-xl border border-border bg-accent-soft/40 p-3 text-caption text-text-secondary font-sans">
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <div className="flex items-center gap-1.5">
           {isConnected ? (
@@ -74,7 +74,7 @@ export function ServerStatusIndicator() {
           disabled={checking}
           aria-label="Ping koneksi server"
           title="Uji ulang latensi koneksi server"
-          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-canvas hover:text-accent disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-accent-soft hover:text-accent disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} />
           <span>Ping</span>

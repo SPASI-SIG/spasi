@@ -29,8 +29,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const variantStyles = {
       primary: "bg-accent hover:bg-accent-hover text-on-accent shadow-xs rounded-inner",
       accent: "bg-accent hover:bg-accent-hover text-on-accent shadow-xs rounded-inner",
-      secondary: "bg-surface border border-border text-text-primary hover:bg-canvas rounded-inner shadow-xs",
-      outline: "bg-surface border border-border text-text-primary hover:bg-canvas rounded-inner shadow-xs",
+      secondary: "bg-surface border border-border text-text-primary hover:bg-accent-soft rounded-inner shadow-xs",
+      outline: "bg-surface border border-border text-text-primary hover:bg-accent-soft rounded-inner shadow-xs",
       tertiary: "text-accent hover:text-accent-hover bg-transparent hover:bg-accent-soft/60 rounded-inner",
     }[variant];
 

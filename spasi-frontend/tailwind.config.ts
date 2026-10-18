@@ -28,7 +28,7 @@ const config: Config = {
         "panel-wide": "var(--panel-w-wide)",
       },
       colors: {
-        canvas: "rgb(var(--canvas) / <alpha-value>)",
+        shell: "rgb(var(--shell) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
         border: "rgb(var(--border) / <alpha-value>)",
         "text-primary": "rgb(var(--text-primary) / <alpha-value>)",
@@ -38,12 +38,13 @@ const config: Config = {
           DEFAULT: "rgb(var(--accent) / <alpha-value>)",
           hover: "rgb(var(--accent-hover) / <alpha-value>)",
           soft: "rgb(var(--accent-soft) / <alpha-value>)",
+          light: "rgb(var(--accent-light) / <alpha-value>)",
         },
+        "accent-light": "rgb(var(--accent-light) / <alpha-value>)",
         "on-accent": "rgb(var(--on-accent) / <alpha-value>)",
-        sidebar: {
-          DEFAULT: "rgb(var(--sidebar) / <alpha-value>)",
-          label: "rgb(var(--sidebar-label) / <alpha-value>)",
-          active: "rgb(var(--sidebar-active) / <alpha-value>)",
+        nav: {
+          inactive: "rgb(var(--nav-inactive) / <alpha-value>)",
+          active: "rgb(var(--nav-active) / <alpha-value>)",
         },
         tier: {
           success: {
@@ -93,12 +94,21 @@ const config: Config = {
         },
       },
       fontSize: {
+        "panel-title": ["22px", { lineHeight: "1.3", fontWeight: "600" }],
+        "section-heading": ["16px", { lineHeight: "1.4", fontWeight: "600" }],
+        "stat-numeral": ["36px", { lineHeight: "1.1", fontWeight: "600" }],
+        "delta-line": ["18px", { lineHeight: "1.3", fontWeight: "600" }],
         "card-title": ["18px", { lineHeight: "1.4", fontWeight: "600" }],
         label: ["15px", { lineHeight: "1.5", fontWeight: "400" }],
         value: ["20px", { lineHeight: "1.3", fontWeight: "500" }],
         kpi: ["72px", { lineHeight: "1.0", fontWeight: "600" }],
         "kpi-unit": ["24px", { lineHeight: "1.0", fontWeight: "400" }],
         caption: ["13px", { lineHeight: "1.4", fontWeight: "500" }],
+        meta: ["13px", { lineHeight: "1.4", fontWeight: "400" }],
+        body: ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+        "body-medium": ["14px", { lineHeight: "1.5", fontWeight: "500" }],
+        "body-semibold": ["14px", { lineHeight: "1.5", fontWeight: "600" }],
+        "param-value": ["16px", { lineHeight: "1.4", fontWeight: "500" }],
       },
       borderRadius: {
         card: "var(--radius-card)",
@@ -107,7 +117,6 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "'Venera'", "sans-serif"],
         sans: ["var(--font-body)", "'Host Grotesk'", "sans-serif"],
-        mono: ["'Iosevka'", "monospace"],
       },
       boxShadow: {
         sm: "var(--shadow-sm)",
