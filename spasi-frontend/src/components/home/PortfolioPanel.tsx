@@ -116,10 +116,51 @@ export function PortfolioPanel({
         </div>
       </>
     ) : (
-      <div className="p-6 space-y-4 animate-pulse">
-        <div className="h-10 w-48 bg-accent-soft/60 rounded-inner" />
-        <div className="h-32 w-full bg-accent-soft/60 rounded-inner" />
-        <div className="h-40 w-full bg-accent-soft/60 rounded-inner" />
+      <div className="flex flex-col gap-4 animate-pulse" aria-label="Memuat data portofolio" role="status">
+        {/* Header Skeleton */}
+        <div className="h-16 w-full bg-surface border-b border-border/80 px-6 flex items-center justify-between">
+          <div className="h-6 w-28 bg-shell/10 rounded-lg" />
+          <div className="h-9 w-32 bg-shell/10 rounded-inner" />
+        </div>
+
+        {/* LocationList mini-cards */}
+        <div className="mx-6 flex flex-col gap-2 pt-2">
+          <div className="h-5 w-32 bg-shell/10 rounded" />
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-14 w-full rounded-inner bg-surface border border-border/80 p-3 flex items-center gap-3 shadow-xs">
+              <div className="h-9 w-9 rounded-lg bg-shell/10 shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-4 w-3/4 bg-shell/10 rounded" />
+                <div className="h-3 w-1/2 bg-shell/10 rounded" />
+              </div>
+              <div className="h-5 w-10 bg-shell/10 rounded shrink-0" />
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+
+        {/* DetailCard skeleton */}
+        <div className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-4">
+          <div className="flex justify-between items-center">
+            <div className="h-5 w-36 bg-shell/10 rounded" />
+            <div className="h-6 w-24 bg-shell/10 rounded-full" />
+          </div>
+          <div className="h-14 w-28 bg-shell/10 rounded" />
+          <div className="h-3 w-full bg-shell/10 rounded-full" />
+          <div className="h-6 w-3/4 bg-shell/10 rounded" />
+          <div className="h-11 w-full bg-shell/10 rounded-inner" />
+        </div>
+
+        <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+
+        {/* SectorDistribution skeleton */}
+        <div className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-3">
+          <div className="h-5 w-36 bg-shell/10 rounded" />
+          <div className="h-8 w-24 bg-shell/10 rounded" />
+          <div className="h-1.5 w-full bg-shell/10 rounded-full" />
+          <div className="h-1.5 w-full bg-shell/10 rounded-full" />
+        </div>
       </div>
     );
 

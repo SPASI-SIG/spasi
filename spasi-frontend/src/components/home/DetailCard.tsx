@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MapPin, TrendingDown, TrendingUp } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { RecentAnalysis } from "@/types/home";
 import type { BusinessType } from "@/types/spatial";
 import { FEASIBILITY_PALETTE, formatScore } from "@/lib/feasibility";
@@ -63,6 +63,7 @@ function useCountUp(target: number, duration = 600): number {
 }
 
 export function DetailCard({ item, avgScore }: DetailCardProps) {
+  const shouldReduceMotion = useReducedMotion();
   const animatedScore = useCountUp(item?.score ?? 0, 600);
 
   if (!item) {
@@ -94,7 +95,14 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
   const streetViewUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
 
   return (
-    <section
+    <motion.section
+      key={item.analysis_id}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{
+        duration: shouldReduceMotion ? 0.05 : 0.15,
+        ease: [0.2, 0.8, 0.2, 1],
+      }}
       aria-label={`Detail lokasi: ${item.title}`}
       className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-4"
     >
@@ -125,7 +133,7 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
         {/* 4. 12px ScoreBar with tier zones, solid fill, 16px marker, 13px labels */}
         <div className="pt-0.5">
           <ScoreBar
-            score={item.score}
+            score={animatedScore}
             avg={avgScore}
             tier={item.classification}
             trackHeight="lg"
@@ -198,6 +206,6 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
           </Tooltip.Root>
         </Tooltip.Provider>
       </div>
-    </section>
+    </motion.section>
   );
 }
