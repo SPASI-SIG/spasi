@@ -29,7 +29,7 @@ export function SelectedLocation({ item }: SelectedLocationProps) {
   const sectorLabel = SECTOR_LABELS[item.business_type] ?? item.business_type;
 
   return (
-    <Section aria-label={`Detail lokasi: ${item.title}`} className="gap-2.5">
+    <Section aria-label={`Detail lokasi: ${item.title}`} className="gap-2 py-4">
       {/* Title exactly 22/600 with Category Chip beside/under */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">
