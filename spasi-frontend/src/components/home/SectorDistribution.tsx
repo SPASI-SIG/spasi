@@ -42,12 +42,12 @@ export function SectorDistribution({
   const clampedAvg = Math.min(100, Math.max(0, sectorAvg));
 
   return (
-    <article
+    <section
       aria-label="Distribusi Sektor"
-      className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-3.5"
+      className="mx-6 flex flex-col gap-3.5 bg-transparent"
     >
       <div className="flex flex-col gap-1">
-        <h3 className="text-section-heading text-text-primary">Distribusi Sektor</h3>
+        <h2 className="text-section-heading text-accent">Distribusi Sektor</h2>
         <p className="text-body text-text-secondary">
           Peringkat sektor {sectorDisplayName}
         </p>
@@ -132,6 +132,6 @@ export function SectorDistribution({
           })}
         </div>
       </div>
-    </article>
+    </section>
   );
 }

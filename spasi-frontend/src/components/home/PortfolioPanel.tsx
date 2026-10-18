@@ -89,29 +89,29 @@ export function PortfolioPanel({
     overview && selectedAnalysis ? (
       <>
         <PanelHeader isScrolled={isScrolled} />
-        <div className="flex flex-col gap-3 pt-3">
+        <div className="flex flex-col gap-4 pt-3">
           <LocationList
             items={overview.recent_analyses}
             selectedId={selectedAnalysisId}
             onSelect={onSelect}
             subtitle={subtitle}
           />
-          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
           <DetailCard
             item={selectedAnalysis}
             avgScore={overview.stats.average_score ?? selectedAnalysis.score}
           />
-          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
           <SectorDistribution
             selectedAnalysis={selectedAnalysis}
             overview={overview}
           />
-          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
           <AiConsult
             selectedAnalysis={selectedAnalysis}
             overview={overview}
           />
-          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
           <SpatialParams item={selectedAnalysis} />
         </div>
       </>
@@ -123,11 +123,11 @@ export function PortfolioPanel({
           <div className="h-9 w-32 bg-shell/10 rounded-inner" />
         </div>
 
-        {/* LocationList mini-cards */}
+        {/* LocationList skeleton */}
         <div className="mx-6 flex flex-col gap-2 pt-2">
           <div className="h-5 w-32 bg-shell/10 rounded" />
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-14 w-full rounded-inner bg-surface border border-border/80 p-3 flex items-center gap-3 shadow-xs">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-14 w-full rounded-lg bg-shell/5 p-3 flex items-center gap-3">
               <div className="h-9 w-9 rounded-lg bg-shell/10 shrink-0" />
               <div className="flex-1 space-y-1.5">
                 <div className="h-4 w-3/4 bg-shell/10 rounded" />
@@ -138,10 +138,10 @@ export function PortfolioPanel({
           ))}
         </div>
 
-        <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+        <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
 
-        {/* DetailCard skeleton */}
-        <div className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-4">
+        {/* Detail section skeleton */}
+        <div className="mx-6 flex flex-col gap-4">
           <div className="flex justify-between items-center">
             <div className="h-5 w-36 bg-shell/10 rounded" />
             <div className="h-6 w-24 bg-shell/10 rounded-full" />
@@ -149,17 +149,7 @@ export function PortfolioPanel({
           <div className="h-14 w-28 bg-shell/10 rounded" />
           <div className="h-3 w-full bg-shell/10 rounded-full" />
           <div className="h-6 w-3/4 bg-shell/10 rounded" />
-          <div className="h-11 w-full bg-shell/10 rounded-inner" />
-        </div>
-
-        <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
-
-        {/* SectorDistribution skeleton */}
-        <div className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-3">
-          <div className="h-5 w-36 bg-shell/10 rounded" />
-          <div className="h-8 w-24 bg-shell/10 rounded" />
-          <div className="h-1.5 w-full bg-shell/10 rounded-full" />
-          <div className="h-1.5 w-full bg-shell/10 rounded-full" />
+          <div className="h-11 w-full bg-shell/10 rounded-lg" />
         </div>
       </div>
     );
@@ -172,7 +162,7 @@ export function PortfolioPanel({
         data-lenis-prevent
         onScroll={handleScroll}
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-panel-bg rounded-card shadow-sm scroll-thin scroll-pt-16 pb-8 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scrollbar-none overflow-x-hidden scroll-pt-16 pb-8 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -200,7 +190,7 @@ export function PortfolioPanel({
         <Dialog.Content
           ref={sheetRef}
           aria-label="Panel informasi lokasi"
-          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-card bg-panel-bg border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-card bg-surface border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Dialog.Title className="sr-only">Panel Informasi Lokasi</Dialog.Title>
           <Dialog.Description className="sr-only">
@@ -225,7 +215,7 @@ export function PortfolioPanel({
             tabIndex={0}
             data-lenis-prevent
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin scroll-pt-16 pb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex-1 overflow-y-auto overscroll-contain scrollbar-none overflow-x-hidden scroll-pt-16 pb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {panelContent}
           </div>

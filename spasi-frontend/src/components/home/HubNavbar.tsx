@@ -59,11 +59,9 @@ export function HubNavbar({ user }: HubNavbarProps) {
           <Link
             href="/home"
             aria-current="page"
-            className="relative flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl bg-white/[0.08] text-white shadow-xs transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
+            className="relative flex min-h-[44px] h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl bg-white/10 text-white transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-shell"
             title="Beranda"
           >
-            {/* Clear Accent Indicator */}
-            <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-accent-light" aria-hidden="true" />
             <LayoutGrid className="h-6 w-6 text-white" />
             <span className="text-[13px] font-semibold leading-none text-white">Beranda</span>
           </Link>

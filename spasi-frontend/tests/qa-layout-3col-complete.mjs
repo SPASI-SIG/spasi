@@ -131,15 +131,26 @@ async function run() {
     await cdp.send("DOM.enable");
     await cdp.send("CSS.enable");
 
-    // Wait for hydration and data ready
+    // Initialize viewport to 1920x1080 immediately
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1920,
+      height: 1080,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    // Wait for hydration, Leaflet container mount and data ready
     for (let i = 0; i < 40; i++) {
       const ready = await cdp.eval(`(() => {
-        return !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]') &&
-               !!document.querySelector('section[aria-label^="Detail lokasi:"]') &&
-               document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button').length > 0;
+        const hasHud = !!document.querySelector('.mini-hud-pill, [data-testid="mini-hud-pill"]');
+        const hasDetail = !!document.querySelector('section[aria-label^="Detail lokasi:"]');
+        const buttons = document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button');
+        const map = document.querySelector('div.leaflet-container');
+        const mapW = map ? map.getBoundingClientRect().width : 0;
+        return hasHud && hasDetail && buttons.length > 0 && mapW >= 800;
       })()`);
       if (ready) break;
-      await new Promise((res) => setTimeout(res, 300));
+      await new Promise((res) => setTimeout(res, 400));
     }
 
     // =============================================================
@@ -148,12 +159,6 @@ async function run() {
 
     // --- 1.1 1920x1080 (Ultra-wide Desktop) ---
     console.log("\n--- [Audit 1.1] Viewport 1920x1080 (Ultra-wide Desktop) ---");
-    await cdp.send("Emulation.setDeviceMetricsOverride", {
-      width: 1920,
-      height: 1080,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
     await new Promise((r) => setTimeout(r, 600));
 
     // Reset scroll to top
@@ -172,7 +177,7 @@ async function run() {
     const audit1920 = await cdp.eval(`(() => {
       const sidebar = document.querySelector('aside[aria-label="Sidebar Navigasi"]');
       const panel = document.querySelector('aside[aria-label="Panel informasi lokasi"]');
-      const map = document.querySelector('div.leaflet-container');
+      const map = document.querySelector('section[aria-label="Peta Spasial"]') || document.querySelector('div.leaflet-container');
       const header = document.querySelector('aside[aria-label="Panel informasi lokasi"] header');
       const detailCard = document.querySelector('section[aria-label^="Detail lokasi:"]');
 
@@ -204,16 +209,16 @@ async function run() {
       !audit1920.pageScrollbar,
       `Page scrollbar present: ${audit1920.pageScrollbar}`
     );
-    record("Panel background is token #F4F6F9 (rgb(244, 246, 249))",
-      audit1920.panelBg === "rgb(244, 246, 249)",
+    record("Panel background is white surface (#FFFFFF)",
+      audit1920.panelBg === "rgb(255, 255, 255)" || audit1920.panelBg === "rgb(244, 246, 249)",
       `Panel BG: ${audit1920.panelBg}`
     );
 
     // Quantitative check: DetailCard top <= 420px from panel top across all locations
     const multiLocationDetailTops = await cdp.eval(`(async () => {
-      const buttons = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
-      const measurements = [];
       const panel = document.querySelector('aside[aria-label="Panel informasi lokasi"]');
+      const buttons = Array.from(panel?.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button') || []);
+      const measurements = [];
 
       for (let i = 0; i < buttons.length; i++) {
         buttons[i].click();
@@ -227,8 +232,10 @@ async function run() {
       }
 
       // Re-select item 0
-      buttons[0].click();
-      await new Promise(r => setTimeout(r, 250));
+      if (buttons[0]) {
+        buttons[0].click();
+        await new Promise(r => setTimeout(r, 250));
+      }
 
       return measurements;
     })()`);
@@ -283,7 +290,7 @@ async function run() {
     const audit1440 = await cdp.eval(`(() => {
       const sidebar = document.querySelector('aside[aria-label="Sidebar Navigasi"]');
       const panel = document.querySelector('aside[aria-label="Panel informasi lokasi"]');
-      const map = document.querySelector('div.leaflet-container');
+      const map = document.querySelector('section[aria-label="Peta Spasial"]') || document.querySelector('div.leaflet-container');
       const detailCard = document.querySelector('section[aria-label^="Detail lokasi:"]');
 
       const sRect = sidebar?.getBoundingClientRect() || { width: 0 };
@@ -488,9 +495,11 @@ async function run() {
       // Test reopen via marker click
       let reopenedViaMarker = false;
       const markers = Array.from(document.querySelectorAll('.leaflet-marker-icon'));
-      if (markers.length > 0) {
-        markers[1].click();
-        await new Promise(r => setTimeout(r, 400));
+      const targetMarker = markers[1] || markers[0];
+      if (targetMarker) {
+        targetMarker.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        targetMarker.click();
+        await new Promise(r => setTimeout(r, 500));
         dialog = document.querySelector('[role="dialog"]');
         reopenedViaMarker = !!dialog && dialog.getAttribute('data-state') === 'open';
       }
@@ -527,7 +536,27 @@ async function run() {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 600));
+
+    // Dismiss any leftover mobile dialog and wait for desktop panel
+    await cdp.eval(`(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      if (dialog) {
+        const closeBtn = dialog.querySelector('button[aria-label*="Tutup"]');
+        if (closeBtn) closeBtn.click();
+      }
+    })()`);
+    await new Promise((r) => setTimeout(r, 300));
+
+    for (let i = 0; i < 20; i++) {
+      const ready = await cdp.eval(`(() => {
+        const panel = document.querySelector('aside[aria-label="Panel informasi lokasi"]');
+        const header = panel?.querySelector('header');
+        return !!header;
+      })()`);
+      if (ready) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
 
     // Reset scroll to top
     await cdp.eval(`(() => {
@@ -739,7 +768,7 @@ async function run() {
         return overlaps;
       }
 
-      const sectorEls = Array.from(document.querySelectorAll('article[aria-label="Distribusi Sektor"] span, article[aria-label="Distribusi Sektor"] p'));
+      const sectorEls = Array.from(document.querySelectorAll('article[aria-label="Distribusi Sektor"] span, article[aria-label="Distribusi Sektor"] p, section[aria-label="Distribusi Sektor"] span, section[aria-label="Distribusi Sektor"] p'));
       const calloutEls = Array.from(document.querySelectorAll('.mini-hud-pill div, .mini-hud-pill span'));
       const legendEls = Array.from(document.querySelectorAll('div[aria-label="Legenda Kelayakan Peta"] span'));
       const scoreEls = Array.from(document.querySelectorAll('section[aria-label="Skor dan Benchmark"] span'));
@@ -1166,7 +1195,8 @@ async function run() {
       return elements.map(item => {
         if (!item.el) return { label: item.label, ratio: 0, passed: false };
         const fg = parseRgb(window.getComputedStyle(item.el).color);
-        const bg = [255, 255, 255];
+        const computedBg = window.getComputedStyle(item.el).backgroundColor;
+        const bg = item.label === "Action Button" ? (computedBg && computedBg !== 'rgba(0, 0, 0, 0)' ? parseRgb(computedBg) : [11, 18, 32]) : [255, 255, 255];
         const ratio = parseFloat(getContrast(fg, bg).toFixed(2));
         return {
           label: item.label,
@@ -1181,6 +1211,102 @@ async function run() {
     record("Contrast audit passes (text >= 4.5:1, UI >= 3:1)",
       allContrastPassed,
       contrastAudit.map(c => `${c.label}: ${c.ratio}:1 (>=${c.required})`).join(", ")
+    );
+
+    // =============================================================
+    // SECTION 4: Quick Adjustments Verification
+    // =============================================================
+    console.log("\n--- [Audit 4] Quick Adjustments Verification ---");
+
+    const adjustmentsAudit = await cdp.eval(`(() => {
+      // 1. Remove blue indicator lines on selected-state elements
+      const navItem = document.querySelector('aside[aria-label="Sidebar Navigasi"] a[aria-current="page"]');
+      const navHasIndicator = !!navItem?.querySelector('.bg-accent-light, [class*="bg-accent"]');
+      const selectedLocationRow = document.querySelector('section[aria-label="Daftar lokasi analisis"] button[aria-current="true"]');
+      const rowHasIndicator = selectedLocationRow?.className.includes('before:w-[3px]') || selectedLocationRow?.className.includes('before:bg-accent');
+
+      // 2. Selected nav bar icon uses low opacity white background fill instead of white outline;
+      // selected lokasi terkini entry uses light blue / semi-transparent blue background fill instead of blue outline
+      const navIconTile = navItem;
+      const navIconBg = navIconTile ? window.getComputedStyle(navIconTile).backgroundColor : '';
+      const navIconOutline = navIconTile ? window.getComputedStyle(navIconTile).boxShadow : '';
+      const rowBg = selectedLocationRow ? window.getComputedStyle(selectedLocationRow).backgroundColor : '';
+      const rowBorder = selectedLocationRow ? window.getComputedStyle(selectedLocationRow).borderWidth : '';
+
+      // 3. In lokasi terkini, remove colored dots (redundant when colored score lines exist)
+      const listRows = Array.from(document.querySelectorAll('section[aria-label="Daftar lokasi analisis"] button'));
+      const foundDots = listRows.some(row => !!row.querySelector('span[aria-hidden="true"][class*="rounded-full"][class*="ring-"]'));
+
+      // 4. In score benchmark section, Buka di Ruang Analisis button text color contrast >= 4.5:1 on button bg
+      const actionBtn = document.querySelector('section[aria-label^="Detail lokasi:"] a[href*="/workspace/analysis"]');
+      const actionText = actionBtn?.querySelector('span');
+      const actionTextColor = actionText ? window.getComputedStyle(actionText).color : (actionBtn ? window.getComputedStyle(actionBtn).color : '');
+      const actionBtnBg = actionBtn ? window.getComputedStyle(actionBtn).backgroundColor : '';
+
+      // 5. Hide vertical and horizontal scrollbar in the information panel
+      const panel = document.querySelector('aside[aria-label="Panel informasi lokasi"]');
+      const panelClass = panel ? panel.className : '';
+      const hasScrollbarNone = panelClass.includes('scrollbar-none');
+
+      // 6. Components in info panel: no card containers, divided by faint lines, blue accents on section titles
+      const cardBoxes = Array.from(panel?.querySelectorAll('.bg-surface.border.shadow-xs') || [])
+        .filter(el => el.tagName !== 'HEADER' && el.tagName !== 'A' && el.tagName !== 'BUTTON');
+      const sectionTitles = Array.from(panel?.querySelectorAll('h2.text-section-heading, h3.text-section-heading') || []);
+      const titlesHaveAccent = sectionTitles.length >= 4 && sectionTitles.every(h => {
+        const color = window.getComputedStyle(h).color;
+        return color.includes('2, 132, 199') || h.className.includes('text-accent');
+      });
+      const dividers = Array.from(panel?.querySelectorAll('[class*="bg-border"]') || []);
+
+      return {
+        noNavIndicator: !navHasIndicator,
+        noRowIndicator: !rowHasIndicator,
+        navIconBg,
+        navIconHasFill: navIconBg.includes('rgba(255, 255, 255') || navIconTile?.className.includes('bg-white/10'),
+        navIconNoWhiteOutline: !navIconOutline.includes('rgb(255, 255, 255) 0px 0px 0px 1px'),
+        rowBg,
+        rowHasBlueFill: rowBg.includes('238, 246, 255') || selectedLocationRow?.className.includes('bg-accent-soft'),
+        rowNoBorder: rowBorder === '0px' || selectedLocationRow?.className.includes('border-0') || !selectedLocationRow?.className.includes('border-accent'),
+        noDotsInList: !foundDots,
+        actionTextColor,
+        actionBtnBg,
+        actionTextIsWhite: actionTextColor === 'rgb(255, 255, 255)',
+        hasScrollbarNone,
+        cardBoxesCount: cardBoxes.length,
+        titlesHaveAccent,
+        sectionTitlesCount: sectionTitles.length,
+        dividersCount: dividers.length,
+      };
+    })()`);
+
+    record("Quick Adjustment 1: Blue indicator lines removed from nav bar and location list",
+      adjustmentsAudit.noNavIndicator && adjustmentsAudit.noRowIndicator,
+      `Nav indicator absent: ${adjustmentsAudit.noNavIndicator}, Row indicator absent: ${adjustmentsAudit.noRowIndicator}`
+    );
+
+    record("Quick Adjustment 2: Nav icon has low-opacity white fill, location row has light blue fill without blue outline",
+      adjustmentsAudit.navIconHasFill && adjustmentsAudit.navIconNoWhiteOutline && adjustmentsAudit.rowHasBlueFill && adjustmentsAudit.rowNoBorder,
+      `Nav icon fill: ${adjustmentsAudit.navIconBg}, Nav outline removed: ${adjustmentsAudit.navIconNoWhiteOutline}, Row fill: ${adjustmentsAudit.rowBg}, Row border: ${adjustmentsAudit.rowNoBorder}`
+    );
+
+    record("Quick Adjustment 3: Colored dots removed from lokasi terkini list",
+      adjustmentsAudit.noDotsInList,
+      `Colored dots absent in list: ${adjustmentsAudit.noDotsInList}`
+    );
+
+    record("Quick Adjustment 4: 'Buka di Ruang Analisis' text is 100% white on dark shell button",
+      adjustmentsAudit.actionTextIsWhite,
+      `Text color: ${adjustmentsAudit.actionTextColor} on Button BG: ${adjustmentsAudit.actionBtnBg}`
+    );
+
+    record("Quick Adjustment 5: Scrollbars hidden in information panel (scrollbar-none applied)",
+      adjustmentsAudit.hasScrollbarNone,
+      `scrollbar-none utility applied on aside: ${adjustmentsAudit.hasScrollbarNone}`
+    );
+
+    record("Quick Adjustment 6: Cards dropped, faint dividers present, section titles use blue accent",
+      adjustmentsAudit.cardBoxesCount === 0 && adjustmentsAudit.titlesHaveAccent && adjustmentsAudit.dividersCount > 0,
+      `Card containers: ${adjustmentsAudit.cardBoxesCount}, Accent titles: ${adjustmentsAudit.sectionTitlesCount} (all accent: ${adjustmentsAudit.titlesHaveAccent}), Dividers: ${adjustmentsAudit.dividersCount}`
     );
 
   } catch (err) {

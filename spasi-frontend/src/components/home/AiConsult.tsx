@@ -34,12 +34,11 @@ export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
   if (!selectedAnalysis || !overview) return null;
 
   return (
-    <Section aria-label="Konsultasi AI Terkini" className="p-6">
-      <div className="bg-accent-soft border border-blue-200/60 p-5 rounded-inner flex flex-col gap-3.5">
-        <h2 className="text-section-heading text-text-primary">Konsultasi AI Terkini</h2>
+    <section aria-label="Konsultasi AI Terkini" className="mx-6 flex flex-col gap-3 bg-transparent">
+      <h2 className="text-section-heading text-accent">Konsultasi AI Terkini</h2>
 
-        {matchedAiSession ? (
-          <div className="flex flex-col gap-2.5">
+      {matchedAiSession ? (
+        <div className="flex flex-col gap-2.5">
             {/* Question wraps without truncation */}
             <p className="text-[15px] font-semibold text-text-primary leading-snug break-words">
               &ldquo;{matchedAiSession.last_prompt}&rdquo;
@@ -93,7 +92,6 @@ export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
             <p className="text-label font-medium">Belum ada sesi AI untuk lokasi ini.</p>
           </div>
         )}
-      </div>
-    </Section>
+    </section>
   );
 }

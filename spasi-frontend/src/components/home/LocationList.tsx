@@ -38,7 +38,7 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
   return (
     <section aria-label="Daftar lokasi analisis" className="mx-6 flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="text-section-heading text-text-primary">Lokasi Terkini</h2>
+        <h2 className="text-section-heading text-accent">Lokasi Terkini</h2>
         {subtitle && (
           <p className="text-caption text-text-secondary [text-wrap:balance]">
             {subtitle}
@@ -46,13 +46,12 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1">
         {displayItems.map((item) => {
           const isSelected = item.analysis_id === selectedId;
           const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
           const sectorLabel = SECTOR_LABELS[item.business_type] ?? item.business_type;
           const SectorIcon = SECTOR_ICONS[item.business_type] ?? UtensilsCrossed;
-          const haloClass = TIER_HALO[item.classification] ?? "ring-tier-warning-subtle";
 
           return (
             <button
@@ -61,10 +60,10 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
               onClick={() => onSelect(item.analysis_id)}
               aria-current={isSelected ? "true" : undefined}
               className={cn(
-                "relative flex min-h-[56px] h-14 w-full items-center justify-between px-3 py-2 rounded-inner shadow-xs text-left transition-[background-color,border-color,transform] duration-ui ease-panel active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "relative flex min-h-[56px] h-14 w-full items-center justify-between px-3 py-2 rounded-lg text-left transition-[background-color,transform] duration-ui ease-panel active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 isSelected
-                  ? "border border-accent bg-accent-soft before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-accent"
-                  : "border border-border/80 bg-surface hover:bg-accent-soft/60"
+                  ? "bg-accent-soft"
+                  : "bg-transparent hover:bg-accent-soft/40"
               )}
             >
               {/* Left Stack: 36px Neutral Icon Tile + Name & Sector */}
@@ -85,14 +84,8 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
                   >
                     {formatBalancedText(item.title)}
                   </span>
-                  <div className="flex items-center gap-1.5 text-caption text-text-tertiary leading-tight font-normal">
-                    <span
-                      className={cn("h-2 w-2 shrink-0 rounded-full ring-[3px] ring-offset-0", palette.dotClass, haloClass)}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">
-                      {sectorLabel} · {item.classification}
-                    </span>
+                  <div className="text-caption text-text-tertiary leading-tight font-normal truncate">
+                    {sectorLabel} · {item.classification}
                   </div>
                 </div>
               </div>

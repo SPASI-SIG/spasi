@@ -70,7 +70,7 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
     return (
       <section
         aria-label="Detail lokasi terpilih"
-        className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col items-center justify-center py-8 text-text-secondary"
+        className="mx-6 flex flex-col items-center justify-center py-8 text-text-secondary bg-transparent"
       >
         <MapPin className="h-6 w-6 stroke-[1.5] text-text-tertiary" />
         <p className="text-label font-medium mt-2">Pilih lokasi untuk melihat detail.</p>
@@ -104,13 +104,13 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
         ease: [0.2, 0.8, 0.2, 1],
       }}
       aria-label={`Detail lokasi: ${item.title}`}
-      className="mx-6 rounded-inner bg-surface border border-border/80 p-4 shadow-xs flex flex-col gap-4"
+      className="mx-6 flex flex-col gap-4 bg-transparent"
     >
       {/* Skor & Benchmark Section */}
       <section aria-label="Skor dan Benchmark" className="flex flex-col gap-4">
         {/* 1. Header row: 'Skor & Benchmark' left + Tier Chip right */}
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-section-heading text-text-primary">Skor &amp; Benchmark</h3>
+          <h3 className="text-section-heading text-accent">Skor &amp; Benchmark</h3>
           <Chip variant="status" classification={item.classification} dot>
             {item.classification}
           </Chip>
@@ -174,10 +174,10 @@ export function DetailCard({ item, avgScore }: DetailCardProps) {
           href={`/workspace/analysis?analysis_id=${encodeURIComponent(item.analysis_id)}`}
           variant="shell"
           size="lg"
-          className="flex-1 justify-center min-h-[44px] h-[44px] text-body-medium gap-2 group"
+          className="flex-1 justify-center min-h-[44px] h-[44px] !text-white text-sm font-semibold gap-2 group"
         >
-          <span>Buka di Ruang Analisis</span>
-          <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+          <span className="text-white">Buka di Ruang Analisis</span>
+          <ArrowRight className="h-4 w-4 text-white transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
         </Button>
 
         <Tooltip.Provider delayDuration={200}>
