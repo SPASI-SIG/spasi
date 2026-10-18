@@ -57,6 +57,10 @@ export function HomeHub() {
   }, []);
 
   const data = state.status === "ready" ? state.data : null;
+  const selectedAnalysis =
+    data?.recent_analyses.find((a) => a.analysis_id === selectedAnalysisId) ??
+    data?.recent_analyses[0] ??
+    null;
 
   return (
     <div className="bg-canvas font-sans h-[100dvh] w-screen overflow-hidden text-text-primary p-4">
@@ -69,6 +73,10 @@ export function HomeHub() {
 
         {/* Portfolio Info Panel */}
         <PortfolioPanel
+          overview={data}
+          selectedAnalysis={selectedAnalysis}
+          selectedAnalysisId={selectedAnalysisId}
+          onSelect={handleSelect}
           isOpen={sheetOpen}
           onOpenChange={setSheetOpen}
           onSheetHeightChange={setSheetHeight}

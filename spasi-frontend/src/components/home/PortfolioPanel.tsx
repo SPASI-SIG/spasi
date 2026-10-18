@@ -3,22 +3,36 @@
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import type { HubOverview, RecentAnalysis } from "@/types/home";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { cn } from "@/lib/utils";
+import { PanelHeader } from "./PanelHeader";
+import { LocationList } from "./LocationList";
+import { SelectedLocation } from "./SelectedLocation";
+import { ScoreBlock } from "./ScoreBlock";
+import { SectorDistribution } from "./SectorDistribution";
+import { SpatialParams } from "./SpatialParams";
+import { AiConsult } from "./AiConsult";
 
 export interface PortfolioPanelProps {
+  overview: HubOverview | null;
+  selectedAnalysis: RecentAnalysis | null;
+  selectedAnalysisId: string | null;
+  onSelect: (id: string) => void;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   onSheetHeightChange?: (height: number) => void;
-  children?: React.ReactNode;
   className?: string;
 }
 
 export function PortfolioPanel({
+  overview,
+  selectedAnalysis,
+  selectedAnalysisId,
+  onSelect,
   isOpen = true,
   onOpenChange,
   onSheetHeightChange,
-  children,
   className,
 }: PortfolioPanelProps) {
   const isDesktop = useIsDesktop();
@@ -43,6 +57,51 @@ export function PortfolioPanel({
     return () => observer.disconnect();
   }, [isDesktop, isOpen, onSheetHeightChange]);
 
+  const subtitle =
+    overview && overview.recent_analyses.length > 0
+      ? `${overview.recent_analyses.length} lokasi dianalisis · terakhir ${
+          overview.stats.last_analysis_at
+            ? new Date(overview.stats.last_analysis_at).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "baru saja"
+        }`
+      : "Belum ada lokasi yang dianalisis";
+
+  const panelContent =
+    overview && selectedAnalysis ? (
+      <>
+        <PanelHeader subtitle={subtitle} />
+        <LocationList
+          items={overview.recent_analyses}
+          selectedId={selectedAnalysisId}
+          onSelect={onSelect}
+        />
+        <SelectedLocation item={selectedAnalysis} />
+        <ScoreBlock
+          item={selectedAnalysis}
+          avgScore={overview.stats.average_score ?? selectedAnalysis.score}
+        />
+        <SectorDistribution
+          selectedAnalysis={selectedAnalysis}
+          overview={overview}
+        />
+        <SpatialParams item={selectedAnalysis} />
+        <AiConsult
+          selectedAnalysis={selectedAnalysis}
+          overview={overview}
+        />
+      </>
+    ) : (
+      <div className="p-6 space-y-4 animate-pulse">
+        <div className="h-10 w-48 bg-canvas rounded-inner" />
+        <div className="h-32 w-full bg-canvas rounded-inner" />
+        <div className="h-40 w-full bg-canvas rounded-inner" />
+      </div>
+    );
+
   if (isDesktop) {
     return (
       <aside
@@ -53,7 +112,7 @@ export function PortfolioPanel({
           className
         )}
       >
-        {children}
+        {panelContent}
       </aside>
     );
   }
@@ -89,7 +148,7 @@ export function PortfolioPanel({
             tabIndex={0}
             className="flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] scroll-thin data-lenis-prevent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            {children}
+            {panelContent}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
