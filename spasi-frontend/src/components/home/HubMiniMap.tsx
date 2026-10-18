@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
-import { Crosshair } from "lucide-react";
+import { Crosshair, Minus, Plus } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type { RecentAnalysis } from "@/types/home";
 import { ScoreMarker } from "@/components/ui/score-marker";
@@ -30,10 +30,10 @@ function calculateBufferZoom(lat: number, radiusMeters: number, mapHeight: numbe
   if (radiusMeters <= 0 || mapHeight <= 0) return 13;
   const metersPerPixelEquator = 156543.03392;
   const metersPerPixelLat = metersPerPixelEquator * Math.cos((lat * Math.PI) / 180);
-  const minRatio = 0.25;
-  const targetVal = (minRatio * mapHeight * metersPerPixelLat) / (2 * radiusMeters);
+  const targetRatio = 0.30;
+  const targetVal = (targetRatio * mapHeight * metersPerPixelLat) / (2 * radiusMeters);
   const zoom = Math.log2(targetVal);
-  return Math.min(16, Math.max(12, Math.ceil(zoom)));
+  return Math.min(16, Math.max(12, Math.round(zoom)));
 }
 
 function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
@@ -48,11 +48,11 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
 
   if (isSelected) {
     const width = 280;
-    const height = 76;
+    const height = 98;
     return L.divIcon({
       className: "custom-map-pin-active !bg-transparent !border-0",
       iconSize: [width, height],
-      iconAnchor: [width / 2, height + 16],
+      iconAnchor: [width / 2, height - 6],
       html,
     });
   }
@@ -124,6 +124,7 @@ export default function HubMiniMap({
         const labelsPane = map.createPane("labelsPane");
         labelsPane.style.zIndex = "350";
         labelsPane.style.pointerEvents = "none";
+        labelsPane.style.fontSize = "12px";
         labelsPane.style.filter = "contrast(85%) opacity(0.85)";
       }
 
@@ -228,7 +229,7 @@ export default function HubMiniMap({
         targetCenter = [offsetLatLng.lat, offsetLatLng.lng];
       }
 
-      map.flyTo(targetCenter, targetZoom, { duration: isReduced ? 0 : 0.5 });
+      map.flyTo(targetCenter, targetZoom, { duration: isReduced ? 0 : 0.7 });
     }
   }, [activeId, items, selectedItem, isReduced, bottomPadding]);
 
@@ -274,16 +275,42 @@ export default function HubMiniMap({
       {/* 2. Map Legend (bottom-left) */}
       <MapLegend />
 
-      {/* 3. Top-Right Fit Bounds 40x40 Control */}
-      <button
-        type="button"
-        onClick={handleFitBounds}
-        className="pointer-events-auto absolute right-4 top-4 z-20 flex min-h-[40px] min-w-[40px] h-10 w-10 items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-        title="Pusatkan seluruh pin"
-        aria-label="Pusatkan seluruh pin"
-      >
-        <Crosshair className="h-4 w-4" aria-hidden="true" />
-      </button>
+      {/* 3. Top-Right Controls: 44px Locate + 44px Zoom In/Out Group */}
+      <div className="pointer-events-auto absolute right-4 top-4 z-20 flex flex-col items-center gap-2">
+        {/* Fit Bounds / Locate Button */}
+        <button
+          type="button"
+          onClick={handleFitBounds}
+          className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          title="Pusatkan seluruh pin"
+          aria-label="Pusatkan seluruh pin"
+        >
+          <Crosshair className="h-4 w-4" aria-hidden="true" />
+        </button>
+
+        {/* 44px Zoom In/Out Button Group */}
+        <div className="flex flex-col rounded-inner border border-border bg-surface shadow-sm overflow-hidden">
+          <button
+            type="button"
+            onClick={() => mapInstanceRef.current?.zoomIn()}
+            className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center text-text-secondary hover:text-accent hover:bg-accent-soft active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="Perbesar peta"
+            title="Perbesar peta"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <div className="h-px w-full bg-border" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => mapInstanceRef.current?.zoomOut()}
+            className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center text-text-secondary hover:text-accent hover:bg-accent-soft active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="Perkecil peta"
+            title="Perkecil peta"
+          >
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
