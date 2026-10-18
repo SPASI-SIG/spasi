@@ -8,9 +8,7 @@ import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { cn } from "@/lib/utils";
 import { PanelHeader } from "./PanelHeader";
 import { LocationList } from "./LocationList";
-import { SelectedLocation } from "./SelectedLocation";
-import { ScoreBlock } from "./ScoreBlock";
-import { LocationActions } from "./LocationActions";
+import { DetailCard } from "./DetailCard";
 import { SectorDistribution } from "./SectorDistribution";
 import { AiConsult } from "./AiConsult";
 import { SpatialParams } from "./SpatialParams";
@@ -91,27 +89,31 @@ export function PortfolioPanel({
     overview && selectedAnalysis ? (
       <>
         <PanelHeader isScrolled={isScrolled} />
-        <LocationList
-          items={overview.recent_analyses}
-          selectedId={selectedAnalysisId}
-          onSelect={onSelect}
-          subtitle={subtitle}
-        />
-        <SelectedLocation item={selectedAnalysis} />
-        <ScoreBlock
-          item={selectedAnalysis}
-          avgScore={overview.stats.average_score ?? selectedAnalysis.score}
-        />
-        <LocationActions item={selectedAnalysis} />
-        <SectorDistribution
-          selectedAnalysis={selectedAnalysis}
-          overview={overview}
-        />
-        <AiConsult
-          selectedAnalysis={selectedAnalysis}
-          overview={overview}
-        />
-        <SpatialParams item={selectedAnalysis} />
+        <div className="flex flex-col gap-4 pt-4">
+          <LocationList
+            items={overview.recent_analyses}
+            selectedId={selectedAnalysisId}
+            onSelect={onSelect}
+            subtitle={subtitle}
+          />
+          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <DetailCard
+            item={selectedAnalysis}
+            avgScore={overview.stats.average_score ?? selectedAnalysis.score}
+          />
+          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <SectorDistribution
+            selectedAnalysis={selectedAnalysis}
+            overview={overview}
+          />
+          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <AiConsult
+            selectedAnalysis={selectedAnalysis}
+            overview={overview}
+          />
+          <div className="mx-6 h-px bg-border/60" aria-hidden="true" />
+          <SpatialParams item={selectedAnalysis} />
+        </div>
       </>
     ) : (
       <div className="p-6 space-y-4 animate-pulse">
@@ -129,7 +131,7 @@ export function PortfolioPanel({
         data-lenis-prevent
         onScroll={handleScroll}
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scroll-thin scroll-pt-16 pb-8 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-panel-bg rounded-card shadow-sm scroll-thin scroll-pt-16 pb-8 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -157,7 +159,7 @@ export function PortfolioPanel({
         <Dialog.Content
           ref={sheetRef}
           aria-label="Panel informasi lokasi"
-          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-card bg-surface border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-card bg-panel-bg border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Dialog.Title className="sr-only">Panel Informasi Lokasi</Dialog.Title>
           <Dialog.Description className="sr-only">
