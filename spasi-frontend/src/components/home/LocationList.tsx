@@ -26,27 +26,19 @@ const SECTOR_ICONS: Record<BusinessType, React.ElementType> = {
   services: Wrench,
 };
 
-const TIER_HALO: Record<string, string> = {
-  "Sangat Layak": "ring-tier-success-subtle",
-  Layak: "ring-tier-warning-subtle",
-  "Kurang Layak": "ring-tier-danger-subtle",
-};
-
 export function LocationList({ items, selectedId, onSelect, subtitle }: LocationListProps) {
   const displayItems = items.slice(0, 4);
 
   return (
-    <section aria-label="Daftar lokasi analisis" className="mx-6 flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-section-heading text-accent">Lokasi Terkini</h2>
-        {subtitle && (
-          <p className="text-caption text-text-secondary [text-wrap:balance]">
-            {subtitle}
-          </p>
-        )}
-      </div>
+    <section aria-label="Daftar lokasi analisis" className="w-full flex flex-col">
+      <h2 className="text-[16px] font-semibold text-text-primary leading-tight">Lokasi Terkini</h2>
+      {subtitle && (
+        <p className="text-[14px] font-normal text-text-secondary leading-[1.5] [text-wrap:balance] mt-1">
+          {subtitle}
+        </p>
+      )}
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 mt-4">
         {displayItems.map((item) => {
           const isSelected = item.analysis_id === selectedId;
           const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
@@ -60,16 +52,16 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
               onClick={() => onSelect(item.analysis_id)}
               aria-current={isSelected ? "true" : undefined}
               className={cn(
-                "relative flex min-h-[56px] h-14 w-full items-center justify-between px-3 py-2 rounded-lg text-left transition-[background-color,transform] duration-ui ease-panel active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "-mx-3 px-3 relative flex min-h-[60px] w-[calc(100%+24px)] items-center justify-between rounded-[12px] text-left transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 isSelected
-                  ? "bg-accent-soft"
-                  : "bg-transparent hover:bg-accent-soft/40"
+                  ? "border-l-[3px] border-accent bg-accent-soft"
+                  : "border-l-[3px] border-transparent bg-transparent hover:bg-accent-soft/40"
               )}
             >
-              {/* Left Stack: 36px Neutral Icon Tile + Name & Sector */}
-              <div className="flex items-center gap-3 min-w-0">
+              {/* Left Stack: 36px Icon Tile (radius 10) + Name & Meta */}
+              <div className="flex items-center gap-3 min-w-0 py-1">
                 <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-shell/5 text-text-secondary"
+                  className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] bg-shell/5 text-text-secondary"
                   aria-hidden="true"
                 >
                   <SectorIcon className="h-4 w-4" />
@@ -78,30 +70,28 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
                 <div className="flex flex-col min-w-0 justify-center">
                   <span
                     className={cn(
-                      "text-label leading-tight truncate",
+                      "text-[16px] leading-[1.5] break-words",
                       isSelected ? "font-semibold text-text-primary" : "font-medium text-text-primary"
                     )}
                   >
                     {formatBalancedText(item.title)}
                   </span>
-                  <div className="text-caption text-text-tertiary leading-tight font-normal truncate">
-                    {sectorLabel} · {item.classification}
+                  <div className="text-[14px] font-normal text-text-secondary flex items-center gap-1.5 leading-none mt-1">
+                    <span>{sectorLabel}</span>
+                    <span>·</span>
+                    <span
+                      className={cn("h-2 w-2 shrink-0 rounded-full", palette.dotClass)}
+                      aria-hidden="true"
+                    />
+                    <span>{item.classification}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Right Stack: Score Numeral over 40x4px Micro-Bar */}
-              <div className="flex flex-col items-end gap-1 shrink-0 ml-3">
-                <span className="text-label font-semibold tabular-nums text-text-primary leading-none">
-                  {formatScore(item.score)}
-                </span>
-                <div className="h-1 w-10 rounded-full bg-border/60 overflow-hidden relative" aria-hidden="true">
-                  <div
-                    className={cn("h-full rounded-full transition-[width] duration-data ease-panel", palette.barClass, "w-[var(--pct)]")}
-                    style={{ "--pct": `${item.score}%` } as React.CSSProperties}
-                  />
-                </div>
-              </div>
+              {/* Right Stack: Score Numeral 16/600 (no row micro-bar) */}
+              <span className="text-[16px] font-semibold tabular-nums text-text-primary shrink-0 ml-3 leading-none">
+                {formatScore(item.score)}
+              </span>
             </button>
           );
         })}

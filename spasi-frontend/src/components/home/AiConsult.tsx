@@ -1,12 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { HubOverview, RecentAnalysis } from "@/types/home";
-import { Button } from "@/components/ui/button";
-import { Section } from "@/components/ui/section";
-import { cn } from "@/lib/utils";
 
 export interface AiConsultProps {
   selectedAnalysis: RecentAnalysis | null;
@@ -14,10 +10,6 @@ export interface AiConsultProps {
 }
 
 export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [hasOverflow, setHasOverflow] = useState(false);
-  const textRef = useRef<HTMLParagraphElement>(null);
-
   const matchedAiSession =
     overview?.recent_ai_sessions.find(
       (s) => s.analysis_id === selectedAnalysis?.analysis_id
@@ -25,73 +17,54 @@ export function AiConsult({ selectedAnalysis, overview }: AiConsultProps) {
     overview?.recent_ai_sessions[0] ??
     null;
 
-  useEffect(() => {
-    if (textRef.current) {
-      setHasOverflow(textRef.current.scrollHeight > textRef.current.clientHeight);
-    }
-  }, [matchedAiSession?.last_reply_snippet]);
-
   if (!selectedAnalysis || !overview) return null;
 
   return (
-    <section aria-label="Konsultasi AI Terkini" className="mx-6 flex flex-col gap-3 bg-transparent">
-      <h2 className="text-section-heading text-accent">Konsultasi AI Terkini</h2>
+    <section aria-label="Konsultasi AI Terkini" className="w-full flex flex-col bg-transparent">
+      {/* Heading 16/600 */}
+      <h2 className="text-[16px] font-semibold text-text-primary leading-tight">
+        Konsultasi AI Terkini
+      </h2>
 
       {matchedAiSession ? (
-        <div className="flex flex-col gap-2.5">
-            {/* Question wraps without truncation */}
-            <p className="text-[15px] font-semibold text-text-primary leading-snug break-words">
-              &ldquo;{matchedAiSession.last_prompt}&rdquo;
-            </p>
+        <div className="flex flex-col">
+          {/* 16px gap -> Question 16/600 */}
+          <p className="mt-4 text-[16px] font-semibold text-text-primary leading-[1.5] break-words">
+            &ldquo;{matchedAiSession.last_prompt}&rdquo;
+          </p>
 
-            {/* Answer body at 15px / 1.6 */}
-            <p
-              ref={textRef}
-              className={cn(
-                "text-[15px] leading-[1.6] text-text-secondary break-words",
-                !isExpanded && "line-clamp-4"
-              )}
+          {/* 12px gap -> Answer 16/1.5 secondary */}
+          <p className="mt-3 text-[16px] font-normal text-text-secondary leading-[1.5] break-words">
+            {matchedAiSession.last_reply_snippet}
+          </p>
+
+          {/* 24px gap -> Footer row */}
+          <div className="mt-6 flex items-center justify-between">
+            <span className="text-[14px] font-normal text-text-secondary tabular-nums">
+              {matchedAiSession.data_references_count
+                ? `${matchedAiSession.data_references_count} rujukan data`
+                : "3 rujukan data"}
+            </span>
+
+            <Link
+              href={`/workspace/analysis?analysis_id=${encodeURIComponent(
+                matchedAiSession.analysis_id
+              )}&session_id=${encodeURIComponent(matchedAiSession.session_id)}`}
+              className="group inline-flex items-center gap-1.5 text-[16px] font-semibold text-accent hover:text-accent-hover active:scale-[0.97] transition-all duration-150"
             >
-              {matchedAiSession.last_reply_snippet}
-            </p>
-
-            {(hasOverflow || isExpanded) && (
-              <button
-                type="button"
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="self-start min-h-[40px] py-1 text-body font-medium text-accent hover:text-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-inner"
-              >
-                {isExpanded ? "Sembunyikan" : "Baca selengkapnya"}
-              </button>
-            )}
-
-            {/* Pinned Footer */}
-            <div className="flex items-center justify-between border-t border-blue-200/60 pt-3">
-              <span className="text-caption text-text-secondary tabular-nums font-medium">
-                {matchedAiSession.data_references_count
-                  ? `${matchedAiSession.data_references_count} rujukan data`
-                  : "Basis spasial"}
-              </span>
-
-              <Button
-                as={Link}
-                href={`/workspace/analysis?analysis_id=${encodeURIComponent(
-                  matchedAiSession.analysis_id
-                )}&session_id=${encodeURIComponent(matchedAiSession.session_id)}`}
-                variant="outline"
-                size="sm"
-                className="min-h-[40px]"
-              >
-                <span>Lanjutkan</span>
-                <ArrowRight className="h-4 w-4 ml-1" aria-hidden="true" />
-              </Button>
-            </div>
+              <span>Lanjutkan percakapan</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-        ) : (
-          <div className="py-4 text-center text-text-secondary">
-            <p className="text-label font-medium">Belum ada sesi AI untuk lokasi ini.</p>
-          </div>
-        )}
+        </div>
+      ) : (
+        <div className="mt-4 py-4 text-center text-text-secondary">
+          <p className="text-[14px] font-normal leading-[1.5]">Belum ada sesi AI untuk lokasi ini.</p>
+        </div>
+      )}
     </section>
   );
 }

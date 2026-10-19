@@ -24,37 +24,35 @@ export function ScoreMarker({
   if (variant === "callout") {
     return (
       <div className="flex flex-col items-center select-none pointer-events-none">
-        {/* Callout box anchored above */}
+        {/* Callout HUD Box anchored above pin */}
         <div
           data-testid="mini-hud-pill"
           aria-label={ariaLabel}
-          className="mini-hud-pill pointer-events-auto relative flex min-w-[200px] max-w-[280px] flex-col gap-1 rounded-xl bg-surface p-2.5 text-text-primary shadow-floating border border-border/80"
+          className="mini-hud-pill pointer-events-auto relative flex min-w-[210px] max-w-[280px] flex-col gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md p-3 text-slate-900 shadow-floating border border-slate-200/90"
         >
-          {/* Row 1: Max 2-line title */}
+          {/* Row 1: Location title */}
           {shortTitle && (
-            <div className="font-semibold text-body text-text-primary line-clamp-2 leading-snug break-words [text-wrap:balance]">
+            <div className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug break-words [text-wrap:balance]">
               {formatBalancedText(shortTitle)}
             </div>
           )}
 
-          {/* Row 2: Nowrap score and tier badge */}
-          <div className="flex items-center gap-2 whitespace-nowrap pt-0.5">
+          {/* Row 2: Score and tier badge */}
+          <div className="flex items-center justify-between gap-2 whitespace-nowrap pt-0.5">
             <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className={cn("h-2 w-2 shrink-0 rounded-full", palette.dotClass)}
                 aria-hidden="true"
               />
-              <span className="font-semibold text-caption tabular-nums text-text-primary">
+              <span className="font-bold text-xs tabular-nums text-slate-900">
                 {formattedScore}
-                <span className="text-caption text-text-tertiary font-normal">/100</span>
+                <span className="text-[11px] text-slate-400 font-normal">/100</span>
               </span>
             </div>
 
-            <span className="text-text-tertiary text-caption leading-none">·</span>
-
             <span
               className={cn(
-                "text-caption font-semibold px-2 py-0.5 rounded-full border shrink-0",
+                "text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0",
                 palette.badge
               )}
             >
@@ -64,7 +62,7 @@ export function ScoreMarker({
 
           {/* Downward pointer stem */}
           <div
-            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-surface border-r border-b border-border/80 pointer-events-none"
+            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white/95 border-r border-b border-slate-200/90 pointer-events-none"
             aria-hidden="true"
           />
         </div>
@@ -93,7 +91,7 @@ export function ScoreMarker({
     <div
       aria-label={ariaLabel}
       title={ariaLabel}
-      className="group relative custom-map-pin h-10 min-w-[40px] flex items-center justify-center gap-1.5 rounded-full bg-surface border border-border px-3 py-1 shadow-sm text-text-primary text-[13px] font-semibold cursor-pointer select-none transition-transform duration-ui ease-panel hover:scale-[1.06] focus-visible:scale-[1.06] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group relative custom-map-pin h-10 min-w-[44px] flex items-center justify-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3 py-1 shadow-sm text-slate-900 text-[13px] font-semibold cursor-pointer select-none transition-transform duration-150 ease-out hover:scale-[1.05] focus-visible:scale-[1.05] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
     >
       <span
         className={cn("h-1.5 w-1.5 shrink-0 rounded-full", palette.dotClass)}
@@ -101,10 +99,10 @@ export function ScoreMarker({
       />
       <span className="tabular-nums">{formattedScore}</span>
 
-      {/* Name Tooltip on hover/focus (text >= 13px) */}
+      {/* Name Tooltip on hover/focus */}
       {shortTitle && (
         <div
-          className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 z-30 whitespace-nowrap rounded-lg bg-shell px-2.5 py-1 text-[13px] font-medium text-white shadow-floating"
+          className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 z-30 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-floating"
           aria-hidden="true"
         >
           {formatBalancedText(shortTitle)}

@@ -118,6 +118,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "'Venera'", "sans-serif"],
         sans: ["var(--font-body)", "'Host Grotesk'", "sans-serif"],
+        mono: ["'Iosevka'", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       boxShadow: {
         sm: "var(--shadow-sm)",

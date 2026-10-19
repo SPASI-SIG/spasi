@@ -9,9 +9,7 @@ import { cn } from "@/lib/utils";
 import { PanelHeader } from "./PanelHeader";
 import { LocationList } from "./LocationList";
 import { DetailCard } from "./DetailCard";
-import { SectorDistribution } from "./SectorDistribution";
 import { AiConsult } from "./AiConsult";
-import { SpatialParams } from "./SpatialParams";
 
 export interface PortfolioPanelProps {
   overview: HubOverview | null;
@@ -89,67 +87,70 @@ export function PortfolioPanel({
     overview && selectedAnalysis ? (
       <>
         <PanelHeader isScrolled={isScrolled} />
-        <div className="flex flex-col gap-4 pt-3">
-          <LocationList
-            items={overview.recent_analyses}
-            selectedId={selectedAnalysisId}
-            onSelect={onSelect}
-            subtitle={subtitle}
-          />
-          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
-          <DetailCard
-            item={selectedAnalysis}
-            avgScore={overview.stats.average_score ?? selectedAnalysis.score}
-          />
-          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
-          <SectorDistribution
-            selectedAnalysis={selectedAnalysis}
-            overview={overview}
-          />
-          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
-          <AiConsult
-            selectedAnalysis={selectedAnalysis}
-            overview={overview}
-          />
-          <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
-          <SpatialParams item={selectedAnalysis} />
+        <div className="px-6 wide:px-7 flex flex-col">
+          {/* Section 1: Lokasi Terkini (padded 32px top and bottom) */}
+          <div className="py-8">
+            <LocationList
+              items={overview.recent_analyses}
+              selectedId={selectedAnalysisId}
+              onSelect={onSelect}
+              subtitle={subtitle}
+            />
+          </div>
+
+          {/* Inset 1px divider */}
+          <div className="h-px bg-border w-full shrink-0" aria-hidden="true" />
+
+          {/* Section 2: Subject, Score Card, Sector Rows, Actions (padded 32px top and bottom) */}
+          <div className="py-8">
+            <DetailCard
+              item={selectedAnalysis}
+              avgScore={overview.stats.average_score ?? selectedAnalysis.score}
+              overview={overview}
+            />
+          </div>
+
+          {/* Inset 1px divider */}
+          <div className="h-px bg-border w-full shrink-0" aria-hidden="true" />
+
+          {/* Section 3: Konsultasi AI Terkini (padded 32px top and bottom) */}
+          <div className="py-8">
+            <AiConsult
+              selectedAnalysis={selectedAnalysis}
+              overview={overview}
+            />
+          </div>
         </div>
       </>
     ) : (
-      <div className="flex flex-col gap-4 animate-pulse" aria-label="Memuat data portofolio" role="status">
+      <div className="flex flex-col gap-6 animate-pulse p-6" aria-label="Memuat data portofolio" role="status">
         {/* Header Skeleton */}
-        <div className="h-16 w-full bg-surface border-b border-border/80 px-6 flex items-center justify-between">
-          <div className="h-6 w-28 bg-shell/10 rounded-lg" />
-          <div className="h-9 w-32 bg-shell/10 rounded-inner" />
+        <div className="h-[72px] w-full flex items-center justify-between border-b border-border/80">
+          <div className="h-6 w-28 bg-shell/10 rounded-[10px]" />
+          <div className="h-10 w-32 bg-shell/10 rounded-[12px]" />
         </div>
 
         {/* LocationList skeleton */}
-        <div className="mx-6 flex flex-col gap-2 pt-2">
+        <div className="flex flex-col gap-2">
           <div className="h-5 w-32 bg-shell/10 rounded" />
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-14 w-full rounded-lg bg-shell/5 p-3 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-shell/10 shrink-0" />
+            <div key={i} className="h-[60px] w-full rounded-[12px] bg-shell/5 p-3 flex items-center gap-3">
+              <div className="h-[36px] w-[36px] rounded-[10px] bg-shell/10 shrink-0" />
               <div className="flex-1 space-y-1.5">
                 <div className="h-4 w-3/4 bg-shell/10 rounded" />
-                <div className="h-3 w-1/2 bg-shell/10 rounded" />
+                <div className="h-3.5 w-1/2 bg-shell/10 rounded" />
               </div>
-              <div className="h-5 w-10 bg-shell/10 rounded shrink-0" />
+              <div className="h-5 w-8 bg-shell/10 rounded shrink-0" />
             </div>
           ))}
         </div>
 
-        <div className="mx-6 h-px bg-border/40" aria-hidden="true" />
-
         {/* Detail section skeleton */}
-        <div className="mx-6 flex flex-col gap-4">
-          <div className="flex justify-between items-center">
-            <div className="h-5 w-36 bg-shell/10 rounded" />
-            <div className="h-6 w-24 bg-shell/10 rounded-full" />
-          </div>
-          <div className="h-14 w-28 bg-shell/10 rounded" />
-          <div className="h-3 w-full bg-shell/10 rounded-full" />
-          <div className="h-6 w-3/4 bg-shell/10 rounded" />
-          <div className="h-11 w-full bg-shell/10 rounded-lg" />
+        <div className="flex flex-col gap-4">
+          <div className="h-6 w-48 bg-shell/10 rounded" />
+          <div className="h-4 w-28 bg-shell/10 rounded" />
+          <div className="h-5 w-full bg-shell/10 rounded" />
+          <div className="h-32 w-full bg-shell/5 rounded-[16px] p-4" />
         </div>
       </div>
     );
@@ -162,7 +163,7 @@ export function PortfolioPanel({
         data-lenis-prevent
         onScroll={handleScroll}
         className={cn(
-          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-card shadow-sm scrollbar-none overflow-x-hidden scroll-pt-16 pb-8 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
+          "w-panel wide:w-panel-wide shrink-0 bg-surface rounded-[16px] shadow-sm scrollbar-none overflow-x-hidden scroll-pt-[72px] pb-12 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent flex flex-col h-full",
           className
         )}
       >
@@ -178,7 +179,7 @@ export function PortfolioPanel({
           type="button"
           aria-label="Buka ringkasan portofolio"
           className={cn(
-            "fixed bottom-4 left-1/2 -translate-x-1/2 z-30 min-h-[40px] items-center gap-2 rounded-full bg-surface border border-border px-4 py-2 text-caption font-semibold text-text-primary shadow-floating transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "fixed bottom-4 left-1/2 -translate-x-1/2 z-30 min-h-[40px] items-center gap-2 rounded-[12px] bg-surface border border-border px-4 py-2 text-[14px] font-medium text-text-primary shadow-floating transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             isOpen ? "hidden" : "inline-flex"
           )}
         >
@@ -190,7 +191,7 @@ export function PortfolioPanel({
         <Dialog.Content
           ref={sheetRef}
           aria-label="Panel informasi lokasi"
-          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-card bg-surface border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] sm:max-h-[60vh] rounded-t-[16px] bg-surface border-t border-x border-border shadow-floating overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Dialog.Title className="sr-only">Panel Informasi Lokasi</Dialog.Title>
           <Dialog.Description className="sr-only">
@@ -203,7 +204,7 @@ export function PortfolioPanel({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-inner text-text-tertiary hover:text-text-primary hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[12px] text-text-secondary hover:text-text-primary hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
                 aria-label="Tutup panel informasi"
               >
                 <X className="h-5 w-5" />
@@ -215,7 +216,7 @@ export function PortfolioPanel({
             tabIndex={0}
             data-lenis-prevent
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto overscroll-contain scrollbar-none overflow-x-hidden scroll-pt-16 pb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex-1 overflow-y-auto overscroll-contain scrollbar-none overflow-x-hidden scroll-pt-[72px] pb-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {panelContent}
           </div>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
-import { Crosshair, Minus, Plus } from "lucide-react";
+import { Crosshair, MapPin, Minus, Plus } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type { RecentAnalysis } from "@/types/home";
 import { ScoreMarker } from "@/components/ui/score-marker";
@@ -48,7 +48,7 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
 
   if (isSelected) {
     const width = 280;
-    const height = 98;
+    const height = 104;
     return L.divIcon({
       className: "custom-map-pin-active !bg-transparent !border-0",
       iconSize: [width, height],
@@ -111,9 +111,9 @@ export default function HubMiniMap({
         attributionControl: false,
       });
 
-      // 1. Base layer: CartoDB Positron nolabels
+      // 1. Base layer: CARTO Voyager nolabels
       L.tileLayer(
-        `https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+        `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
         {
           maxZoom: 19,
         }
@@ -125,12 +125,12 @@ export default function HubMiniMap({
         labelsPane.style.zIndex = "350";
         labelsPane.style.pointerEvents = "none";
         labelsPane.style.fontSize = "12px";
-        labelsPane.style.filter = "contrast(85%) opacity(0.85)";
+        labelsPane.style.filter = "contrast(90%) opacity(0.9)";
       }
 
       // 3. Overlay labels layer (minZoom: 11) - major roads and city labels only
       L.tileLayer(
-        `https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+        `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
         {
           pane: "labelsPane",
           maxZoom: 19,
@@ -272,38 +272,78 @@ export default function HubMiniMap({
         />
       </div>
 
-      {/* 2. Map Legend (bottom-left) */}
+      {/* 2. Floating Top Command Bar (MOSS GIS Style with subtle blue tint for contrast) */}
+      {selectedItem && (
+        <div
+          data-testid="map-command-bar"
+          className="pointer-events-auto absolute top-4 left-4 right-20 z-20 flex h-[46px] items-center justify-between gap-3 rounded-2xl border border-blue-200/75 bg-blue-50/90 px-4 py-2.5 shadow-floating backdrop-blur-md"
+        >
+          {/* Left: Active Location Chip + Telemetry */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-1.5 shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs">
+              <MapPin className="h-3.5 w-3.5 text-blue-600 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-[140px] sm:max-w-[200px]">
+                {selectedItem.title.split("—")[0].trim()}
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-blue-200/80 shrink-0" aria-hidden="true" />
+
+            {/* Middle: Buffer Radius + Iosevka Coordinates */}
+            <div className="flex items-center gap-2.5 text-xs text-slate-700 font-medium truncate">
+              <span className="shrink-0 text-slate-700">
+                Buffer: <span className="font-semibold text-slate-900">{selectedItem.radius_meters.toLocaleString("id-ID")}m</span>
+              </span>
+
+              <div className="h-3 w-px bg-blue-200/80 shrink-0 hidden sm:block" aria-hidden="true" />
+
+              <span className="font-mono tabular-nums text-slate-600 text-[11px] truncate hidden sm:inline">
+                LAT {selectedItem.coordinates[0].toFixed(4)} · LNG {selectedItem.coordinates[1].toFixed(4)}
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Validation Status + Recenter Map Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 border border-emerald-200/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Analisis Valid</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={handleFitBounds}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-white/95 px-2.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-white hover:text-blue-600 active:scale-[0.97] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              title="Pusatkan peta ke seluruh pin"
+              aria-label="Pusatkan peta"
+            >
+              <Crosshair className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <span className="hidden lg:inline">Pusatkan</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Floating Map Legend (bottom-right) */}
       <MapLegend />
 
-      {/* 3. Top-Right Controls: 44px Locate + 44px Zoom In/Out Group */}
+      {/* 4. Top-Right Floating Zoom Controls (with subtle blue tint) */}
       <div className="pointer-events-auto absolute right-4 top-4 z-20 flex flex-col items-center gap-2">
-        {/* Fit Bounds / Locate Button */}
-        <button
-          type="button"
-          onClick={handleFitBounds}
-          className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-inner border border-border bg-surface text-text-secondary shadow-sm transition-colors duration-150 hover:text-accent hover:bg-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-          title="Pusatkan seluruh pin"
-          aria-label="Pusatkan seluruh pin"
-        >
-          <Crosshair className="h-4 w-4" aria-hidden="true" />
-        </button>
-
-        {/* 44px Zoom In/Out Button Group */}
-        <div className="flex flex-col rounded-inner border border-border bg-surface shadow-sm overflow-hidden">
+        <div className="flex flex-col rounded-2xl border border-blue-200/75 bg-blue-50/90 backdrop-blur-md shadow-floating overflow-hidden">
           <button
             type="button"
             onClick={() => mapInstanceRef.current?.zoomIn()}
-            className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center text-text-secondary hover:text-accent hover:bg-accent-soft active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-h-[40px] min-w-[40px] h-10 w-10 items-center justify-center text-slate-700 hover:text-blue-600 hover:bg-blue-100/50 active:scale-[0.97] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             aria-label="Perbesar peta"
             title="Perbesar peta"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
-          <div className="h-px w-full bg-border" aria-hidden="true" />
+          <div className="h-px w-full bg-blue-200/80" aria-hidden="true" />
           <button
             type="button"
             onClick={() => mapInstanceRef.current?.zoomOut()}
-            className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center text-text-secondary hover:text-accent hover:bg-accent-soft active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-h-[40px] min-w-[40px] h-10 w-10 items-center justify-center text-slate-700 hover:text-blue-600 hover:bg-blue-100/50 active:scale-[0.97] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             aria-label="Perkecil peta"
             title="Perkecil peta"
           >

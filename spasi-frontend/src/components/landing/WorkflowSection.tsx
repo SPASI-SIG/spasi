@@ -54,7 +54,7 @@ export function WorkflowSection() {
               >
                 <div>
                   <div className="flex items-center justify-between pb-6 sm:pb-8">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-300 transition-colors duration-200 group-hover:bg-blue-50 group-hover:text-blue-600">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/80 text-slate-400 shadow-xs transition-all duration-200 group-hover:scale-105 group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-600">
                       <Icon className="h-6 w-6 transition-colors duration-200" />
                     </div>
                     <span className="font-display text-4xl sm:text-5xl font-bold text-slate-300 transition-colors duration-200 group-hover:text-blue-600">
