@@ -71,12 +71,16 @@ export const authService = {
     }
   },
 
-  async forgotPassword(payload: ForgotPasswordPayload): Promise<{ status: string; message: string }> {
+  async forgotPassword(payload: ForgotPasswordPayload): Promise<{ status?: string; message: string }> {
     try {
-      return await apiClient<{ status: string; message: string }>('/auth/forgot-password', {
+      const res = await apiClient<{ status?: string; message: string }>('/auth/forgot-password', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      return {
+        status: res.status || 'success',
+        message: res.message || 'Tautan pemulihan kata sandi telah dikirim ke email Anda.',
+      };
     } catch (err) {
       if (IS_DEV && err instanceof ApiError && err.status === 0) {
         return {
@@ -88,12 +92,16 @@ export const authService = {
     }
   },
 
-  async resetPassword(payload: ResetPasswordPayload): Promise<{ status: string; message: string }> {
+  async resetPassword(payload: ResetPasswordPayload): Promise<{ status?: string; message: string }> {
     try {
-      return await apiClient<{ status: string; message: string }>('/auth/reset-password', {
+      const res = await apiClient<{ status?: string; message: string }>('/auth/reset-password', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      return {
+        status: res.status || 'success',
+        message: res.message || 'Kata sandi Anda berhasil diperbarui. Silakan masuk kembali.',
+      };
     } catch (err) {
       if (IS_DEV && err instanceof ApiError && err.status === 0) {
         return {

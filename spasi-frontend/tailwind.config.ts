@@ -130,6 +130,7 @@ const config: Config = {
       transitionTimingFunction: {
         DEFAULT: "var(--ease)",
         panel: "var(--ease)",
+        drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
       },
       transitionDuration: {
         ui: "var(--dur-ui)",

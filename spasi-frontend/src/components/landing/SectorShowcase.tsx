@@ -148,7 +148,7 @@ export function SectorShowcase() {
                   <div className="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-600">
                     <Compass className="h-3.5 w-3.5 text-slate-400" />
                     <span className="font-mono text-[11px] text-slate-600">
-                      spasi.app/workspace/analysis?sector={activeSector.slug}
+                      spasi.app/home?sector={activeSector.slug}
                     </span>
                   </div>
                 </div>

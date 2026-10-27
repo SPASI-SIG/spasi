@@ -1,13 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type L from "leaflet";
 import { ApiError } from "@/lib/api-client";
 import { homeService } from "@/services/home.service";
 import type { HubDataSource, HubOverview } from "@/types/home";
-import { HubNavbar } from "./HubNavbar";
-import { HubMiniMapWrapper } from "./HubMiniMapWrapper";
-import { PortfolioPanel } from "./PortfolioPanel";
+import { FullMapWrapper } from "./FullMapWrapper";
+import { FloatingDock, type MainPanelType } from "./FloatingDock";
+import { SidePanel } from "./SidePanel";
+import { RingkasanContent } from "./RingkasanContent";
+import { AnalisisContent } from "./AnalisisContent";
+import { AiContent } from "./AiContent";
+import { RiwayatContent } from "./RiwayatContent";
+import { LainnyaMenu } from "./LainnyaMenu";
+import { SettingsModal } from "./SettingsModal";
+import { AboutModal } from "./AboutModal";
+import { StatusBar } from "./StatusBar";
+import { MapShortcuts } from "./MapShortcuts";
+import { MapLegend } from "./MapLegend";
 
 type LoadState =
   | { status: "loading" }
@@ -18,8 +29,13 @@ export function HomeHub() {
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(true);
-  const [sheetHeight, setSheetHeight] = useState(0);
+
+  const [activePanel, setActivePanel] = useState<MainPanelType | null>(null);
+  const [isLainnyaOpen, setIsLainnyaOpen] = useState(false);
+  const [overlayPanel, setOverlayPanel] = useState<"settings" | "about" | null>(null);
+
+  const mapRef = useRef<L.Map | null>(null);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -41,7 +57,6 @@ export function HomeHub() {
     void load();
   }, [load]);
 
-  // Synchronize initial selectedAnalysisId when data becomes ready
   useEffect(() => {
     if (state.status === "ready" && state.data.recent_analyses.length > 0) {
       setSelectedAnalysisId((prev) => {
@@ -53,69 +68,146 @@ export function HomeHub() {
 
   const handleSelect = useCallback((id: string) => {
     setSelectedAnalysisId(id);
-    setSheetOpen(true);
+  }, []);
+
+  const handleSelectPanel = useCallback((panel: MainPanelType) => {
+    setActivePanel((prev) => (prev === panel ? null : panel));
   }, []);
 
   const data = state.status === "ready" ? state.data : null;
-  const selectedAnalysis =
-    data?.recent_analyses.find((a) => a.analysis_id === selectedAnalysisId) ??
-    data?.recent_analyses[0] ??
-    null;
+  const selectedAnalysis = useMemo(
+    () =>
+      data?.recent_analyses.find((a) => a.analysis_id === selectedAnalysisId) ??
+      data?.recent_analyses[0] ??
+      null,
+    [data, selectedAnalysisId]
+  );
+
+  const handleRecenter = useCallback(() => {
+    if (!mapRef.current) return;
+    const coords: [number, number] = selectedAnalysis?.coordinates ?? [-6.5971, 106.806];
+    mapRef.current.flyTo(coords, 14, { duration: 0.7 });
+  }, [selectedAnalysis]);
+
+  const handleZoomIn = useCallback(() => {
+    mapRef.current?.zoomIn();
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    mapRef.current?.zoomOut();
+  }, []);
+
+  const handleMyLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      handleRecenter();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setUserLocation(coords);
+        if (mapRef.current) {
+          mapRef.current.flyTo(coords, 15, { duration: 0.8 });
+        }
+      },
+      () => {
+        handleRecenter();
+      },
+      { timeout: 8000 }
+    );
+  }, [handleRecenter]);
 
   return (
-    <div className="bg-shell font-sans h-[100dvh] w-screen overflow-hidden text-text-primary p-3 wide:p-4">
-      <main
-        id="main-content"
-        className="mx-auto flex h-full w-full max-w-[1920px] flex-col xl:flex-row gap-3 wide:gap-4 items-stretch pb-16 xl:pb-0"
-      >
-        {/* Navigation Sidebar */}
-        <HubNavbar user={data?.user ?? null} />
+    <div className="relative h-[100dvh] w-[100vw] overflow-hidden bg-slate-100 font-sans">
+      <FullMapWrapper
+        items={data?.recent_analyses ?? null}
+        selectedId={selectedAnalysisId}
+        onSelect={handleSelect}
+        onMapReady={(map) => {
+          mapRef.current = map;
+        }}
+        userLocation={userLocation}
+      />
 
-        {/* Portfolio Info Panel */}
-        <PortfolioPanel
-          overview={data}
-          selectedAnalysis={selectedAnalysis}
-          selectedAnalysisId={selectedAnalysisId}
-          onSelect={handleSelect}
-          isOpen={sheetOpen}
-          onOpenChange={setSheetOpen}
-          onSheetHeightChange={setSheetHeight}
-        />
-
-        {/* Map Viewport */}
-        <section
-          aria-label="Peta Spasial"
-          className="relative flex-1 h-full min-w-0 rounded-card overflow-hidden bg-surface shadow-sm"
+      {state.status === "error" && (
+        <div
+          role="alert"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-800 shadow-floating"
         >
-          {state.status === "error" && (
-            <div
-              role="alert"
-              className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between rounded-xl bg-status-danger-bg p-3.5 text-caption text-status-danger-text shadow-sm border border-status-danger-border"
-            >
-              <span>{state.message}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setState({ status: "loading" });
-                  void load();
-                }}
-                className="min-h-[40px] rounded-xl bg-red-600 px-3.5 py-1 text-caption font-semibold text-white transition-colors hover:bg-red-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
-              >
-                Coba lagi
-              </button>
-            </div>
-          )}
+          <span>{state.message}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setState({ status: "loading" });
+              void load();
+            }}
+            className="rounded-xl bg-rose-600 px-3 py-1 font-semibold text-white hover:bg-rose-700 active:scale-[0.97] transition-[background-color,transform] duration-150"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
 
-          <div className="relative h-full w-full">
-            <HubMiniMapWrapper
-              items={data?.recent_analyses ?? null}
-              selectedId={selectedAnalysisId}
-              onSelect={handleSelect}
-              bottomPadding={sheetHeight}
-            />
-          </div>
-        </section>
-      </main>
+      <FloatingDock
+        activePanel={activePanel}
+        onSelectPanel={handleSelectPanel}
+        onToggleLainnya={() => setIsLainnyaOpen((prev) => !prev)}
+        isLainnyaOpen={isLainnyaOpen}
+      />
+
+      <SidePanel activePanel={activePanel} onClose={() => setActivePanel(null)}>
+        {activePanel === "ringkasan" && (
+          <RingkasanContent
+            overview={data}
+            selectedAnalysis={selectedAnalysis}
+            selectedAnalysisId={selectedAnalysisId}
+            onSelect={handleSelect}
+            onOpenAnalysis={() => setActivePanel("analisis")}
+            onOpenAi={() => setActivePanel("ai")}
+            onClose={() => setActivePanel(null)}
+          />
+        )}
+        {activePanel === "analisis" && <AnalisisContent onClose={() => setActivePanel(null)} />}
+        {activePanel === "ai" && <AiContent selectedAnalysis={selectedAnalysis} />}
+        {activePanel === "riwayat" && <RiwayatContent onClose={() => setActivePanel(null)} />}
+      </SidePanel>
+
+      <LainnyaMenu
+        isOpen={isLainnyaOpen}
+        isPanelOpen={activePanel !== null}
+        onClose={() => setIsLainnyaOpen(false)}
+        onOpenSettings={() => setOverlayPanel("settings")}
+        onOpenAbout={() => setOverlayPanel("about")}
+      />
+
+      <SettingsModal
+        isOpen={overlayPanel === "settings"}
+        onClose={() => setOverlayPanel(null)}
+        user={data?.user}
+        onSavedAnalysesClick={() => {
+          setOverlayPanel(null);
+          setActivePanel("riwayat");
+        }}
+      />
+
+      <AboutModal
+        isOpen={overlayPanel === "about"}
+        onClose={() => setOverlayPanel(null)}
+      />
+
+      <StatusBar
+        selectedItem={selectedAnalysis}
+        onRecenter={handleRecenter}
+      />
+
+      <MapShortcuts
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        onMyLocation={handleMyLocation}
+      />
+
+      <MapLegend />
     </div>
   );
 }

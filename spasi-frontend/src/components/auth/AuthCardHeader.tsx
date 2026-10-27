@@ -2,7 +2,6 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
-import { BlurFade } from "@/components/magicui/BlurFade";
 
 interface AuthCardHeaderProps {
   subtitle: string;

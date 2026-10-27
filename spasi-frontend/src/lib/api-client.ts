@@ -29,7 +29,15 @@ export class ApiError extends Error {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
-export async function apiClient<T>(
+export interface ApiClientFunction {
+  <T>(endpoint: string, options?: RequestInit): Promise<T>;
+  get<T>(endpoint: string, options?: RequestInit): Promise<T>;
+  post<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
+  put<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
+  delete<T>(endpoint: string, options?: RequestInit): Promise<T>;
+}
+
+async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
@@ -77,3 +85,22 @@ export async function apiClient<T>(
     );
   }
 }
+
+export const apiClient: ApiClientFunction = Object.assign(request, {
+  get: <T>(endpoint: string, options?: RequestInit): Promise<T> =>
+    request<T>(endpoint, { ...options, method: 'GET' }),
+  post: <T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T> =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'POST',
+      body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  put: <T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T> =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'PUT',
+      body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  delete: <T>(endpoint: string, options?: RequestInit): Promise<T> =>
+    request<T>(endpoint, { ...options, method: 'DELETE' }),
+});

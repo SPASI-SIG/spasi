@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RotateCw, Server, Wifi, WifiOff } from "lucide-react";
 import { healthService } from "@/services/health.service";
 import type { ServerConnectivityStatus } from "@/types/home";
 import { cn } from "@/lib/utils";
 
-/**
- * Komponen indikator konektivitas server yang disematkan di dalam menu akun pengguna (avatar).
- */
 export function ServerStatusIndicator() {
   const [status, setStatus] = useState<ServerConnectivityStatus | null>(null);
   const [checking, setChecking] = useState(false);
 
-  const check = async () => {
+  const check = useCallback(async () => {
     setChecking(true);
     try {
       const res = await healthService.checkConnectivity();
@@ -21,16 +18,15 @@ export function ServerStatusIndicator() {
     } finally {
       setChecking(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void check();
-    // Auto-probe setiap 60 detik
     const timer = setInterval(() => {
       void check();
     }, 60000);
     return () => clearInterval(timer);
-  }, []);
+  }, [check]);
 
   const isConnected = status?.state === "connected";
   const isStc = status?.state === "simulated_stc";
@@ -52,11 +48,11 @@ export function ServerStatusIndicator() {
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <div className="flex items-center gap-1.5">
           {isConnected ? (
-            <Wifi className="h-4 w-4 text-status-success-dot" />
+            <Wifi className="h-4 w-4 text-status-success-dot" strokeWidth={1.25} />
           ) : isStc ? (
-            <Server className="h-4 w-4 text-status-warning-dot" />
+            <Server className="h-4 w-4 text-status-warning-dot" strokeWidth={1.25} />
           ) : (
-            <WifiOff className="h-4 w-4 text-status-danger-dot" />
+            <WifiOff className="h-4 w-4 text-status-danger-dot" strokeWidth={1.25} />
           )}
           <span className="font-semibold text-text-primary">Konektivitas</span>
           <span className="flex items-center gap-1 text-caption text-text-secondary">
@@ -74,9 +70,9 @@ export function ServerStatusIndicator() {
           disabled={checking}
           aria-label="Ping koneksi server"
           title="Uji ulang latensi koneksi server"
-          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-accent-soft hover:text-accent disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-accent-soft hover:text-accent active:scale-[0.97] disabled:opacity-50 transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} />
+          <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} strokeWidth={1.25} />
           <span>Ping</span>
         </button>
       </div>

@@ -13,7 +13,7 @@ export function MapLegend() {
   return (
     <div
       aria-label="Legenda Kelayakan Peta"
-      className="pointer-events-auto absolute bottom-4 right-4 z-20 flex items-center gap-3.5 rounded-full border border-blue-200/75 bg-blue-50/90 px-4 py-1.5 text-xs font-medium text-slate-700 shadow-floating backdrop-blur-md"
+      className="pointer-events-auto fixed bottom-4 right-4 z-30 flex items-center gap-3.5 rounded-full border border-slate-200/80 bg-white/90 px-4 py-1.5 text-xs font-medium text-slate-700 shadow-floating backdrop-blur-md select-none"
     >
       {TIERS.map(({ label, threshold, key }) => {
         const palette = FEASIBILITY_PALETTE[key];
@@ -23,9 +23,9 @@ export function MapLegend() {
               className={cn("h-2 w-2 shrink-0 rounded-full", palette.dotClass)}
               aria-hidden="true"
             />
-            <span className="text-[11px] text-slate-600">
+            <span className="text-[11px] text-slate-700">
               {label}{" "}
-              <span className="text-slate-400 font-mono text-[10px]">({threshold})</span>
+              <span className="text-slate-400 font-mono tabular-nums text-[10px]">({threshold})</span>
             </span>
           </div>
         );

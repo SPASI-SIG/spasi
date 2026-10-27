@@ -1,19 +1,19 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { ArrowRight, ExternalLink, TrendingDown, TrendingUp } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { motion, useReducedMotion } from "framer-motion";
 import type { HubOverview, RecentAnalysis } from "@/types/home";
-import type { BusinessType } from "@/types/spatial";
-import { FEASIBILITY_PALETTE, formatScore } from "@/lib/feasibility";
-import { formatBalancedText, cn } from "@/lib/utils";
+import type { BusinessType, FeasibilityClassification } from "@/types/spatial";
+import { NumberTicker } from "@/components/magicui/NumberTicker";
+import { cn, formatBalancedText } from "@/lib/utils";
+import { PillButton } from "./PillButton";
 
 export interface DetailCardProps {
   item: RecentAnalysis | null;
-  avgScore: number;
   overview?: HubOverview | null;
+  onOpenAnalysis?: () => void;
 }
 
 const SECTOR_LABELS: Record<BusinessType, string> = {
@@ -26,6 +26,12 @@ const SECTOR_NAMES: Record<BusinessType, string> = {
   fnb: "Kuliner",
   retail: "Ritel",
   services: "Jasa",
+};
+
+const SCORE_ACCENT_COLOR: Record<FeasibilityClassification, string> = {
+  "Sangat Layak": "text-emerald-600",
+  "Layak": "text-amber-600",
+  "Kurang Layak": "text-rose-600",
 };
 
 function useCountUp(target: number, duration = 600): number {
@@ -66,9 +72,22 @@ function useCountUp(target: number, duration = 600): number {
   return current;
 }
 
-export function DetailCard({ item, avgScore, overview }: DetailCardProps) {
+export function DetailCard({ item, overview, onOpenAnalysis }: DetailCardProps) {
   const shouldReduceMotion = useReducedMotion();
   const animatedScore = useCountUp(item?.score ?? 0, 600);
+
+  const { sameSectorItems, rankDisplay } = React.useMemo(() => {
+    if (!item) {
+      return { sameSectorItems: [], rankDisplay: 1 };
+    }
+    const items = overview?.recent_analyses
+      ? overview.recent_analyses
+          .filter((a) => a.business_type === item.business_type)
+          .sort((a, b) => b.score - a.score)
+      : [item];
+    const rank = items.findIndex((a) => a.analysis_id === item.analysis_id);
+    return { sameSectorItems: items, rankDisplay: rank !== -1 ? rank + 1 : 1 };
+  }, [overview?.recent_analyses, item]);
 
   if (!item) {
     return (
@@ -84,49 +103,10 @@ export function DetailCard({ item, avgScore, overview }: DetailCardProps) {
   const sectorCategory = SECTOR_LABELS[item.business_type] ?? item.business_type;
   const sectorDisplayName = SECTOR_NAMES[item.business_type] ?? item.business_type;
 
-  const delta = item.score - avgScore;
-  const isPositive = delta >= 0;
-  const TrendIcon = isPositive ? TrendingUp : TrendingDown;
-  const deltaSign = isPositive ? "+" : "";
-  const deltaFormatted = `${deltaSign}${formatScore(delta)}`;
-
   const [lat, lng] = item.coordinates;
   const streetViewUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
 
-  // Non-breaking space formatting for Jl. and Km.
-  const formattedAddress = item.address
-    .replace(/Jl\.\s+/g, "Jl.\u00A0")
-    .replace(/Km\.\s+/g, "Km.\u00A0");
-
-  const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
-
-  // Tier styling for score card (tier tint + 1px tier border at ~25% opacity; no shadow)
-  const scoreCardTierStyle =
-    item.classification === "Sangat Layak"
-      ? "bg-tier-success-subtle border-tier-success-dot/25"
-      : item.classification === "Layak"
-      ? "bg-tier-warning-subtle border-tier-warning-dot/25"
-      : "bg-tier-danger-subtle border-tier-danger-dot/25";
-
-  // Sector calculations
-  const sameSectorItems = overview?.recent_analyses
-    ? overview.recent_analyses
-        .filter((a) => a.business_type === item.business_type)
-        .sort((a, b) => b.score - a.score)
-    : [item];
-
-  const sectorRank = sameSectorItems.findIndex((a) => a.analysis_id === item.analysis_id);
-  const rankDisplay = sectorRank !== -1 ? sectorRank + 1 : 1;
-
-  const sectorDist = overview?.kpi?.sector_distribution?.[item.business_type] ?? {
-    count: sameSectorItems.length,
-    avg_score: item.score,
-  };
-  const sectorAvg = sectorDist.avg_score;
-
-  // Clamped position for average tick label (prevent overlapping 0 or 100)
-  const clampedAvg = Math.min(100, Math.max(0, avgScore));
-  const avgLabelPosition = Math.min(76, Math.max(24, clampedAvg));
+  const formattedAddress = formatBalancedText(item.address);
 
   return (
     <motion.section
@@ -140,131 +120,63 @@ export function DetailCard({ item, avgScore, overview }: DetailCardProps) {
       aria-label={`Detail lokasi: ${item.title}`}
       className="w-full flex flex-col bg-transparent"
     >
-      {/* 9. Subject Section */}
-      <div className="flex flex-col">
-        {/* Title 22/600 (balanced, one line if it fits) */}
-        <h2 className="text-[22px] font-semibold text-text-primary [text-wrap:balance] break-words leading-snug">
-          {formatBalancedText(item.title)}
-        </h2>
-
-        {/* 8px gap -> Category line 14 secondary (plain text, no pill) */}
-        <p className="text-[14px] font-normal text-text-secondary mt-2 leading-none">
-          {sectorCategory}
-        </p>
-
-        {/* 4px gap -> Address 16 secondary (wrapping with non-breaking space after Jl. and Km., no icon) */}
-        <p className="text-[16px] font-normal text-text-secondary leading-[1.5] break-words mt-1">
-          {formattedAddress}
-        </p>
+      <div className="flex flex-col gap-2.5 pb-8 border-b border-slate-100 text-[14px]">
+        <div className="flex items-start gap-2">
+          <span className="font-semibold text-slate-500 shrink-0">Kategori:</span>
+          <span className="font-medium text-slate-900">{sectorCategory}</span>
+        </div>
+        <div className="flex items-start gap-2">
+          <span className="font-semibold text-slate-500 shrink-0">Lokasi:</span>
+          <span className="text-slate-700 leading-relaxed">{formattedAddress}</span>
+        </div>
       </div>
 
-      {/* 10. Score Card (24px below subject; p-6; rounded-[16px]; tier tint + 1px tier border at ~25% opacity; no shadow) */}
-      <div className={cn("mt-6 p-6 rounded-[16px] border flex flex-col", scoreCardTierStyle)}>
-        {/* Header row, baseline-aligned */}
-        <div className="flex items-baseline justify-between">
-          <span className="text-[14px] font-medium text-text-secondary leading-none">
-            Skor & Benchmark
-          </span>
+      <div className="mt-8 flex flex-col">
+        <h3 className="font-display text-[18px] font-bold text-slate-900 leading-tight">
+          Skor
+        </h3>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={cn("h-2 w-2 rounded-full shrink-0", palette.dotClass)}
-              aria-hidden="true"
-            />
-            <span className="text-[16px] font-semibold text-text-primary leading-none">
-              {item.classification}
-            </span>
-          </div>
-        </div>
-
-        {/* 16px gap -> Numeral 64/600 with /100 22/400 secondary on same baseline */}
         <div className="mt-4 flex items-baseline leading-none">
-          <span className="text-[64px] font-semibold text-text-primary leading-none tracking-tight tabular-nums">
-            {formatScore(animatedScore)}
+          <span
+            className={cn(
+              "font-display text-[48px] font-bold leading-none tracking-tight tabular-nums",
+              SCORE_ACCENT_COLOR[item.classification] ?? "text-blue-600"
+            )}
+          >
+            <NumberTicker value={item.score} decimalPlaces={1} />
           </span>
-          <span className="text-[22px] font-normal text-text-secondary leading-none ml-1">
+          <span className="ml-2 font-display text-[16px] font-bold leading-none text-slate-400">
             /100
           </span>
         </div>
 
-        {/* 8px gap -> Delta line 16 */}
-        <div className="mt-2 flex items-center gap-1.5 text-[16px] leading-none whitespace-nowrap">
-          <TrendIcon className={cn("h-4 w-4 shrink-0", palette.dotClass.replace("bg-", "text-"))} aria-hidden="true" />
-          <span className="font-semibold text-text-primary tabular-nums">
-            {deltaFormatted}
-          </span>
-          <span className="font-normal text-text-secondary">
-            {" "}dari rata-rata portofolio
-          </span>
-        </div>
-
-        {/* 20px gap -> 10px track, solid tier fill, one average tick, labels 14 */}
-        <div className="mt-5 flex flex-col space-y-2">
-          {/* 10px track */}
-          <div className="relative h-2.5 w-full rounded-full bg-border/80 overflow-hidden" aria-hidden="true">
+        <div className="mt-5 flex flex-col gap-2">
+          <div className="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
             <div
-              className={cn(
-                "h-full rounded-full transition-[width] duration-data ease-panel",
-                palette.barClass
-              )}
+              className="h-full rounded-full bg-slate-900 transition-[width] duration-data ease-panel"
               style={{ width: `${Math.min(100, Math.max(0, animatedScore))}%` }}
-            />
-            {/* Average tick */}
-            <div
-              className="absolute top-0 bottom-0 w-0.5 bg-text-primary/70 pointer-events-none"
-              style={{ left: `${clampedAvg}%` }}
             />
           </div>
 
-          {/* Labels row 14px */}
-          <div className="relative flex items-center justify-between text-[14px] font-normal text-text-secondary tabular-nums leading-none pt-0.5">
+          <div className="flex items-center justify-between text-[12px] text-slate-400 tabular-nums leading-none">
             <span>0</span>
-
-            <span
-              className="absolute top-0.5 -translate-x-1/2 whitespace-nowrap text-text-secondary"
-              style={{ left: `${avgLabelPosition}%` }}
-            >
-              Rata-rata {formatScore(avgScore)}
-            </span>
-
             <span>100</span>
           </div>
         </div>
       </div>
 
-      {/* 11. Sector rows (24px below score card, no card, no bar) */}
-      <div className="mt-6 flex flex-col">
-        <div className="min-h-[48px] flex items-center justify-between border-b border-border/40 py-2">
-          <span className="text-[16px] font-normal text-text-secondary">
-            Peringkat sektor {sectorDisplayName}
-          </span>
-          <span className="text-[18px] font-semibold text-text-primary tabular-nums">
-            #{rankDisplay} dari {sameSectorItems.length}
-          </span>
-        </div>
-
-        <div className="min-h-[48px] flex items-center justify-between py-2">
-          <span className="text-[16px] font-normal text-text-secondary">
-            Rata-rata sektor
-          </span>
-          <span className="text-[18px] font-semibold text-text-primary tabular-nums">
-            {formatScore(sectorAvg)}
-          </span>
+      <div className="mt-10 flex flex-col">
+        <span className="text-[13px] text-slate-500">Peringkat sektor {sectorDisplayName}</span>
+        <div className="mt-2 font-display text-[26px] font-bold leading-none text-slate-900 tabular-nums">
+          #{rankDisplay}
+          <span className="ml-2 font-sans text-[14px] font-medium text-slate-400">dari {sameSectorItems.length} lokasi</span>
         </div>
       </div>
 
-      {/* 12. Actions (24px below sector rows) */}
-      <div className="mt-6 flex items-center gap-3">
-        <Link
-          href={`/workspace/analysis?analysis_id=${encodeURIComponent(item.analysis_id)}`}
-          className="group flex-1 inline-flex items-center justify-center h-12 rounded-[12px] bg-shell px-4 text-[16px] font-semibold text-white shadow-xs hover:bg-shell/90 active:scale-[0.97] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell focus-visible:ring-offset-2"
-        >
-          <span>Buka di Ruang Analisis</span>
-          <ArrowRight
-            className="h-4 w-4 ml-2 text-white transition-transform duration-150 group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
+      <div className="mt-12 flex items-center justify-start gap-3">
+        <PillButton variant="primary" withArrow onClick={onOpenAnalysis} className="shrink-0">
+          Buka di Ruang Analisis
+        </PillButton>
 
         <Tooltip.Provider delayDuration={200}>
           <Tooltip.Root>
@@ -274,19 +186,19 @@ export function DetailCard({ item, avgScore, overview }: DetailCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Buka Google Street View"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-accent-soft active:scale-[0.97] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200/80 hover:text-slate-900 active:scale-[0.97] transition-[color,background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
-                <ExternalLink className="h-5 w-5" aria-hidden="true" />
+                <ExternalLink className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
               </a>
             </Tooltip.Trigger>
             <Tooltip.Portal>
               <Tooltip.Content
                 side="top"
                 sideOffset={6}
-                className="z-50 rounded-[12px] bg-shell px-3 py-1.5 text-[14px] font-medium text-white shadow-floating select-none"
+                className="z-50 rounded-full bg-slate-900 px-3 py-1.5 text-[13px] font-medium text-white shadow-floating select-none origin-[var(--radix-tooltip-content-transform-origin)]"
               >
                 Buka Google Street View
-                <Tooltip.Arrow className="fill-shell" />
+                <Tooltip.Arrow className="fill-slate-900" />
               </Tooltip.Content>
             </Tooltip.Portal>
           </Tooltip.Root>

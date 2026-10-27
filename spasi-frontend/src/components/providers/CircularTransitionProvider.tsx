@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -117,54 +118,57 @@ export function CircularTransitionProvider({
     });
   }, []);
 
-  const navigateWithCircle = (
-    href: string,
-    origin: { x: number; y: number },
-    options?: TransitionOptions
-  ) => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      router.push(href);
-      return;
-    }
-
-    if (transitionState.active) return;
-
-    isRouteReadyRef.current = false;
-    isExpansionDoneRef.current = false;
-    const direction = options?.direction || "forward";
-
-    if (direction === "reverse") {
-      setTransitionState({
-        active: true,
-        phase: "reverse-expand",
-        originX: origin.x,
-        originY: origin.y,
-        targetX: origin.x,
-        targetY: origin.y,
-        targetSelector: options?.targetSelector || "#navbar-logo",
-      });
-
-      setTimeout(() => {
+  const navigateWithCircle = useCallback(
+    (
+      href: string,
+      origin: { x: number; y: number },
+      options?: TransitionOptions
+    ) => {
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         router.push(href);
-      }, 420);
-    } else {
-      setTransitionState({
-        active: true,
-        phase: "forward-expand",
-        originX: origin.x,
-        originY: origin.y,
-        targetX: origin.x,
-        targetY: origin.y,
-      });
+        return;
+      }
 
-      setTimeout(() => {
-        router.push(href);
-      }, 540);
-    }
-  };
+      if (transitionState.active) return;
+
+      isRouteReadyRef.current = false;
+      isExpansionDoneRef.current = false;
+      const direction = options?.direction || "forward";
+
+      if (direction === "reverse") {
+        setTransitionState({
+          active: true,
+          phase: "reverse-expand",
+          originX: origin.x,
+          originY: origin.y,
+          targetX: origin.x,
+          targetY: origin.y,
+          targetSelector: options?.targetSelector || "#navbar-logo",
+        });
+
+        setTimeout(() => {
+          router.push(href);
+        }, 420);
+      } else {
+        setTransitionState({
+          active: true,
+          phase: "forward-expand",
+          originX: origin.x,
+          originY: origin.y,
+          targetX: origin.x,
+          targetY: origin.y,
+        });
+
+        setTimeout(() => {
+          router.push(href);
+        }, 540);
+      }
+    },
+    [router, transitionState.active]
+  );
 
   useEffect(() => {
     if (!transitionState.active) {
@@ -188,13 +192,16 @@ export function CircularTransitionProvider({
     return () => clearTimeout(safetyTimer);
   }, [transitionState.active, resetTransition]);
 
+  const contextValue = useMemo(
+    () => ({
+      navigateWithCircle,
+      isTransitioning: transitionState.active,
+    }),
+    [navigateWithCircle, transitionState.active]
+  );
+
   return (
-    <CircularTransitionContext.Provider
-      value={{
-        navigateWithCircle,
-        isTransitioning: transitionState.active,
-      }}
-    >
+    <CircularTransitionContext.Provider value={contextValue}>
       {children}
 
       <AnimatePresence>

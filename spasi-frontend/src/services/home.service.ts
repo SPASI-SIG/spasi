@@ -1,7 +1,6 @@
 import { apiClient, ApiError } from '@/lib/api-client';
 import type { User } from '@/types/auth';
 import type {
-  DeleteAnalysisResponse,
   HubOverview,
   HubOverviewResponse,
   HubOverviewResult,
@@ -11,16 +10,6 @@ import type {
   RecentAnalysis,
 } from '@/types/home';
 
-/**
- * STC (Subject To Contract) — Home Hub service.
- * Endpoint backend belum tersedia. Pada mode development, kegagalan berikut
- * dialihkan ke data simulasi lokal agar `/home` tetap bisa diakses manual:
- *  - 0   : backend tidak berjalan / tidak terjangkau
- *  - 401 : auth backend belum selesai / belum ada token
- *  - 404 : route belum dibuat di Laravel
- *  - 405 : method belum didaftarkan
- * Di production, error diteruskan apa adanya ke UI.
- */
 const IS_DEV = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_USE_STC_MOCK === 'true';
 const STC_FALLBACK_STATUSES = new Set([0, 401, 404, 405]);
 
@@ -35,8 +24,7 @@ const MOCK_USER: User = {
   created_at: '2026-09-28T08:00:00.000Z',
 };
 
-/** Simulasi lokal; dimutasi oleh `deleteRecentAnalysis` agar alur hapus bisa diuji. */
-let mockAnalyses: RecentAnalysis[] = [
+const mockAnalyses: RecentAnalysis[] = [
   {
     analysis_id: 'anls-stc-0005',
     title: 'Kafe Kopi Susu — Jl. Pajajaran',
@@ -154,7 +142,6 @@ function buildMockKpi(items: RecentAnalysis[]): KpiInfographicData {
       sectorMap[item.business_type].count += 1;
     }
 
-    // Luas lingkaran buffer dalam km^2 (pi * r^2 / 1.000.000)
     const areaKm2 = (Math.PI * Math.pow(item.radius_meters, 2)) / 1_000_000;
     totalArea += areaKm2;
     totalRadius += item.radius_meters;
@@ -199,7 +186,6 @@ function buildMockOverview(): HubOverview {
 }
 
 export const homeService = {
-  /** STC: `GET /api/v1/home/overview` */
   async getOverview(): Promise<HubOverviewResult> {
     try {
       const response = await apiClient<HubOverviewResponse>('/home/overview');
@@ -207,22 +193,6 @@ export const homeService = {
     } catch (err) {
       if (shouldUseStcMock(err)) {
         return { data: buildMockOverview(), source: 'stc-mock' };
-      }
-      throw err;
-    }
-  },
-
-  /** STC: `DELETE /api/v1/spatial/analyses/{analysis_id}` */
-  async deleteRecentAnalysis(analysisId: string): Promise<DeleteAnalysisResponse> {
-    try {
-      return await apiClient<DeleteAnalysisResponse>(
-        `/spatial/analyses/${encodeURIComponent(analysisId)}`,
-        { method: 'DELETE' }
-      );
-    } catch (err) {
-      if (shouldUseStcMock(err)) {
-        mockAnalyses = mockAnalyses.filter((item) => item.analysis_id !== analysisId);
-        return { status: 'success', message: 'Analisis dihapus (Simulasi STC).' };
       }
       throw err;
     }

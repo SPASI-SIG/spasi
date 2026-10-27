@@ -47,12 +47,14 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       window.addEventListener("load", handleReset, { once: true });
     }
 
+    let rafId: number;
+
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    const rafId = requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
       window.removeEventListener("load", handleReset);

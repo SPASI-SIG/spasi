@@ -15,6 +15,18 @@ import { BlueHourPrism } from "./BlueHourPrism";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
 import { BlurFade } from "@/components/magicui/BlurFade";
 
+const HERO_PRISM_STOPS = [
+  "#22265E",
+  "#2A3378",
+  "#3B4EA8",
+  "#5766C4",
+  "#7785DE",
+  "#9BA5E9",
+  "#BCC4F1",
+  "#DFE4FA",
+  "#F8FAFC",
+];
+
 export function HeroSection() {
   return (
     <section
@@ -28,17 +40,7 @@ export function HeroSection() {
         className="[mask-image:linear-gradient(to_bottom,#000_50%,rgba(0,0,0,0.6)_75%,transparent_100%)]"
         opacity={0.88}
         speed={30}
-        stops={[
-          "#22265E",
-          "#2A3378",
-          "#3B4EA8",
-          "#5766C4",
-          "#7785DE",
-          "#9BA5E9",
-          "#BCC4F1",
-          "#DFE4FA",
-          "#F8FAFC",
-        ]}
+        stops={HERO_PRISM_STOPS}
       />
 
       <div
@@ -97,7 +99,7 @@ export function HeroSection() {
                 <div className="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-600">
                   <Compass className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-mono text-[11px] text-slate-600">
-                    spasi.app/workspace/analysis?id=anls-9921-bogor
+                    spasi.app/home?id=anls-9921-bogor
                   </span>
                 </div>
               </div>

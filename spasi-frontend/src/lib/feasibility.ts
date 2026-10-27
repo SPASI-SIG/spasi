@@ -1,20 +1,10 @@
 import type { FeasibilityClassification } from "@/types/spatial";
 
-/**
- * Nilai ambang klasifikasi kelayakan investasi SPASI.
- * Canonical standard: DESIGN.md §2.4 & FR-23.
- * - Sangat Layak: skor >= 80
- * - Layak: skor >= 50 dan < 80
- * - Kurang Layak: skor < 50
- */
 export const FEASIBILITY_THRESHOLDS = {
   layak: 50,
   sangatLayak: 80,
 } as const;
 
-/**
- * Mengklasifikasikan skor kelayakan 0-100 secara deterministik.
- */
 export function classifyScore(score: number): FeasibilityClassification {
   if (score >= FEASIBILITY_THRESHOLDS.sangatLayak) {
     return "Sangat Layak";
@@ -25,38 +15,22 @@ export function classifyScore(score: number): FeasibilityClassification {
   return "Kurang Layak";
 }
 
-/**
- * Format desimal tunggal standar baku SPASI (1 decimal place).
- */
 export function formatScore(score: number): string {
   return Number.isFinite(score) ? score.toFixed(1) : "0.0";
 }
 
 export interface FeasibilityPaletteToken {
-  /** Tailwind class untuk indikator dot */
   dotClass: string;
-  /** Hex kode warna untuk fallback/Leaflet API jika diperlukan */
   dot: string;
-  /** Tailwind class untuk badge / pill status */
   badge: string;
-  /** Tailwind class untuk progress bar fill */
   barClass: string;
-  /** Tailwind class untuk card surface tint */
   tintClass: string;
-  /** Tailwind class untuk badge / pill status di kartu gradien gelap */
   badgeDark: string;
-  /** Hex warna latar zona strip di kartu terang */
   zone: string;
-  /** Hex/RGBA warna latar zona strip di kartu gradien gelap */
   zoneDark: string;
-  /** Teks label baku klasifikasi */
   label: FeasibilityClassification;
 }
 
-/**
- * Palette A — Semantik (DESIGN.md §2.4).
- * Standar utama visualisasi status data scoring SPASI.
- */
 export const FEASIBILITY_PALETTE: Record<FeasibilityClassification, FeasibilityPaletteToken> = {
   "Sangat Layak": {
     dotClass: "bg-tier-success-dot",
@@ -93,14 +67,12 @@ export const FEASIBILITY_PALETTE: Record<FeasibilityClassification, FeasibilityP
   },
 };
 
-/** Urutan 3 zona strip 0-100 di kartu terang: [0-50 Kurang Layak, 50-80 Layak, 80-100 Sangat Layak] */
 export const FEASIBILITY_STRIP_ZONES = [
   FEASIBILITY_PALETTE["Kurang Layak"].zone,
   FEASIBILITY_PALETTE["Layak"].zone,
   FEASIBILITY_PALETTE["Sangat Layak"].zone,
 ] as const;
 
-/** Urutan 3 zona strip 0-100 di kartu gradien gelap: [0-50 Kurang Layak, 50-80 Layak, 80-100 Sangat Layak] */
 export const FEASIBILITY_STRIP_ZONES_DARK = [
   FEASIBILITY_PALETTE["Kurang Layak"].zoneDark,
   FEASIBILITY_PALETTE["Layak"].zoneDark,
