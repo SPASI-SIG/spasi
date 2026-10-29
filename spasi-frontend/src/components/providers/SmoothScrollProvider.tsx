@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 interface SmoothScrollProviderProps {
@@ -9,8 +10,15 @@ interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
+    // Jangan aktifkan Lenis di halaman dashboard map (/home) agar tidak membajak scroll wheel peta Leaflet
+    if (pathname === "/home" || pathname.startsWith("/home/")) {
+      document.documentElement.classList.remove("lenis");
+      return;
+    }
+
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
@@ -63,7 +71,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       lenisRef.current = null;
       document.documentElement.classList.remove("lenis");
     };
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }

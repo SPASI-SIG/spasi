@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { RecentAnalysis } from "@/types/home";
+import type { SpatialScanResult } from "@/types/scan";
 import type L from "leaflet";
 
 const DynamicFullMap = dynamic(() => import("./FullMapCanvas"), {
@@ -24,6 +25,11 @@ export interface FullMapWrapperProps {
   onSelect: (id: string) => void;
   onMapReady?: (map: L.Map) => void;
   userLocation?: [number, number] | null;
+  isPickingLocation?: boolean;
+  onPickLocation?: (lat: number, lng: number) => void;
+  pickedPoint?: [number, number] | null;
+  pickedRadius?: number;
+  scanResult?: SpatialScanResult | null;
 }
 
 export function FullMapWrapper({
@@ -32,6 +38,11 @@ export function FullMapWrapper({
   onSelect,
   onMapReady,
   userLocation,
+  isPickingLocation,
+  onPickLocation,
+  pickedPoint,
+  pickedRadius,
+  scanResult,
 }: FullMapWrapperProps) {
   if (items === null) {
     return (
@@ -53,6 +64,11 @@ export function FullMapWrapper({
       onSelect={onSelect}
       onMapReady={onMapReady}
       userLocation={userLocation}
+      isPickingLocation={isPickingLocation}
+      onPickLocation={onPickLocation}
+      pickedPoint={pickedPoint}
+      pickedRadius={pickedRadius}
+      scanResult={scanResult}
     />
   );
 }

@@ -4,100 +4,97 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AnalysisHistory;
+use App\Models\Poi;
+use App\Services\SpatialScanService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class AnalysisController extends Controller
 {
-    /**
-     * Endpoint utama kalkulasi lokasi strategis (SPK & PostGIS / OSM analysis).
-     */
-    public function calculate(Request $request)
+    protected SpatialScanService $scanService;
+
+    public function __construct(SpatialScanService $scanService)
     {
-        return $this->analyzeLocation($request);
+        $this->scanService = $scanService;
     }
 
     /**
-     * Analisis lokasi target berdasarkan data spasial OSM Overpass API.
+     * Endpoint scan spasial 4 kuadran (Google Places API New - hingga 240 titik bisnis)
      */
-    public function analyzeLocation(Request $request)
+    public function scanQuadrants(Request $request)
     {
-        // 1. Validasi Input
         $request->validate([
             'lat' => 'required|numeric',
             'lng' => 'required|numeric',
+            'radius' => 'nullable|integer|min:250|max:5000',
+            'sector' => 'nullable|string|in:fnb,retail,services',
+            'title' => 'nullable|string|max:255',
+            'save' => 'nullable|boolean',
         ]);
 
-        $lat = $request->lat;
-        $lng = $request->lng;
-        
-        // Radius pencarian dalam meter (misal: 1000 meter / 1 km)
-        $radius = 1000;
-
-        // 2. Kueri ke Overpass API
-        // Kita menggunakan bahasa OverpassQL.
-        // '[out:json]' memastikan respons dalam format JSON.
-        // 'node' mencari titik (misal, minimarket).
-        // '(around:radius,lat,lng)' membatasi pencarian dalam area melingkar.
-        // Kueri ini mencari 'shop=convenience' (minimarket seperti Indomaret/Alfamart) 
-        // sebagai indikator magnet keramaian (Foot Traffic).
-        $overpassQuery = "
-            [out:json][timeout:15];
-            (
-              node[\"shop\"=\"convenience\"](around:{$radius},{$lat},{$lng});
-            );
-            out center;
-        ";
+        $lat = (float)$request->input('lat');
+        $lng = (float)$request->input('lng');
+        $radius = (int)$request->input('radius', 1000);
+        $sector = $request->input('sector', 'fnb');
+        $title = $request->input('title', 'Analisis Spasial ' . strtoupper($sector));
+        $shouldSave = $request->boolean('save', true);
 
         try {
-            // Tambahkan User-Agent yang jelas agar Overpass tidak menganggap ini spam bot.
-            // Membuang header Accept agar tidak konflik dengan output script CGI bawaan Overpass.
-            $response = Http::asForm()->withHeaders([
-                'User-Agent' => 'SPASI-App/1.0 (Tugas Kuliah IPB - Development)',
-            ])->post('https://overpass-api.de/api/interpreter', [
-                'data' => $overpassQuery
-            ]);
+            $scanResult = $this->scanService->scanAllQuadrants($lat, $lng, $radius, $sector, $title);
 
-            if ($response->successful()) {
-                $osmData = $response->json();
-                
-                $minimarketCount = count($osmData['elements'] ?? []);
-                $score = min(100, max(20, round(50 + ($minimarketCount * 5), 1)));
-                $classification = $score >= 80 ? 'Sangat Layak' : ($score >= 60 ? 'Layak' : 'Kurang Layak');
-
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Kalkulasi analisis spasial berhasil',
-                    'data' => [
-                        'score' => $score,
-                        'classification' => $classification,
-                        'coordinates' => [(float)$lat, (float)$lng],
-                        'radius_meters' => $radius,
-                        'data_lingkungan' => [
-                            'radius_pencarian_meter' => $radius,
-                            'jumlah_minimarket' => $minimarketCount,
-                        ]
-                    ],
-                    'data_lingkungan' => [
-                        'radius_pencarian_meter' => $radius,
-                        'jumlah_minimarket' => $minimarketCount,
-                    ]
+            $savedHistory = null;
+            if ($shouldSave) {
+                $user = $request->user();
+                $savedHistory = AnalysisHistory::create([
+                    'user_id' => $user ? $user->id : null,
+                    'title' => $title,
+                    'address' => "Area Sekitar ({$lat}, {$lng})",
+                    'business_type' => $sector,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                    'radius_meters' => $radius,
+                    'score' => $scanResult['score'],
+                    'classification' => $scanResult['classification'],
+                    'image_url' => '/images/mock/cafe-pajajaran.jpg',
+                    'quadrants_summary' => json_encode($scanResult['quadrants']),
+                    'kpi_data' => json_encode([
+                        'total_unique' => $scanResult['total_unique_points'],
+                        'avg_rating' => $scanResult['average_competitor_rating'],
+                    ]),
+                    'raw_response' => json_encode($scanResult),
                 ]);
+
+                // Simpan PostGIS point
+                DB::statement(
+                    "UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?",
+                    [$lng, $lat, $savedHistory->id]
+                );
             }
 
             return response()->json([
-                'status' => 'error',
-                'message' => 'Gagal dari Overpass API.',
-                'status_code' => $response->status(),
-                'response_body' => $response->body()
-            ], $response->status());
+                'status' => 'success',
+                'message' => 'Analisis spasial 4 kuadran berhasil dilakukan',
+                'data' => array_merge($scanResult, [
+                    'analysis_id' => $savedHistory ? 'anls-' . $savedHistory->id : null,
+                    'history_id' => $savedHistory ? $savedHistory->id : null,
+                ])
+            ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Terjadi kesalahan sistem: ' . $e->getMessage()
+                'message' => 'Gagal menjalankan analisis 4 kuadran: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Endpoint utama kalkulasi lokasi strategis (SPK & PostGIS / OSM analysis legacy fallback).
+     */
+    public function calculate(Request $request)
+    {
+        return $this->scanQuadrants($request);
     }
 
     /**
@@ -114,9 +111,25 @@ class AnalysisController extends Controller
             }
             $history = $query->orderBy('created_at', 'desc')->get();
 
+            $formatted = $history->map(function ($item) {
+                return [
+                    'analysis_id' => 'anls-' . $item->id,
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'address' => $item->address ?: 'Kota Bogor',
+                    'business_type' => $item->business_type ?: 'fnb',
+                    'coordinates' => [(float)$item->latitude, (float)$item->longitude],
+                    'radius_meters' => (int)$item->radius_meters,
+                    'score' => (float)$item->score,
+                    'classification' => $item->classification,
+                    'image_url' => $item->image_url ?: '/images/mock/cafe-pajajaran.jpg',
+                    'created_at' => $item->created_at ? $item->created_at->toIso8601String() : now()->toIso8601String(),
+                ];
+            });
+
             return response()->json([
                 'message' => 'Daftar riwayat analisis berhasil diambil',
-                'data' => $history
+                'data' => $formatted
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -131,8 +144,11 @@ class AnalysisController extends Controller
      */
     public function showHistory(Request $request, string $id)
     {
+        // Support id format 'anls-12' atau angka '12'
+        $numericId = str_replace('anls-', '', $id);
+
         try {
-            $item = AnalysisHistory::find($id);
+            $item = AnalysisHistory::find($numericId);
             if (!$item) {
                 return response()->json([
                     'message' => 'Riwayat analisis tidak ditemukan'
@@ -141,7 +157,20 @@ class AnalysisController extends Controller
 
             return response()->json([
                 'message' => 'Detail riwayat analisis berhasil diambil',
-                'data' => $item
+                'data' => [
+                    'analysis_id' => 'anls-' . $item->id,
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'address' => $item->address,
+                    'business_type' => $item->business_type,
+                    'coordinates' => [(float)$item->latitude, (float)$item->longitude],
+                    'radius_meters' => (int)$item->radius_meters,
+                    'score' => (float)$item->score,
+                    'classification' => $item->classification,
+                    'image_url' => $item->image_url,
+                    'raw_response' => is_string($item->raw_response) ? json_decode($item->raw_response, true) : $item->raw_response,
+                    'created_at' => $item->created_at ? $item->created_at->toIso8601String() : now()->toIso8601String(),
+                ]
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -165,18 +194,26 @@ class AnalysisController extends Controller
         ]);
 
         $userId = $request->user() ? $request->user()->id : null;
+        $coords = $request->input('coordinates', [-6.5971, 106.8060]);
+        $lat = $coords[0] ?? -6.5971;
+        $lng = $coords[1] ?? 106.8060;
 
         try {
             $history = AnalysisHistory::create([
                 'user_id' => $userId,
                 'title' => $request->input('title', 'Analisis Baru'),
                 'business_type' => $request->input('business_type', 'fnb'),
+                'latitude' => $lat,
+                'longitude' => $lng,
                 'score' => $request->input('score', 0),
                 'classification' => $request->input('classification', 'Layak'),
-                'coordinates' => json_encode($request->input('coordinates', [-6.5971, 106.8060])),
                 'radius_meters' => $request->input('radius_meters', 1000),
-                'analysis_data' => json_encode($request->all()),
             ]);
+
+            DB::statement(
+                "UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?",
+                [$lng, $lat, $history->id]
+            );
 
             return response()->json([
                 'message' => 'Riwayat analisis berhasil disimpan',
@@ -184,13 +221,8 @@ class AnalysisController extends Controller
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Riwayat analisis berhasil disimpan (dev mode)',
-                'data' => array_merge($request->all(), [
-                    'id' => uniqid('anls-'),
-                    'user_id' => $userId,
-                    'created_at' => now()->toIso8601String()
-                ])
-            ], 201);
+                'message' => 'Gagal menyimpan riwayat: ' . $e->getMessage()
+            ], 500);
         }
     }
 }

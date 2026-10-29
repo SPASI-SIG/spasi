@@ -4,7 +4,6 @@ import type { HubOverview, RecentAnalysis } from "@/types/home";
 import { formatBalancedText } from "@/lib/utils";
 import { LocationList } from "./LocationList";
 import { DetailCard } from "./DetailCard";
-import { AiConsult } from "./AiConsult";
 import { PanelHero } from "./PanelHero";
 import { PillButton } from "./PillButton";
 
@@ -13,7 +12,7 @@ export interface RingkasanContentProps {
   selectedAnalysis: RecentAnalysis | null;
   selectedAnalysisId: string | null;
   onSelect: (id: string) => void;
-  onOpenAnalysis: () => void;
+  onOpenAnalysis: (item?: RecentAnalysis) => void;
   onOpenAi: () => void;
   onClose: () => void;
 }
@@ -24,7 +23,6 @@ export function RingkasanContent({
   selectedAnalysisId,
   onSelect,
   onOpenAnalysis,
-  onOpenAi,
   onClose,
 }: RingkasanContentProps) {
   const subtitle =
@@ -66,7 +64,7 @@ export function RingkasanContent({
           className="h-[190px] shrink-0"
         />
         <div className="px-7 pt-8 pb-12">
-          <PillButton variant="primary" withArrow onClick={onOpenAnalysis}>
+          <PillButton variant="primary" withArrow onClick={() => onOpenAnalysis()}>
             Mulai Analisis Lokasi
           </PillButton>
         </div>
@@ -88,7 +86,7 @@ export function RingkasanContent({
         <DetailCard
           item={selectedAnalysis}
           overview={overview}
-          onOpenAnalysis={onOpenAnalysis}
+          onOpenAnalysis={() => onOpenAnalysis(selectedAnalysis)}
         />
 
         <LocationList
@@ -96,12 +94,6 @@ export function RingkasanContent({
           selectedId={selectedAnalysisId}
           onSelect={onSelect}
           subtitle={subtitle}
-        />
-
-        <AiConsult
-          selectedAnalysis={selectedAnalysis}
-          overview={overview}
-          onOpenAi={onOpenAi}
         />
       </div>
     </div>
