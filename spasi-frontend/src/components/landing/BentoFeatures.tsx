@@ -52,10 +52,10 @@ const FEATURES: FeatureRow[] = [
 
 export function BentoFeatures() {
   return (
-    <section id="solusi" className="bg-white py-24 sm:py-32 lg:py-40">
+    <section id="solusi" className="bg-white py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
             <WordFadeIn words="Analisis Spasial Komprehensif" />
           </h2>
           <BlurFade delay={0.15}>
@@ -82,7 +82,7 @@ export function BentoFeatures() {
                   }`}
                 >
                   <div className="max-w-xl">
-                    <h3 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl leading-tight">
+                    <h3 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold tracking-wide text-slate-900 leading-tight">
                       {feature.title}
                     </h3>
                     <p className="mt-5 font-sans text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -101,7 +101,7 @@ export function BentoFeatures() {
                 >
                   <div className="relative mx-auto w-full max-w-[800px] aspect-[4/3] overflow-hidden rounded-3xl bg-slate-100 border border-slate-200/80 flex items-center justify-center">
                     <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200/60 select-none">
-                      <span className="font-display text-2xl sm:text-3xl font-semibold text-slate-400 tracking-tight">
+                      <span className="font-display text-xl sm:text-2xl font-bold text-slate-400 tracking-wider">
                         Coming Soon
                       </span>
                     </div>

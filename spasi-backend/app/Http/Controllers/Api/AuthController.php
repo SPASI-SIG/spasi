@@ -78,12 +78,26 @@ class AuthController extends Controller
     }
 
     /**
+     * Ambil profil pengguna yang sedang login.
+     */
+    public function me(Request $request)
+    {
+        return response()->json([
+            'message' => 'User profile retrieved successfully',
+            'data' => $request->user(),
+        ], 200);
+    }
+
+    /**
      * Logout pengguna (Hapus token).
      */
     public function logout(Request $request)
     {
         // Hapus token yang sedang digunakan untuk request ini
-        $request->user()->currentAccessToken()->delete();
+        $user = $request->user();
+        if ($user && $user->currentAccessToken()) {
+            $user->currentAccessToken()->delete();
+        }
 
         return response()->json([
             'message' => 'Logout berhasil'

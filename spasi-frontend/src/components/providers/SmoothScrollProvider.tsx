@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 interface SmoothScrollProviderProps {
@@ -9,10 +10,24 @@ interface SmoothScrollProviderProps {
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
+    // Jangan aktifkan Lenis di halaman dashboard map (/home) agar tidak membajak scroll wheel peta Leaflet
+    if (pathname === "/home" || pathname.startsWith("/home/")) {
+      document.documentElement.classList.remove("lenis");
+      return;
+    }
+
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      window.scrollTo(0, 0);
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.6,
@@ -27,20 +42,36 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     lenisRef.current = lenis;
     document.documentElement.classList.add("lenis");
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
+    lenis.scrollTo(0, { immediate: true });
+
+    const handleReset = () => {
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true });
+    };
+
+    if (document.readyState === "complete") {
+      handleReset();
+    } else {
+      window.addEventListener("load", handleReset, { once: true });
     }
 
-    const rafId = requestAnimationFrame(raf);
+    let rafId: number;
+
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      window.removeEventListener("load", handleReset);
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
       document.documentElement.classList.remove("lenis");
     };
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }

@@ -93,10 +93,10 @@ export function SectorShowcase() {
   };
 
   return (
-    <section ref={sectionRef} id="sektor-usaha" className="bg-white py-24 sm:py-32 lg:py-40">
+    <section ref={sectionRef} id="sektor-usaha" className="bg-white py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
             <WordFadeIn words="Optimasi Spesifik Per Sektor" />
           </h2>
           <BlurFade delay={0.15}>
@@ -148,7 +148,7 @@ export function SectorShowcase() {
                   <div className="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-600">
                     <Compass className="h-3.5 w-3.5 text-slate-400" />
                     <span className="font-mono text-[11px] text-slate-600">
-                      spasi.app/workspace/analysis?sector={activeSector.slug}
+                      spasi.app/home?sector={activeSector.slug}
                     </span>
                   </div>
                 </div>
@@ -181,7 +181,7 @@ export function SectorShowcase() {
                         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                           Hasil Analisis Sektor &bull; {sector.category}
                         </p>
-                        <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-slate-400 tracking-tight">
+                        <span className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-400 tracking-wider">
                           Coming Soon
                         </span>
                       </div>

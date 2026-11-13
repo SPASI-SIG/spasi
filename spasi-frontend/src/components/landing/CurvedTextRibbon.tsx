@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 interface CurvedTextRibbonProps {
   className?: string;
@@ -93,7 +93,7 @@ export function CurvedTextRibbon({ className = "" }: CurvedTextRibbonProps) {
           d="M -300 55 Q -150 18, 0 55 T 300 55 T 600 55 T 900 55 T 1200 55 T 1500 55 T 1800 55 T 2100 55 T 2400 55"
           fill="none"
         />
-        <text className="font-display text-[12px] sm:text-[13px] md:text-[14px] font-semibold uppercase tracking-[0.28em] fill-slate-400">
+        <text className="font-display text-[11px] sm:text-[12px] md:text-[13px] font-bold uppercase tracking-[0.2em] fill-slate-400">
           <textPath
             ref={textPathRef}
             href="#spatial-ribbon-path"
