@@ -205,7 +205,6 @@ async function run() {
       const card1 = document.querySelector('section[aria-label="Skor dan Benchmark"]');
       const card2 = document.querySelector('section[aria-label="Parameter Spasial"]');
       const card3 = document.querySelector('section[aria-label="Distribusi Sektor"]');
-      const card4 = document.querySelector('section[aria-label="Konsultasi AI Terkini"]');
 
       return {
         headerTitle,
@@ -215,7 +214,6 @@ async function run() {
         hasCard1: !!card1,
         hasCard2: !!card2,
         hasCard3: !!card3,
-        hasCard4: !!card4,
       };
     })()`);
 
@@ -227,10 +225,9 @@ async function run() {
         layoutCards.hasWorkspaceLink &&
         layoutCards.hasCard1 &&
         layoutCards.hasCard2 &&
-        layoutCards.hasCard3 &&
-        layoutCards.hasCard4
+        layoutCards.hasCard3
       ),
-      `Selected: ${layoutCards.hasSelectedSection}, StreetView: ${layoutCards.hasStreetViewLink}, Sections: [${layoutCards.hasCard1},${layoutCards.hasCard2},${layoutCards.hasCard3},${layoutCards.hasCard4}]`
+      `Selected: ${layoutCards.hasSelectedSection}, StreetView: ${layoutCards.hasStreetViewLink}, Sections: [${layoutCards.hasCard1},${layoutCards.hasCard2},${layoutCards.hasCard3}]`
     );
 
     // Test 4: Hero Mini Map, 40x40 Fit Bounds, Markers, Map Legend & ScoreMarker Callout

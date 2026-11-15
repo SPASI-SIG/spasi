@@ -315,35 +315,22 @@ async function run() {
     );
 
     // -------------------------------------------------------------
-    // TEST 4: SectorDistribution & AiConsult Synthesis Capsule
+    // TEST 4: SectorDistribution Benchmark
     // -------------------------------------------------------------
-    console.log("\n--- [Test 4] SectorDistribution & AiConsult Capsule ---");
+    console.log("\n--- [Test 4] SectorDistribution ---");
     const middleAudit = await cdp.eval(`(() => {
       const sector = document.querySelector('section[aria-label="Distribusi Sektor"]');
-      const ai = document.querySelector('section[aria-label="Konsultasi AI Terkini"]');
 
-      // Sector: clean single benchmark track with vertical tick
       const sectorText = sector?.innerText || "";
       const hasRank = sectorText.includes("#");
       const hasAverage = sectorText.includes("Rata-rata");
       const tick = sector?.querySelector('[title*="Rata-rata"]') || sector?.querySelector('[class*="w-0.5"]');
-
-      // AiConsult: Spatial Executive Synthesis Capsule
-      const capsule = ai?.querySelector('div.bg-gradient-to-br');
-      const hasCobaltGradient = capsule?.className.includes("from-blue-50/70") && capsule?.className.includes("to-indigo-50/40");
-      const sparklesIcon = capsule?.querySelector('svg.animate-pulse');
-      const aiBtn = capsule?.querySelector('a[href*="/workspace/analysis"]');
-      const aiBtnScale = aiBtn?.className.includes("active:scale-[0.97]");
 
       return {
         hasSector: !!sector,
         hasRank,
         hasAverage,
         hasTick: !!tick,
-        hasAi: !!ai,
-        hasCobaltGradient,
-        hasSparklesIcon: !!sparklesIcon,
-        hasAiBtnScale: !!aiBtnScale,
       };
     })()`);
 
@@ -351,12 +338,6 @@ async function run() {
       "SectorDistribution renders clean single track with vertical average tick and zero box-in-a-box",
       middleAudit.hasSector && middleAudit.hasRank && middleAudit.hasAverage && middleAudit.hasTick,
       `Rank: ${middleAudit.hasRank}, Average: ${middleAudit.hasAverage}, Tick: ${middleAudit.hasTick}`
-    );
-
-    record(
-      "AiConsult renders Spatial Executive Synthesis Capsule with cobalt gradient and pulsing Sparkles",
-      middleAudit.hasAi && middleAudit.hasCobaltGradient && middleAudit.hasSparklesIcon && middleAudit.hasAiBtnScale,
-      `Cobalt gradient: ${middleAudit.hasCobaltGradient}, Sparkles: ${middleAudit.hasSparklesIcon}, Button scale: ${middleAudit.hasAiBtnScale}`
     );
 
     // -------------------------------------------------------------

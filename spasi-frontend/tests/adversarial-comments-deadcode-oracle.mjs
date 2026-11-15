@@ -137,7 +137,7 @@ for (const filePath of codeFiles) {
   } else {
     try {
       const ast = parser.parse(content, {
-        jsx: true,
+        jsx: filePath.endsWith('.tsx') || filePath.endsWith('.jsx'),
         comment: true,
         loc: true,
         range: true,

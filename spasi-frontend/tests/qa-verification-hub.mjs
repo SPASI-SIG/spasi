@@ -219,7 +219,6 @@ async function run() {
         { label: "Bento Spatial Radius Label", el: document.querySelector('section[aria-label="Parameter Spasial"] span') },
         { label: "Bento Spatial Value", el: document.querySelector('section[aria-label="Parameter Spasial"] span.tabular-nums') },
         { label: "Bento Sector Rank", el: document.querySelector('section[aria-label="Distribusi Sektor"] [class*="text-[40px]"]') },
-        { label: "Bento AI Query", el: document.querySelector('section[aria-label="Konsultasi AI Terkini"] p.font-semibold') },
       ];
 
       return elementsToCheck.filter(i => !!i.el).map(item => {

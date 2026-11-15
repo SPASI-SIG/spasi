@@ -630,7 +630,6 @@ async function run() {
         "Lokasi Terkini",
         "Skor & Benchmark",
         "Distribusi Sektor",
-        "Konsultasi AI Terkini",
         "Parameter Spasial"
       ];
 
@@ -647,7 +646,7 @@ async function run() {
         count22px: elements22px.length,
         elements22px,
         headings16px,
-        allFiveAre16px: headings16px.length === 5 && headings16px.every(h => h.is16px),
+        allFourAre16px: headings16px.length === 4 && headings16px.every(h => h.is16px),
       };
     })()`);
 
@@ -660,8 +659,8 @@ async function run() {
       `Found ${typographyAudit.count22px}: ${typographyAudit.elements22px.map(e => `"<${e.tag}> ${e.text}"`).join(", ")}`
     );
 
-    record("Five section headings at exactly 16px (Lokasi Terkini, Skor & Benchmark, Distribusi Sektor, Konsultasi AI, Parameter Spasial)",
-      typographyAudit.allFiveAre16px,
+    record("Four section headings at exactly 16px (Lokasi Terkini, Skor & Benchmark, Distribusi Sektor, Parameter Spasial)",
+      typographyAudit.allFourAre16px,
       typographyAudit.headings16px.map(h => `${h.title}: ${h.fontSize}`).join(", ")
     );
 

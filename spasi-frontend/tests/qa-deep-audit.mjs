@@ -273,7 +273,6 @@ async function run() {
       const b1 = document.querySelector('section[aria-label="Skor dan Benchmark"]');
       const b2 = document.querySelector('section[aria-label="Parameter Spasial"]');
       const b3 = document.querySelector('section[aria-label="Distribusi Sektor"]');
-      const b4 = document.querySelector('section[aria-label="Konsultasi AI Terkini"]');
 
       return {
         b1HasScoreStrip: !!b1?.querySelector('.rounded-full'),
@@ -281,8 +280,6 @@ async function run() {
         b2HasRadius: b2?.innerText.includes("Radius Buffer") && b2?.innerText.includes("m"),
         b2HasArea: b2?.innerText.includes("Luas Area") && b2?.innerText.includes("km²"),
         b3HasRank: b3?.innerText.includes("Peringkat"),
-        b4HasRujukan: b4?.innerText.includes("rujukan data") || b4?.innerText.includes("Basis spasial"),
-        b4HasCTA: b4?.innerText.includes("Lanjutkan"),
       };
     })()`);
     const allBentoValid = Object.values(bentoAudit).every(v => v === true);

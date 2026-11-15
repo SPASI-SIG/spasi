@@ -113,9 +113,6 @@ test("Deficiency 10: TrendIcon has explicit strokeWidth={1.25} in DetailCard", (
 test("Deficiency 11: Zero dead /workspace/analysis links in src/components/home", () => {
   const detail = fs.readFileSync(path.join(HOME_COMPONENTS_DIR, "DetailCard.tsx"), "utf-8");
   assert.equal(detail.includes("/workspace/analysis"), false, "DetailCard must not link to purged /workspace/analysis");
-
-  const aiConsult = fs.readFileSync(path.join(HOME_COMPONENTS_DIR, "AiConsult.tsx"), "utf-8");
-  assert.equal(aiConsult.includes("/workspace/analysis"), false, "AiConsult must not link to purged /workspace/analysis");
 });
 
 test("Deficiency 12: Uniform active:scale-[0.97] on LocationList and ServerStatusIndicator", () => {
@@ -139,9 +136,9 @@ test("Deficiency 14: LainnyaMenu dynamic positioning avoids dock clipping", () =
   assert.match(homeHub, /isPanelOpen=\{activePanel\s*!==\s*null\}/, "HomeHub must pass isPanelOpen to LainnyaMenu");
 });
 
-test("Deficiency 15: handleRecenter in HomeHub falls back to default coordinates when selectedAnalysis is null", () => {
+test("Deficiency 15: handleRecenter in HomeHub falls back to default Bogor coordinates when selectedAnalysis is null", () => {
   const homeHub = fs.readFileSync(path.join(HOME_COMPONENTS_DIR, "HomeHub.tsx"), "utf-8");
-  assert.match(homeHub, /selectedAnalysis\?\.coordinates\s*\?\?\s*\[-6\.5971,\s*106\.806\]/, "handleRecenter must fall back to default Bogor coordinates");
+  assert.match(homeHub, /mapRef\.current\.flyTo\(BOGOR_CENTER,\s*13/, "handleRecenter must fall back to BOGOR_CENTER coordinates");
 });
 
 test("Deficiency 16: Zero legacy /workspace/analysis references in landing mockups and MEMORY.md", () => {
