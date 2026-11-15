@@ -90,7 +90,6 @@ export function AnalisisContent({
     }
   };
 
-  // Filter daftar bisnis POI yang terdeteksi
   const filteredPois: ScannedPoi[] = viewingResult
     ? viewingResult.pois.filter((p) => {
         const matchQuad = selectedQuadrantFilter === "ALL" || p.quadrant === selectedQuadrantFilter;
@@ -113,10 +112,8 @@ export function AnalisisContent({
       />
 
       <div className="relative -mt-7 z-10 w-full rounded-t-[32px] bg-white shadow-floating border-t border-slate-100 flex flex-col gap-6 px-7 pt-8 pb-14 panel-stagger">
-        {/* KONDISI 1: JIKA MEMBUKA DETAIL LOKASI YANG SUDAH PERNAH DI-SCAN */}
         {viewingResult ? (
           <div className="flex flex-col gap-5">
-            {/* Header Hasil Scan */}
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
@@ -141,7 +138,6 @@ export function AnalisisContent({
               )}
             </div>
 
-            {/* Skor Card Ringkas */}
             <div className="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between shadow-lg">
               <div>
                 <span className="text-[11px] text-slate-400 font-medium">Skor Kelayakan Lokasi</span>
@@ -162,7 +158,6 @@ export function AnalisisContent({
               </div>
             </div>
 
-            {/* Fasilitas Penunjang Sekitar (Pendidikan, Mall, Transportasi) */}
             {viewingResult.anchors && (
               <div className="flex flex-col gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left">
                 <div className="flex items-center justify-between">
@@ -175,7 +170,6 @@ export function AnalisisContent({
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                  {/* Pendidikan */}
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1 text-[12px]">
@@ -198,7 +192,6 @@ export function AnalisisContent({
                     )}
                   </div>
 
-                  {/* Mall */}
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1 text-[12px]">
@@ -221,7 +214,6 @@ export function AnalisisContent({
                     )}
                   </div>
 
-                  {/* Transportasi */}
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1 text-[12px]">
@@ -245,7 +237,6 @@ export function AnalisisContent({
                   </div>
                 </div>
 
-                {/* Bar Bobot SPK Multi-Kriteria */}
                 {viewingResult.score_breakdown && (
                   <div className="pt-2 border-t border-slate-200 flex flex-col gap-1.5 text-[10px]">
                     <span className="font-bold text-slate-700">Pembobotan Kriteria SPK:</span>
@@ -280,14 +271,13 @@ export function AnalisisContent({
               </div>
             )}
 
-            {/* Filter Tab Kuadran */}
             <div className="flex flex-col gap-2">
               <label className="text-[12px] font-bold text-slate-700">Filter Kuadran Geografis:</label>
               <div className="grid grid-cols-5 gap-1.5 text-[11px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setSelectedQuadrantFilter("ALL")}
-                  className={`py-1.5 rounded-lg border transition-all ${
+                  className={`py-1.5 rounded-lg border transition-[color,background-color,border-color] duration-150 ${
                     selectedQuadrantFilter === "ALL"
                       ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                       : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
@@ -300,7 +290,7 @@ export function AnalisisContent({
                     key={q}
                     type="button"
                     onClick={() => setSelectedQuadrantFilter(q)}
-                    className={`py-1.5 rounded-lg border transition-all ${
+                    className={`py-1.5 rounded-lg border transition-[color,background-color,border-color] duration-150 ${
                       selectedQuadrantFilter === q
                         ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                         : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
@@ -312,7 +302,6 @@ export function AnalisisContent({
               </div>
             </div>
 
-            {/* Search Input */}
             <input
               type="text"
               value={searchQuery}
@@ -321,7 +310,6 @@ export function AnalisisContent({
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-[12px] text-slate-900 focus:outline-none focus:border-blue-600"
             />
 
-            {/* List Bisnis Yang Terdeteksi */}
             <div className="flex flex-col gap-2.5 max-h-[380px] overflow-y-auto pr-1 scrollbar-none">
               {filteredPois.length === 0 ? (
                 <div className="p-6 text-center text-slate-400 text-xs italic bg-slate-50 rounded-2xl border border-dashed border-slate-200">
@@ -333,7 +321,7 @@ export function AnalisisContent({
                   return (
                     <div
                       key={poi.place_id || idx}
-                      className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm transition-all text-left flex flex-col gap-1.5"
+                      className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm transition-[border-color,box-shadow] duration-150 text-left flex flex-col gap-1.5"
                     >
                       <div className="flex items-center justify-between">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge.bg} ${badge.text}`}>
@@ -370,7 +358,6 @@ export function AnalisisContent({
             </div>
           </div>
         ) : (
-          /* KONDISI 2: DEFAULT MODE PENCARIAN / SCAN BARU */
           <>
             <div>
               <h3 className="font-display text-[18px] font-bold text-slate-900 leading-tight">
@@ -381,14 +368,13 @@ export function AnalisisContent({
               </p>
             </div>
 
-            {/* 1. Pemilihan Titik Koordinat */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-bold text-slate-800">1. Titik Target Lokasi</span>
                 <button
                   type="button"
                   onClick={onTogglePickLocation}
-                  className={`text-[12px] font-bold px-3 py-1.5 rounded-xl transition-all duration-150 flex items-center gap-1.5 ${
+                  className={`text-[12px] font-bold px-3 py-1.5 rounded-xl transition-[color,background-color,transform] duration-150 flex items-center gap-1.5 ${
                     isPickingLocation
                       ? "bg-amber-500 text-white animate-pulse"
                       : pickedPoint
@@ -419,7 +405,6 @@ export function AnalisisContent({
               )}
             </div>
 
-            {/* 2. Sektor Usaha */}
             <div className="flex flex-col gap-3">
               <label className="text-[13px] font-bold text-slate-800">2. Sektor Usaha</label>
               <div className="grid grid-cols-1 gap-2">
@@ -428,7 +413,7 @@ export function AnalisisContent({
                     key={item.id}
                     type="button"
                     onClick={() => setSector(item.id)}
-                    className={`flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
+                    className={`flex items-start gap-3 p-3 rounded-xl border text-left transition-[border-color,background-color,box-shadow] duration-150 ${
                       sector === item.id
                         ? "border-blue-600 bg-blue-50/50 shadow-sm"
                         : "border-slate-200 bg-white hover:border-slate-300"
@@ -444,7 +429,6 @@ export function AnalisisContent({
               </div>
             </div>
 
-            {/* 3. Radius Buffer Catchment */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-[13px]">
                 <span className="font-bold text-slate-800">3. Radius Buffer</span>
@@ -466,7 +450,6 @@ export function AnalisisContent({
               </div>
             </div>
 
-            {/* 4. Judul Proyek */}
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-bold text-slate-800">Judul Rencana Usaha</label>
               <input
@@ -484,12 +467,11 @@ export function AnalisisContent({
               </div>
             )}
 
-            {/* Tombol Eksekusi Scan */}
             <button
               type="button"
               onClick={handleStartScan}
               disabled={loading || !pickedPoint}
-              className={`w-full py-3.5 px-4 rounded-2xl font-bold text-[14px] text-white shadow-lg flex items-center justify-center gap-2 transition-all ${
+              className={`w-full py-3.5 px-4 rounded-2xl font-bold text-[14px] text-white shadow-lg flex items-center justify-center gap-2 transition-[background-color,transform,box-shadow] duration-150 ${
                 loading || !pickedPoint
                   ? "bg-slate-300 cursor-not-allowed shadow-none"
                   : "bg-blue-600 hover:bg-blue-700 active:scale-[0.98] shadow-blue-500/25"

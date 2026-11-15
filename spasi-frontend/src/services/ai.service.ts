@@ -80,10 +80,6 @@ ${contextualFocus}
 }
 
 export const aiService = {
-  /**
-   * Menghubungi backend POST /api/v1/ai/insights untuk konsultasi spasial cerdas.
-   * Mendukung pemanggilan fleksibel dengan objek AiInsightRequest atau sekuens parameter.
-   */
   async getSpatialInsights(
     requestOrData: AiInsightRequest | Record<string, unknown>,
     question?: string

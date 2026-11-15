@@ -18,7 +18,6 @@ export interface FullMapCanvasProps {
   onSelect: (id: string) => void;
   onMapReady?: (map: L.Map) => void;
   userLocation?: [number, number] | null;
-  // Scan mode props
   isPickingLocation?: boolean;
   onPickLocation?: (lat: number, lng: number) => void;
   pickedPoint?: [number, number] | null;
@@ -27,11 +26,20 @@ export interface FullMapCanvasProps {
 }
 
 const QUADRANT_COLORS = {
-  NE: "#3b82f6", // Blue
-  NW: "#10b981", // Emerald
-  SW: "#f59e0b", // Amber
-  SE: "#8b5cf6", // Purple
+  NE: "#3b82f6",
+  NW: "#10b981",
+  SW: "#f59e0b",
+  SE: "#8b5cf6",
 };
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function getAccentColor(): string {
   if (typeof window === "undefined") return "rgb(37, 99, 235)";
@@ -158,7 +166,6 @@ export default function FullMapCanvas({
   const shouldReduceMotion = useReducedMotion();
   const isReduced = Boolean(shouldReduceMotion);
 
-  // Inisialisasi Peta Leaflet
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -252,7 +259,6 @@ export default function FullMapCanvas({
     }
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Click handler untuk mode pilih titik target lokasi
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -275,7 +281,6 @@ export default function FullMapCanvas({
     };
   }, [isPickingLocation, onPickLocation]);
 
-  // Update Visualisasi Target & Buffer Circle
   useEffect(() => {
     if (!mapInstanceRef.current) return;
     const map = mapInstanceRef.current;
@@ -342,7 +347,6 @@ export default function FullMapCanvas({
     }
   }, [activeId, items, selectedItem, pickedPoint, pickedRadius, scanResult, isReduced]);
 
-  // Render Marker Titik Yang Sedang Dipilih User
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -379,7 +383,6 @@ export default function FullMapCanvas({
     }
   }, [pickedPoint, isReduced]);
 
-  // Render Visualisasi 4 Kuadran & 240 Titik Bisnis Scan POI
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -395,7 +398,6 @@ export default function FullMapCanvas({
 
     const { quadrants, pois } = scanResult;
 
-    // Gambar Bounding Box 4 Kuadran
     Object.entries(quadrants).forEach(([code, q]) => {
       const color = QUADRANT_COLORS[code as keyof typeof QUADRANT_COLORS] || "#3b82f6";
       const bounds: L.LatLngBoundsExpression = [
@@ -423,7 +425,6 @@ export default function FullMapCanvas({
       quadrantLayersRef.current.push(rect);
     });
 
-    // Gambar Semua Titik Bisnis POI
     pois.forEach((poi) => {
       if (!poi.latitude || !poi.longitude) return;
 
@@ -435,10 +436,10 @@ export default function FullMapCanvas({
       const popupHtml = `
         <div class="p-2 min-w-[200px] text-left">
           <div class="text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-0.5">
-            ${poi.quadrant} • ${poi.primary_type}
+            ${escapeHtml(poi.quadrant)} • ${escapeHtml(poi.primary_type)}
           </div>
-          <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${poi.name}</h4>
-          <p class="text-[11px] text-slate-500 mt-1">${poi.formatted_address || "Kota Bogor"}</p>
+          <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtml(poi.name)}</h4>
+          <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(poi.formatted_address || "Kota Bogor")}</p>
           <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span class="font-semibold text-slate-700">⭐ ${poi.rating ?? "-"} (${poi.user_rating_count} ulasan)</span>
             ${poi.distance_meters ? `<span class="text-slate-400">${Math.round(poi.distance_meters)}m</span>` : ""}
@@ -450,7 +451,6 @@ export default function FullMapCanvas({
       poiMarkersRef.current.push(marker);
     });
 
-    // Gambar Titik Fasilitas Penunjang (Pendidikan, Mall, Transportasi)
     if (scanResult.anchors?.all) {
       scanResult.anchors.all.forEach((anchor) => {
         if (!anchor.latitude || !anchor.longitude) return;
@@ -473,9 +473,9 @@ export default function FullMapCanvas({
               <span>${cfg.icon}</span>
               <span>${cfg.label}</span>
               <span class="text-slate-300">•</span>
-              <span class="text-indigo-600">${anchor.sub_type}</span>
+              <span class="text-indigo-600">${escapeHtml(anchor.sub_type)}</span>
             </div>
-            <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${anchor.name}</h4>
+            <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtml(anchor.name)}</h4>
             <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
               <span class="font-semibold text-emerald-600">Jarak: ${Math.round(anchor.distance_meters)}m</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded ${
@@ -494,7 +494,6 @@ export default function FullMapCanvas({
       });
     }
 
-    // Otomatis pusatkan peta ke pusat area scan jika hasil scan baru muncul
     const mapHeight = map.getSize().y || window.innerHeight || 800;
     const targetZoom = calculateBufferZoom(
       scanResult.center.lat,
@@ -506,7 +505,6 @@ export default function FullMapCanvas({
     });
   }, [scanResult, isReduced]);
 
-  // Render Marker Lokasi GPS Pengguna
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;

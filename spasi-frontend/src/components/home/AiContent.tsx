@@ -167,15 +167,23 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
       setIsLoading(true);
 
       try {
-        // Ambil data POI lengkap (jika scanResult cocok dengan lokasi aktif atau fetch dari detail riwayat)
-        let pois = scanResult?.pois ?? [];
-        let quadrants = scanResult?.quadrants;
+        const matchingScanResult =
+          scanResult && scanResult.analysis_id === selectedAnalysis.analysis_id
+            ? scanResult
+            : null;
+        let pois = matchingScanResult?.pois ?? [];
+        let quadrants = matchingScanResult?.quadrants;
+        let averageCompetitorRating = matchingScanResult?.average_competitor_rating ?? null;
+        let anchors = matchingScanResult?.anchors;
 
         if (pois.length === 0 && selectedAnalysis.analysis_id) {
           const detail = await scanService.getAnalysisDetail(selectedAnalysis.analysis_id);
-          if (detail && detail.pois) {
-            pois = detail.pois;
-            quadrants = detail.quadrants;
+          if (detail) {
+            pois = detail.pois ?? [];
+            quadrants = detail.quadrants ?? quadrants;
+            averageCompetitorRating =
+              detail.average_competitor_rating ?? averageCompetitorRating;
+            anchors = detail.anchors ?? anchors;
           }
         }
 
@@ -188,10 +196,11 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
           radius_meters: selectedAnalysis.radius_meters,
           score: selectedAnalysis.score,
           classification: selectedAnalysis.classification,
-          total_unique_points: pois.length > 0 ? pois.length : 83,
-          average_competitor_rating: scanResult?.average_competitor_rating ?? 4.6,
+          total_unique_points: pois.length,
+          average_competitor_rating: averageCompetitorRating ?? 0,
           pois,
           quadrants,
+          anchors,
         };
 
         const res = await aiService.getSpatialInsights({
@@ -227,7 +236,6 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
 
   return (
     <div className="flex flex-col h-full min-h-[500px]">
-      {/* Subheader Konteks Lokasi Terpilih */}
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-3">
         <div className="flex min-w-0 flex-col">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -246,15 +254,18 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 palette.badge
               )}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full", palette.dotClass)} />
+              <span className={cn("h-1.5 w-1.5 rounded-full", palette.dotClass)} aria-hidden="true" />
               {formatScore(selectedAnalysis.score)} · {selectedAnalysis.classification}
             </span>
           </div>
         )}
       </div>
 
-      {/* Area Chat Scroll */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 scroll-thin">
+      <div
+        role="log"
+        aria-live="polite"
+        className="flex-1 overflow-y-auto px-6 py-4 space-y-4 scroll-thin"
+      >
         {currentMessages.map((msg) => (
           <div
             key={msg.id}
@@ -305,7 +316,10 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         )}
 
         {errorMessage && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-[12px] text-rose-800 space-y-2">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-[12px] text-rose-800 space-y-2"
+          >
             <div className="flex items-start gap-2 min-w-0">
               <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
               <span className="flex-1 break-words leading-relaxed">{errorMessage}</span>
@@ -325,7 +339,6 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         <div ref={scrollBottomRef} />
       </div>
 
-      {/* Suggested Prompts Pills */}
       {selectedAnalysis && !isLoading && (
         <div className="px-6 py-2 border-t border-slate-100 bg-slate-50/40">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
@@ -347,7 +360,6 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         </div>
       )}
 
-      {/* Input Box Footer */}
       <div className="p-4 border-t border-slate-200/80 bg-white">
         <form
           onSubmit={(e) => {
@@ -361,6 +373,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             disabled={isLoading || !selectedAnalysis}
+            aria-label="Pertanyaan untuk konsultan AI"
             placeholder={
               selectedAnalysis
                 ? "Tanyakan strategi lokasi, kompetitor, atau peluang..."
@@ -370,8 +383,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
           />
           <button
             type="submit"
+            aria-label="Kirim pertanyaan"
             disabled={!inputVal.trim() || isLoading || !selectedAnalysis}
-            className="absolute right-1.5 h-9 w-9 rounded-xl bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="absolute right-1.5 h-9 w-9 rounded-xl bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ArrowUp className="h-4 w-4" />
           </button>

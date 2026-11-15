@@ -13,7 +13,6 @@ export interface RingkasanContentProps {
   selectedAnalysisId: string | null;
   onSelect: (id: string) => void;
   onOpenAnalysis: (item?: RecentAnalysis) => void;
-  onOpenAi: () => void;
   onClose: () => void;
 }
 

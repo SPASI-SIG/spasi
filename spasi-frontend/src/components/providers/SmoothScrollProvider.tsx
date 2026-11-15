@@ -13,7 +13,6 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Jangan aktifkan Lenis di halaman dashboard map (/home) agar tidak membajak scroll wheel peta Leaflet
     if (pathname === "/home" || pathname.startsWith("/home/")) {
       document.documentElement.classList.remove("lenis");
       return;

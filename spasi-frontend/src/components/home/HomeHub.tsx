@@ -40,7 +40,6 @@ export function HomeHub() {
   const mapRef = useRef<L.Map | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
 
-  // Scan & Pick Location States
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [pickedPoint, setPickedPoint] = useState<[number, number] | null>(null);
   const [pickedRadius, setPickedRadius] = useState<number>(1000);
@@ -72,7 +71,6 @@ export function HomeHub() {
       setSelectedAnalysisId((prev) => {
         const exists = state.data.recent_analyses.some((a) => a.analysis_id === prev);
         if (exists) return prev;
-        // Utamakan item yang berada di wilayah Bogor jika ada
         const bogorItem = state.data.recent_analyses.find((a) =>
           isNearBogor(a.coordinates[0], a.coordinates[1])
         );
@@ -83,7 +81,6 @@ export function HomeHub() {
 
   const handleSelect = useCallback((id: string) => {
     setSelectedAnalysisId(id);
-    // Hapus pickedPoint lama agar tidak membajak fokus peta
     setPickedPoint(null);
   }, []);
 
@@ -100,7 +97,6 @@ export function HomeHub() {
     [data, selectedAnalysisId]
   );
 
-  // Status Bar aktif: jika sedang melihat hasil scan kuadran, tampilkan metadata scan tersebut
   const activeStatusBarItem = useMemo<RecentAnalysis | null>(() => {
     const activeScan = viewingResult ?? scanResult;
     if (activeScan) {
@@ -112,7 +108,7 @@ export function HomeHub() {
         coordinates: [activeScan.center.lat, activeScan.center.lng],
         radius_meters: activeScan.radius_meters,
         score: activeScan.score,
-        classification: activeScan.classification as any,
+        classification: activeScan.classification,
         image_url: selectedAnalysis?.image_url || "/images/mock/cafe-pajajaran.jpg",
         created_at: selectedAnalysis?.created_at || new Date().toISOString(),
       };
@@ -124,7 +120,6 @@ export function HomeHub() {
     if (!mapRef.current) return;
     const mapHeight = mapRef.current.getSize().y || window.innerHeight || 800;
 
-    // Prioritas 1: Jika sedang melihat hasil scan 4 kuadran
     const activeScan = viewingResult ?? scanResult;
     if (activeScan) {
       const coords: [number, number] = [activeScan.center.lat, activeScan.center.lng];
@@ -133,13 +128,11 @@ export function HomeHub() {
       return;
     }
 
-    // Prioritas 2: Jika sedang dalam mode picking lokasi baru
     if (isPickingLocation && pickedPoint) {
       mapRef.current.flyTo(pickedPoint, 15, { duration: 0.7 });
       return;
     }
 
-    // Prioritas 3: Item analisis aktif (dari StatusBar atau yang diklik di list)
     if (selectedAnalysis) {
       const targetZoom = calculateBufferZoom(
         selectedAnalysis.coordinates[0],
@@ -150,13 +143,11 @@ export function HomeHub() {
       return;
     }
 
-    // Prioritas 4: Titik yang baru saja di-pick
     if (pickedPoint) {
       mapRef.current.flyTo(pickedPoint, 14, { duration: 0.7 });
       return;
     }
 
-    // Fallback: Pusat Kota Bogor
     mapRef.current.flyTo(BOGOR_CENTER, 13, { duration: 0.7 });
   }, [viewingResult, scanResult, isPickingLocation, pickedPoint, selectedAnalysis]);
 
@@ -198,7 +189,7 @@ export function HomeHub() {
     (result: SpatialScanResult) => {
       setScanResult(result);
       setViewingResult(result);
-      setPickedPoint(null); // Bersihkan titik picking lama
+      setPickedPoint(null);
       void load();
       if (result.analysis_id) {
         setSelectedAnalysisId(result.analysis_id);
@@ -208,14 +199,12 @@ export function HomeHub() {
     [load]
   );
 
-  // Fungsi saat user klik "Buka di Ruang Analisis" dari tab Ringkasan
   const handleOpenAnalysisFromSummary = useCallback(
     async (item?: RecentAnalysis) => {
       const targetItem = item ?? selectedAnalysis;
       if (targetItem) {
         setSelectedAnalysisId(targetItem.analysis_id);
-        setPickedPoint(null); // Bersihkan titik picking lama
-        // Ambil detail riwayat scan 4 kuadran dari backend
+        setPickedPoint(null);
         const detail = await scanService.getAnalysisDetail(targetItem.analysis_id);
         if (detail) {
           setViewingResult(detail);
@@ -248,7 +237,6 @@ export function HomeHub() {
         scanResult={viewingResult ?? scanResult}
       />
 
-      {/* Banner mode picking pin di peta */}
       {isPickingLocation && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-slate-900/95 backdrop-blur-md text-white px-5 py-2.5 rounded-full shadow-2xl border border-white/20 text-[13px] animate-pulse">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -263,7 +251,6 @@ export function HomeHub() {
         </div>
       )}
 
-      {/* Banner notifikasi hasil scan di peta */}
       {scanResult && !isPickingLocation && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl border border-slate-200 text-slate-800 text-xs">
           <div className="flex items-center gap-2">
@@ -330,7 +317,6 @@ export function HomeHub() {
         activePanel={activePanel}
         onSelectPanel={(panel) => {
           if (panel === "analisis" && activePanel !== "analisis") {
-            // Ketika user sengaja mengklik dock "Analisis", default ke mode searching/scan baru
             setViewingResult(null);
           }
           handleSelectPanel(panel);
@@ -347,7 +333,6 @@ export function HomeHub() {
             selectedAnalysisId={selectedAnalysisId}
             onSelect={handleSelect}
             onOpenAnalysis={handleOpenAnalysisFromSummary}
-            onOpenAi={() => setActivePanel("ai")}
             onClose={() => setActivePanel(null)}
           />
         )}
