@@ -495,6 +495,6 @@ class InfrastructureSeeder extends Seeder
             ]);
         }
 
-        $this->command->info("Berhasil men-seed " . count($anchors) . " titik jangkar infrastruktur Kota Bogor (Pendidikan, Mall, Transit)!");
+        $this->command?->info("Berhasil men-seed " . count($anchors) . " titik jangkar infrastruktur Kota Bogor (Pendidikan, Mall, Transit)!");
     }
 }

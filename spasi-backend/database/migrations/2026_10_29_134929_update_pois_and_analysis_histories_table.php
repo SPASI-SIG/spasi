@@ -33,7 +33,7 @@ return new class extends Migration
         });
 
         // Add PostGIS geometry column for pois if not exists
-        DB::statement("SELECT AddGeometryColumn('pois', 'geom', 4326, 'POINT', 2);");
+        DB::statement("ALTER TABLE pois ADD COLUMN IF NOT EXISTS geom geometry(Point, 4326);");
         DB::statement("CREATE INDEX IF NOT EXISTS pois_geom_idx ON pois USING GIST (geom);");
 
         // Lengkapi tabel analysis_histories
@@ -53,8 +53,8 @@ return new class extends Migration
             $table->json('raw_response')->nullable();
         });
 
-        // Add PostGIS geometry column for analysis_histories
-        DB::statement("SELECT AddGeometryColumn('analysis_histories', 'geom', 4326, 'POINT', 2);");
+        // Add PostGIS geometry column for analysis_histories if not exists
+        DB::statement("ALTER TABLE analysis_histories ADD COLUMN IF NOT EXISTS geom geometry(Point, 4326);");
         DB::statement("CREATE INDEX IF NOT EXISTS analysis_histories_geom_idx ON analysis_histories USING GIST (geom);");
     }
 
