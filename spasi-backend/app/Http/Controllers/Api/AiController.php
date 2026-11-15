@@ -157,7 +157,7 @@ PANDUAN & ATURAN MENJAWAB:
 EOT;
 
         // 4. Kirim ke Gemini API dengan Fallback Multi-Model
-        $apiKey = env('GEMINI_API_KEY');
+        $apiKey = (string) config('services.gemini.api_key', '');
         $payload = [
             'contents' => [
                 [

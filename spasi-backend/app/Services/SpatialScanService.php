@@ -311,7 +311,7 @@ class SpatialScanService
      */
     public function scanAllQuadrants(float $centerLat, float $centerLng, int $radiusMeters, string $sector, ?string $title = null): array
     {
-        $apiKey = (string) config('services.google.places_api_key', env('GOOGLE_PLACES_API_KEY'));
+        $apiKey = (string) config('services.google.places_api_key', '');
         $quadrants = $this->calculateQuadrants($centerLat, $centerLng, $radiusMeters);
         $allRawPlaces = [];
         $quadrantStats = [];
