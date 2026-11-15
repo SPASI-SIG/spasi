@@ -14,12 +14,14 @@ class HomeController extends Controller
      */
     public function overview(Request $request)
     {
-        $user = $request->user();
+        $user = auth('sanctum')->user() ?? $request->user();
 
-        // 1. Ambil riwayat analisis terbaru (dari database atau buatkan jika kosong)
+        // 1. Ambil riwayat analisis terbaru (scope per user jika login, atau guest records)
         $historyQuery = AnalysisHistory::query();
         if ($user) {
             $historyQuery->where('user_id', $user->id);
+        } else {
+            $historyQuery->whereNull('user_id');
         }
         $recentAnalyses = $historyQuery->orderBy('created_at', 'desc')->take(6)->get();
 
@@ -88,13 +90,14 @@ class HomeController extends Controller
         }
 
         $analysesCount = count($formattedAnalyses);
-        $avgScore = $analysesCount > 0 ? round($totalScore / $analysesCount, 1) : 0;
-        $activeLocation = $formattedAnalyses[0]['title'] ?? 'Belum ada analisis';
+        $averageScore = $analysesCount > 0 ? round($totalScore / $analysesCount, 1) : null;
+        $lastAnalysisAt = $formattedAnalyses[0]['created_at'] ?? null;
 
         $stats = [
             'total_analyses' => $analysesCount,
-            'avg_score' => $avgScore,
-            'active_location' => $activeLocation,
+            'average_score' => $averageScore,
+            'sangat_layak_count' => $classCounts['sangat_layak'],
+            'last_analysis_at' => $lastAnalysisAt,
         ];
 
         $kpi = [

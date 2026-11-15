@@ -45,7 +45,7 @@ class AnalysisController extends Controller
 
             $savedHistory = null;
             if ($shouldSave) {
-                $user = $request->user();
+                $user = auth('sanctum')->user() ?? $request->user();
                 $savedHistory = AnalysisHistory::create([
                     'user_id' => $user ? $user->id : null,
                     'title' => $title,
@@ -102,12 +102,15 @@ class AnalysisController extends Controller
      */
     public function history(Request $request)
     {
-        $userId = $request->user() ? $request->user()->id : null;
+        $user = auth('sanctum')->user() ?? $request->user();
+        $userId = $user ? $user->id : null;
 
         try {
             $query = AnalysisHistory::query();
             if ($userId) {
                 $query->where('user_id', $userId);
+            } else {
+                $query->whereNull('user_id');
             }
             $history = $query->orderBy('created_at', 'desc')->get();
 
@@ -150,6 +153,13 @@ class AnalysisController extends Controller
         try {
             $item = AnalysisHistory::find($numericId);
             if (!$item) {
+                return response()->json([
+                    'message' => 'Riwayat analisis tidak ditemukan'
+                ], 404);
+            }
+
+            $user = auth('sanctum')->user() ?? $request->user();
+            if ($item->user_id !== null && (!$user || $item->user_id !== $user->id)) {
                 return response()->json([
                     'message' => 'Riwayat analisis tidak ditemukan'
                 ], 404);
