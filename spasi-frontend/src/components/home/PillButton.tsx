@@ -15,20 +15,20 @@ export interface PillButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 }
 
 const VARIANT: Record<PillButtonVariant, string> = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600",
-  glass: "bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 focus-visible:ring-white/70",
-  ghost: "bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900 focus-visible:ring-blue-600",
+  primary: "bg-accent text-white hover:bg-accent-hover focus-visible:ring-accent",
+  glass: "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white/80",
+  ghost: "bg-slate-100 text-slate-800 hover:bg-slate-200/80 hover:text-slate-900 focus-visible:ring-accent",
 };
 
 const BUBBLE: Record<PillButtonVariant, string> = {
-  primary: "bg-white/20 text-white group-hover:bg-white group-hover:text-blue-600",
-  glass: "bg-white/15 text-white group-hover:bg-white group-hover:text-blue-700",
-  ghost: "bg-slate-900/10 text-slate-800 group-hover:bg-blue-600 group-hover:text-white",
+  primary: "bg-white/20 text-white group-hover:bg-white group-hover:text-accent",
+  glass: "bg-white/15 text-white group-hover:bg-white group-hover:text-accent-hover",
+  ghost: "bg-slate-900/10 text-slate-800 group-hover:bg-accent group-hover:text-white",
 };
 
 const SIZE: Record<PillButtonSize, { root: string; bubble: string; arrow: string }> = {
   sm: { root: "h-9 pl-3.5 pr-1.5 text-[13px] gap-2", bubble: "h-6 w-6", arrow: "h-3 w-3" },
-  md: { root: "h-12 pl-6 pr-2 text-[15px] gap-3", bubble: "h-8 w-8", arrow: "h-4 w-4" },
+  md: { root: "h-11 pl-5 pr-1.5 text-[14px] gap-2.5", bubble: "h-8 w-8", arrow: "h-4 w-4" },
 };
 
 export const PillButton = React.forwardRef<HTMLButtonElement, PillButtonProps>(function PillButton(
@@ -45,7 +45,7 @@ export const PillButton = React.forwardRef<HTMLButtonElement, PillButtonProps>(f
         "transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
         s.root,
-        !withArrow && (size === "sm" ? "pr-3.5" : "pr-6"),
+        !withArrow && (size === "sm" ? "pr-3.5" : "pr-5"),
         VARIANT[variant],
         className
       )}
