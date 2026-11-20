@@ -25,28 +25,15 @@ export function RingkasanContent({
   onOpenAnalysis,
   onClose,
 }: RingkasanContentProps) {
-  const subtitle =
-    overview && overview.recent_analyses.length > 0
-      ? `${overview.recent_analyses.length} lokasi dianalisis · terakhir ${
-          overview.stats.last_analysis_at
-            ? new Date(overview.stats.last_analysis_at).toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })
-            : "baru saja"
-        }`
-      : "Belum ada lokasi yang dianalisis";
-
   if (!overview) {
     return (
       <div className="flex flex-col" aria-label="Memuat data portofolio" role="status">
-        <PanelHero eyebrow="Portofolio" title="Memuat portofolio…" onClose={onClose} />
-        <div className="flex flex-col gap-5 animate-pulse px-6 pt-6">
+        <PanelHero title="Memuat portofolio…" onClose={onClose} />
+        <div className="flex flex-col gap-6 animate-pulse px-[28px] pt-[28px]">
           <div className="h-14 w-44 rounded-2xl bg-slate-100" />
           <div className="h-2.5 w-full rounded-full bg-slate-100" />
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-12 w-full rounded-2xl bg-slate-100/70" />
+            <div key={i} className="h-14 w-full rounded-2xl bg-slate-100/70" />
           ))}
         </div>
       </div>
@@ -57,12 +44,11 @@ export function RingkasanContent({
     return (
       <div className="flex flex-col">
         <PanelHero
-          eyebrow="Portofolio"
           title="Belum ada lokasi"
           meta="Mulai evaluasi spasial pertama Anda untuk melihat skor kelayakan di sini."
           onClose={onClose}
         />
-        <div className="px-6 pt-7 pb-10">
+        <div className="px-[28px] pt-[28px] pb-[48px]">
           <PillButton variant="primary" withArrow onClick={() => onOpenAnalysis()}>
             Mulai Analisis Lokasi
           </PillButton>
@@ -79,46 +65,42 @@ export function RingkasanContent({
     <div className="flex flex-col relative min-h-full">
       <PanelHero
         key={selectedAnalysis.analysis_id}
-        eyebrow={`Portofolio · ${overview.recent_analyses.length} lokasi`}
         title={formatBalancedText(selectedAnalysis.title)}
         onClose={onClose}
       />
 
-      <div className="relative -mt-6 z-10 w-full rounded-t-[28px] bg-white shadow-floating border-t border-slate-200/80 flex flex-col gap-7 px-6 pt-6 pb-10 panel-stagger">
+      <div className="relative -mt-6 z-10 w-full rounded-t-[28px] bg-white shadow-floating flex flex-col gap-[36px] px-[28px] pt-[28px] pb-[48px] panel-stagger">
         <DetailCard
           item={selectedAnalysis}
           overview={overview}
           onOpenAnalysis={() => onOpenAnalysis(selectedAnalysis)}
         />
 
-        <section
-          aria-label="Ringkasan performa portofolio"
-          className="rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3.5"
-        >
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+        <section aria-label="Ringkasan performa portofolio" className="flex flex-col gap-3.5">
+          <h3 className="font-display text-[17px] font-semibold text-slate-900 leading-snug">
             Ringkasan Portofolio
-          </span>
-          <dl className="mt-2.5 grid grid-cols-3 divide-x divide-slate-200/90">
-            <div className="pr-3">
-              <dt className="text-[11px] text-slate-600">Rata-rata</dt>
-              <dd className="mt-0.5 font-display text-[18px] font-bold text-slate-900 tabular-nums">
+          </h3>
+          <dl className="grid grid-cols-3 gap-4 rounded-2xl bg-slate-50/90 px-5 py-4">
+            <div>
+              <dt className="text-[13px] text-slate-500">Rata-rata</dt>
+              <dd className="mt-1 font-display text-[22px] font-bold text-slate-900 tabular-nums leading-none">
                 {avgScore}
               </dd>
             </div>
-            <div className="px-3">
-              <dt className="text-[11px] text-slate-600">Sangat Layak</dt>
-              <dd className="mt-0.5 font-display text-[18px] font-bold text-tier-success-text tabular-nums">
+            <div>
+              <dt className="text-[13px] text-slate-500">Sangat Layak</dt>
+              <dd className="mt-1 font-display text-[22px] font-bold text-tier-success-text tabular-nums leading-none">
                 {overview.stats.sangat_layak_count}
-                <span className="text-[12px] font-sans font-medium text-slate-600">
+                <span className="ml-0.5 text-[14px] font-sans font-medium text-slate-500">
                   /{overview.stats.total_analyses}
                 </span>
               </dd>
             </div>
-            <div className="pl-3">
-              <dt className="text-[11px] text-slate-600">Cakupan</dt>
-              <dd className="mt-0.5 font-display text-[18px] font-bold text-slate-900 tabular-nums">
+            <div>
+              <dt className="text-[13px] text-slate-500">Cakupan</dt>
+              <dd className="mt-1 font-display text-[22px] font-bold text-slate-900 tabular-nums leading-none">
                 {coverageDisplay}
-                <span className="ml-0.5 text-[11px] font-sans font-medium text-slate-600">
+                <span className="ml-1 text-[13px] font-sans font-medium text-slate-500">
                   km²
                 </span>
               </dd>
@@ -130,7 +112,6 @@ export function RingkasanContent({
           items={overview.recent_analyses}
           selectedId={selectedAnalysisId}
           onSelect={onSelect}
-          subtitle={subtitle}
         />
       </div>
     </div>
