@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
+import type { BasemapId, MapLayerVisibility } from "./FullMapCanvas";
 import type L from "leaflet";
 
 const DynamicFullMap = dynamic(() => import("./FullMapCanvas"), {
@@ -13,8 +14,8 @@ const DynamicFullMap = dynamic(() => import("./FullMapCanvas"), {
       aria-label="Memuat Kanvas Spasial"
       role="status"
     >
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
-      <p className="mt-3 font-sans text-xs text-slate-500">Memuat Kanvas Spasial...</p>
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />
+      <p className="mt-3 font-sans text-xs text-slate-600">Memuat Kanvas Spasial...</p>
     </div>
   ),
 });
@@ -30,6 +31,8 @@ export interface FullMapWrapperProps {
   pickedPoint?: [number, number] | null;
   pickedRadius?: number;
   scanResult?: SpatialScanResult | null;
+  basemap?: BasemapId;
+  layerVisibility?: MapLayerVisibility;
 }
 
 export function FullMapWrapper({
@@ -43,6 +46,8 @@ export function FullMapWrapper({
   pickedPoint,
   pickedRadius,
   scanResult,
+  basemap,
+  layerVisibility,
 }: FullMapWrapperProps) {
   if (items === null) {
     return (
@@ -51,8 +56,8 @@ export function FullMapWrapper({
         aria-label="Memuat Data Geospasial"
         role="status"
       >
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
-        <p className="mt-3 font-sans text-xs text-slate-500">Memuat Data Spasial...</p>
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />
+        <p className="mt-3 font-sans text-xs text-slate-600">Memuat Data Spasial...</p>
       </div>
     );
   }
@@ -69,6 +74,8 @@ export function FullMapWrapper({
       pickedPoint={pickedPoint}
       pickedRadius={pickedRadius}
       scanResult={scanResult}
+      basemap={basemap}
+      layerVisibility={layerVisibility}
     />
   );
 }
