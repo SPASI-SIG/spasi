@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { CircularTransitionProvider } from "@/components/providers/CircularTransitionProvider";
@@ -6,24 +7,9 @@ import "@fontsource/iosevka/400.css";
 import "@fontsource/iosevka/600.css";
 import "./globals.css";
 
-const venera = localFont({
-  src: [
-    {
-      path: "../fonts/Venera-500.otf",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/Venera-700.otf",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../fonts/Venera-900.otf",
-      weight: "900",
-      style: "normal",
-    },
-  ],
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
   preload: true,
@@ -69,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563EB",
+  themeColor: "#1A49C6",
   width: "device-width",
   initialScale: 1,
 };
@@ -82,9 +68,17 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`scroll-smooth ${hostGrotesk.variable} ${venera.variable}`}
+      className={`scroll-smooth ${hostGrotesk.variable} ${spaceGrotesk.variable}`}
     >
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Space+Grotesk:wght@400..700&display=swap"
+        />
+      </head>
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-accent-soft selection:text-accent-hover">
         <CircularTransitionProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </CircularTransitionProvider>
