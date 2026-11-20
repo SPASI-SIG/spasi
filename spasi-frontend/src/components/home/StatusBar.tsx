@@ -93,7 +93,7 @@ export function StatusBar({
       <div
         role="status"
         aria-live="polite"
-        className="fixed top-[84px] xl:top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-3 rounded-full bg-slate-900/95 backdrop-blur-md text-white px-4 py-2 shadow-hud border border-slate-700 ring-1 ring-white/10 text-xs sm:text-[13px] max-w-[calc(100vw-32px)]"
+        className="fixed top-[84px] min-[900px]:top-4 left-1/2 min-[900px]:left-[calc(50%+228px)] xl:left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex items-center gap-3 rounded-full bg-slate-900/95 backdrop-blur-md text-white px-4 py-2 shadow-hud border border-slate-700 ring-1 ring-white/10 text-xs sm:text-[13px] max-w-[calc(100vw-32px)]"
       >
         <Crosshair className="h-4 w-4 text-emerald-400 shrink-0" strokeWidth={2} aria-hidden="true" />
         <span className="font-medium truncate">
@@ -117,7 +117,7 @@ export function StatusBar({
       <div
         role="region"
         aria-label="Ringkasan hasil scan 4 kuadran"
-        className="fixed top-[84px] xl:top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex flex-wrap items-center gap-2.5 sm:gap-3 rounded-full bg-white/95 backdrop-blur-md px-4 py-2 shadow-hud border border-slate-300/90 ring-1 ring-slate-900/10 text-slate-900 text-xs max-w-[calc(100vw-32px)]"
+        className="fixed top-[84px] min-[900px]:top-4 left-1/2 min-[900px]:left-[calc(50%+228px)] xl:left-1/2 -translate-x-1/2 z-40 pointer-events-auto flex flex-wrap items-center gap-2.5 sm:gap-3 rounded-full bg-white/95 backdrop-blur-md px-4 py-2 shadow-hud border border-slate-300/90 ring-1 ring-slate-900/10 text-slate-900 text-xs max-w-[calc(100vw-32px)]"
       >
         <div className="flex items-center gap-1.5">
           <Radar className="h-4 w-4 text-accent shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -187,7 +187,7 @@ export function StatusBar({
   return (
     <div
       ref={containerRef}
-      className="fixed top-[84px] xl:top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto"
+      className="fixed top-[84px] min-[900px]:top-4 left-1/2 min-[900px]:left-[calc(50%+228px)] xl:left-1/2 -translate-x-1/2 z-30 pointer-events-auto"
     >
       <AnimatePresence mode="wait">
         {!isExpanded ? (
