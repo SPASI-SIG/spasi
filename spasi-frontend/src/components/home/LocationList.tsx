@@ -1,7 +1,7 @@
 "use client";
 
-import { MapPin } from "lucide-react";
 import type { RecentAnalysis } from "@/types/home";
+import { FEASIBILITY_PALETTE, formatScore } from "@/lib/feasibility";
 import { cn } from "@/lib/utils";
 
 export interface LocationListProps {
@@ -16,16 +16,19 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
 
   return (
     <section aria-label="Daftar lokasi analisis" className="w-full flex flex-col">
-      <h3 className="font-display text-[18px] font-bold text-slate-900 leading-tight">
+      <h3 className="font-display text-[17px] font-bold tracking-tight text-slate-900 leading-tight">
         Lokasi Terkini
       </h3>
       {subtitle && (
-        <p className="mt-1.5 text-[13px] text-slate-500 leading-relaxed [text-wrap:balance]">{subtitle}</p>
+        <p className="mt-1 text-[12.5px] text-slate-600 leading-relaxed [text-wrap:balance]">
+          {subtitle}
+        </p>
       )}
 
-      <ol className="mt-5 flex flex-col gap-2">
+      <ol className="mt-4 flex flex-col gap-1.5">
         {displayItems.map((item, index) => {
           const isSelected = item.analysis_id === selectedId;
+          const palette = FEASIBILITY_PALETTE[item.classification] ?? FEASIBILITY_PALETTE["Layak"];
 
           const [namePart, locPart] = item.title.split(/\s*[-—]\s*/);
           const businessName = namePart?.trim() || item.title;
@@ -38,44 +41,47 @@ export function LocationList({ items, selectedId, onSelect, subtitle }: Location
                 onClick={() => onSelect(item.analysis_id)}
                 aria-current={isSelected ? "true" : undefined}
                 className={cn(
-                  "group -mx-4 flex w-[calc(100%+32px)] items-center justify-between gap-4 rounded-2xl px-4 py-3 text-left",
-                  "transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-                  isSelected ? "bg-slate-50" : "hover:bg-slate-50/70"
+                  "group -mx-3 flex w-[calc(100%+24px)] items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left",
+                  "transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  isSelected
+                    ? "bg-accent-soft/80 ring-1 ring-inset ring-accent-border"
+                    : "hover:bg-slate-100/80"
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     className={cn(
-                      "w-6 font-display text-[15px] sm:text-[16px] font-bold tabular-nums transition-colors duration-200",
-                      isSelected ? "text-blue-600" : "text-slate-300 group-hover:text-slate-400"
+                      "w-6 font-display text-[14px] font-bold tabular-nums transition-colors duration-150 shrink-0",
+                      isSelected ? "text-accent" : "text-slate-500 group-hover:text-slate-700"
                     )}
                     aria-hidden="true"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span
-                    className={cn(
-                      "text-[15px] sm:text-[16px] leading-snug truncate",
-                      isSelected ? "font-semibold text-slate-900" : "font-medium text-slate-800"
-                    )}
-                  >
-                    {businessName}
-                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span
+                      className={cn(
+                        "text-[14px] leading-snug truncate",
+                        isSelected ? "font-semibold text-slate-900" : "font-medium text-slate-900"
+                      )}
+                    >
+                      {businessName}
+                    </span>
+                    <span className="text-[12px] text-slate-600 truncate">
+                      {locationName}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-1.5 shrink-0 text-right">
-                  <span className="text-[14px] text-slate-500">
-                    {locationName}
-                  </span>
-                  <MapPin
-                    className={cn(
-                      "h-4 w-4 shrink-0 transition-colors duration-150",
-                      isSelected ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"
-                    )}
-                    strokeWidth={1.5}
+                <div className="flex items-center justify-end gap-1.5 shrink-0">
+                  <span
+                    className={cn("h-2 w-2 rounded-full shrink-0", palette.dotClass)}
                     aria-hidden="true"
                   />
+                  <span className="font-mono text-[13px] font-semibold text-slate-900 tabular-nums">
+                    {formatScore(item.score)}
+                  </span>
                 </div>
               </button>
             </li>
