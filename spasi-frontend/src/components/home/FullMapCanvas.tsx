@@ -9,23 +9,14 @@ import type { RecentAnalysis } from "@/types/home";
 import type { AnchorItem, ScannedPoi, SpatialScanResult } from "@/types/scan";
 import { ScoreMarker } from "@/components/ui/score-marker";
 import { BOGOR_CENTER, calculateBufferZoom, isNearBogor } from "@/lib/geo";
+import {
+  DEFAULT_LAYER_VISIBILITY,
+  type BasemapId,
+  type MapLayerVisibility,
+} from "./FullMapWrapper";
 
 export const CARTO_API_KEY =
   process.env.NEXT_PUBLIC_CARTO_API_KEY ?? "cb1_4n9g_1_45fdd3ddc004a3d8acdd2000";
-
-export type BasemapId = "carto-voyager" | "osm-standard" | "carto-positron" | "esri-satellite";
-
-export interface MapLayerVisibility {
-  competitors: boolean;
-  anchors: boolean;
-  quadrants: boolean;
-}
-
-export const DEFAULT_LAYER_VISIBILITY: MapLayerVisibility = {
-  competitors: true,
-  anchors: true,
-  quadrants: true,
-};
 
 export interface FullMapCanvasProps {
   items: RecentAnalysis[];

@@ -10,12 +10,12 @@ import type { HubDataSource, HubOverview, RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
 import type { BusinessType } from "@/types/spatial";
 import { BOGOR_CENTER, calculateBufferZoom, isNearBogor } from "@/lib/geo";
-import { FullMapWrapper } from "./FullMapWrapper";
 import {
   DEFAULT_LAYER_VISIBILITY,
+  FullMapWrapper,
   type BasemapId,
   type MapLayerVisibility,
-} from "./FullMapCanvas";
+} from "./FullMapWrapper";
 import { FloatingDock, type MainPanelType } from "./FloatingDock";
 import { SidePanel } from "./SidePanel";
 import { RingkasanContent } from "./RingkasanContent";

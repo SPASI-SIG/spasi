@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Layers, Locate, Minus, Plus } from "lucide-react";
-import type { BasemapId, MapLayerVisibility } from "./FullMapCanvas";
+import type { BasemapId, MapLayerVisibility } from "./FullMapWrapper";
 import { cn } from "@/lib/utils";
 
 export interface MapShortcutsProps {

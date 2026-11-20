@@ -3,8 +3,21 @@
 import dynamic from "next/dynamic";
 import type { RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
-import type { BasemapId, MapLayerVisibility } from "./FullMapCanvas";
 import type L from "leaflet";
+
+export type BasemapId = "carto-voyager" | "osm-standard" | "carto-positron" | "esri-satellite";
+
+export interface MapLayerVisibility {
+  competitors: boolean;
+  anchors: boolean;
+  quadrants: boolean;
+}
+
+export const DEFAULT_LAYER_VISIBILITY: MapLayerVisibility = {
+  competitors: true,
+  anchors: true,
+  quadrants: true,
+};
 
 const DynamicFullMap = dynamic(() => import("./FullMapCanvas"), {
   ssr: false,
