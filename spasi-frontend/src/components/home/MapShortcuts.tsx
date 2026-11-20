@@ -90,11 +90,11 @@ export function MapShortcuts({
           id="map-layers-popover"
           role="region"
           aria-label="Pengaturan Lapisan Peta"
-          className="w-[276px] sm:w-[296px] rounded-2xl border border-slate-300/90 bg-white/95 backdrop-blur-md ring-1 ring-slate-900/10 shadow-hud p-4 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
+          className="w-[292px] sm:w-[312px] rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-hud p-5 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
         >
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
+          <h3 className="font-display text-[15px] font-semibold text-slate-900 leading-snug">
             Lapisan Peta
-          </span>
+          </h3>
 
           <div className="flex flex-col gap-2">
             {layerRows.map(({ key, label, count }) => {
@@ -105,9 +105,9 @@ export function MapShortcuts({
                 <label
                   key={key}
                   htmlFor={inputId}
-                  className="group flex items-center justify-between gap-3 rounded-xl px-1.5 py-1.5 -mx-1.5 cursor-pointer hover:bg-slate-100/80 transition-colors"
+                  className="group flex items-center justify-between gap-3 rounded-xl px-2 py-2 -mx-2 cursor-pointer hover:bg-slate-100/80 transition-colors"
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex items-center gap-3 min-w-0">
                     <input
                       id={inputId}
                       type="checkbox"
@@ -126,11 +126,11 @@ export function MapShortcuts({
                     >
                       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                     </span>
-                    <span className="text-[13px] font-semibold text-slate-900 truncate">
+                    <span className="text-[14px] font-medium text-slate-900 truncate">
                       {label}
                     </span>
                   </span>
-                  <span className="font-mono tabular-nums text-[12px] font-semibold text-slate-600 shrink-0">
+                  <span className="font-sans tabular-nums text-[13px] font-semibold text-slate-500 shrink-0">
                     {count}
                   </span>
                 </label>
@@ -138,19 +138,19 @@ export function MapShortcuts({
             })}
           </div>
 
-          <div className="pt-1 border-t border-slate-200/80">
+          <div>
             <button
               type="button"
               onClick={() => setIsBasemapMenuOpen((prev) => !prev)}
               aria-expanded={isBasemapMenuOpen}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-300/90 bg-slate-50/80 px-3 py-2 text-left hover:bg-slate-100/80 hover:border-slate-400 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex w-full items-center justify-between gap-2 rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-left hover:bg-slate-100 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="text-[12px] font-medium text-slate-600">Basemap</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-slate-900">
+              <span className="text-[13px] font-medium text-slate-600">Basemap</span>
+              <span className="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-slate-900">
                 <span>{activeBasemapOption.short}</span>
                 <ChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 text-slate-600 transition-transform duration-150",
+                    "h-3.5 w-3.5 text-slate-500 transition-transform duration-150",
                     isBasemapMenuOpen && "rotate-180"
                   )}
                   strokeWidth={2}
@@ -163,7 +163,7 @@ export function MapShortcuts({
               <div
                 role="radiogroup"
                 aria-label="Pilih gaya basemap"
-                className="mt-2 grid grid-cols-1 gap-1 rounded-xl border border-slate-200 bg-slate-50/70 p-1.5"
+                className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-50/90 p-1.5"
               >
                 {BASEMAP_OPTIONS.map((option) => {
                   const isActive = option.id === basemap;
@@ -178,9 +178,9 @@ export function MapShortcuts({
                         setIsBasemapMenuOpen(false);
                       }}
                       className={cn(
-                        "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isActive
-                          ? "bg-accent-soft text-accent font-semibold ring-1 ring-inset ring-accent-border"
+                          ? "bg-accent-soft text-accent font-semibold"
                           : "text-slate-700 hover:bg-white hover:text-slate-900"
                       )}
                     >
@@ -195,7 +195,7 @@ export function MapShortcuts({
         </div>
       )}
 
-      <div className="flex flex-col rounded-2xl border border-slate-300/90 bg-white/95 backdrop-blur-md ring-1 ring-slate-900/10 shadow-hud overflow-hidden p-1 gap-0.5">
+      <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-hud overflow-hidden p-1 gap-0.5">
         <button
           type="button"
           onClick={onZoomIn}
@@ -206,7 +206,7 @@ export function MapShortcuts({
           <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         </button>
 
-        <div className="h-px w-6 mx-auto bg-slate-200" aria-hidden="true" />
+        <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
 
         <button
           type="button"
@@ -218,7 +218,7 @@ export function MapShortcuts({
           <Minus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         </button>
 
-        <div className="h-px w-6 mx-auto bg-slate-200" aria-hidden="true" />
+        <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
 
         <button
           type="button"
@@ -228,16 +228,16 @@ export function MapShortcuts({
           aria-controls="map-layers-popover"
           title="Lapisan Peta"
           className={cn(
-            "flex min-h-[38px] min-w-[38px] h-9 w-9 items-center justify-center rounded-xl active:scale-[0.97] transition-[color,background-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "flex min-h-[38px] min-w-[38px] h-9 w-9 items-center justify-center rounded-xl active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             isLayersOpen
-              ? "bg-accent-soft text-accent ring-1 ring-inset ring-accent-border"
+              ? "bg-accent-soft text-accent"
               : "text-slate-800 hover:text-accent hover:bg-accent-soft/70"
           )}
         >
           <Layers className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         </button>
 
-        <div className="h-px w-6 mx-auto bg-slate-200" aria-hidden="true" />
+        <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
 
         <button
           type="button"
