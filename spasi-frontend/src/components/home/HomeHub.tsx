@@ -237,63 +237,6 @@ export function HomeHub() {
         scanResult={viewingResult ?? scanResult}
       />
 
-      {isPickingLocation && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-slate-900/95 backdrop-blur-md text-white px-5 py-2.5 rounded-full shadow-2xl border border-white/20 text-[13px] animate-pulse">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span>Klik lokasi mana saja di peta Kota Bogor untuk menentukan titik analisis</span>
-          <button
-            type="button"
-            onClick={() => setIsPickingLocation(false)}
-            className="ml-2 text-slate-400 hover:text-white underline text-xs"
-          >
-            Batal
-          </button>
-        </div>
-      )}
-
-      {scanResult && !isPickingLocation && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl border border-slate-200 text-slate-800 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="flex h-3 w-3 rounded-full bg-blue-600 animate-ping"></span>
-            <span className="font-bold text-[13px] text-blue-600">Scan 4 Kuadran Berhasil:</span>
-          </div>
-          <div className="flex gap-2">
-            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold border border-blue-100">
-              NE: {scanResult.quadrants.NE.raw_count}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-100">
-              NW: {scanResult.quadrants.NW.raw_count}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold border border-amber-100">
-              SW: {scanResult.quadrants.SW.raw_count}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-bold border border-purple-100">
-              SE: {scanResult.quadrants.SE.raw_count}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setViewingResult(scanResult);
-              setActivePanel("analisis");
-            }}
-            className="font-bold text-blue-600 hover:underline"
-          >
-            Lihat Daftar {scanResult.total_unique_points} Bisnis →
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setScanResult(null);
-              setViewingResult(null);
-            }}
-            className="text-slate-400 hover:text-slate-700 font-bold text-sm ml-1"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
       {state.status === "error" && (
         <div
           role="alert"
@@ -383,7 +326,22 @@ export function HomeHub() {
 
       <StatusBar
         selectedItem={activeStatusBarItem}
+        items={data?.recent_analyses}
+        onSelect={handleSelect}
         onRecenter={handleRecenter}
+        isPickingLocation={isPickingLocation}
+        onCancelPick={() => setIsPickingLocation(false)}
+        scanResult={scanResult}
+        onOpenScanResults={() => {
+          if (scanResult) {
+            setViewingResult(scanResult);
+            setActivePanel("analisis");
+          }
+        }}
+        onDismissScan={() => {
+          setScanResult(null);
+          setViewingResult(null);
+        }}
       />
 
       <MapShortcuts
