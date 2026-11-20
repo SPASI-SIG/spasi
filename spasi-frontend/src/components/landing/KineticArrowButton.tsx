@@ -34,7 +34,7 @@ const arrowSizes = {
 
 const variantClasses = {
   primary:
-    "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-600",
+    "bg-accent text-white hover:bg-accent-hover focus-visible:ring-accent",
   secondary:
     "bg-slate-200/70 text-slate-800 hover:bg-slate-200 focus-visible:ring-slate-400",
   dark: "bg-white text-slate-900 hover:bg-slate-100 focus-visible:ring-white",
@@ -42,10 +42,10 @@ const variantClasses = {
 
 const bubbleVariantClasses = {
   primary:
-    "bg-white/20 text-white group-hover:bg-white group-hover:text-blue-600",
+    "bg-white/20 text-white group-hover:bg-white group-hover:text-accent",
   secondary:
     "bg-slate-900/10 text-slate-800 group-hover:bg-slate-900 group-hover:text-white",
-  dark: "bg-slate-900/10 text-slate-900 group-hover:bg-blue-600 group-hover:text-white",
+  dark: "bg-slate-900/10 text-slate-900 group-hover:bg-accent group-hover:text-white",
 };
 
 export function KineticArrowButton({

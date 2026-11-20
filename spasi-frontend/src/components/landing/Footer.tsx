@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="bg-white">
       <div className="bg-slate-900 py-24 text-white sm:py-32">
         <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20 text-center">
-          <h2 className="mx-auto max-w-4xl text-balance font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-white leading-tight">
+          <h2 className="mx-auto max-w-4xl text-balance font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
             <WordFadeIn words="Ambil Keputusan Lokasi Berbasis Data" />
           </h2>
           <BlurFade delay={0.15}>
@@ -44,22 +44,22 @@ export function Footer() {
             </p>
             <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-600">
               <li>
-                <a href="#solusi" className="hover:text-blue-600 transition-colors">
+                <a href="#solusi" className="hover:text-accent transition-colors">
                   Fitur Unggulan
                 </a>
               </li>
               <li>
-                <a href="#metodologi" className="hover:text-blue-600 transition-colors">
+                <a href="#metodologi" className="hover:text-accent transition-colors">
                   Tiga Langkah Mudah
                 </a>
               </li>
               <li>
-                <a href="#sektor-usaha" className="hover:text-blue-600 transition-colors">
+                <a href="#sektor-usaha" className="hover:text-accent transition-colors">
                   Sektor Bisnis
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-blue-600 transition-colors">
+                <a href="#faq" className="hover:text-accent transition-colors">
                   Tanya Jawab (FAQ)
                 </a>
               </li>

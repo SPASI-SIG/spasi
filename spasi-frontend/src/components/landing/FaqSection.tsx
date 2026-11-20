@@ -55,7 +55,7 @@ export function FaqSection() {
     <section id="faq" className="bg-slate-50 py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
             <WordFadeIn words="Transparansi Metodologi & Sistem" />
           </h2>
           <BlurFade delay={0.15}>
@@ -72,10 +72,10 @@ export function FaqSection() {
               <Accordion.Item
                 key={faq.id}
                 value={faq.id}
-                className="group overflow-hidden rounded-2xl bg-white transition-colors duration-200 data-[state=open]:bg-blue-600"
+                className="group overflow-hidden rounded-2xl bg-white transition-colors duration-200 data-[state=open]:bg-accent"
               >
                 <Accordion.Header className="flex">
-                  <Accordion.Trigger className="flex flex-1 items-center justify-between p-6 sm:p-7 text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                  <Accordion.Trigger className="flex flex-1 items-center justify-between p-6 sm:p-7 text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                     <div className="flex items-center gap-4 sm:gap-6 pr-4">
                       <span className="font-mono text-xs font-bold text-slate-400 group-data-[state=open]:text-blue-200 tabular-nums">
                         {faq.number}

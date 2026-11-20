@@ -70,9 +70,9 @@ export function CurvedTextRibbon({ className = "" }: CurvedTextRibbonProps) {
 
   const phrase = (
     <>
-      SPASI <tspan className="fill-blue-600 font-bold">&bull;</tspan> SISTEM
+      SPASI <tspan className="fill-accent font-bold">&bull;</tspan> SISTEM
       PENDUKUNG ANALISIS SPASIAL INVESTASI{" "}
-      <tspan className="fill-blue-600 font-bold">&bull;</tspan>{" "}
+      <tspan className="fill-accent font-bold">&bull;</tspan>{" "}
     </>
   );
 

@@ -124,7 +124,7 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
             if (centerDist < 145) {
               const alpha = Math.min(0.85, 0.25 + intensity * 0.4);
               ctx.globalAlpha = alpha;
-              ctx.fillStyle = "#2563EB";
+              ctx.fillStyle = "#1A49C6";
               ctx.fillRect(px, py, dotSize, dotSize);
             } else if (intensity > 0.3) {
               const alpha = Math.min(0.45, 0.12 + intensity * 0.25);

@@ -107,8 +107,8 @@ export function HeroSection() {
                 <span className="hidden sm:inline-block rounded-full bg-white px-3 py-1 font-mono text-[11px] text-slate-600 tabular-nums border border-slate-200">
                   LAT: -6.5971 &bull; LNG: 106.8060
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-semibold text-blue-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                   Sesi Aktif
                 </span>
               </div>
@@ -168,10 +168,10 @@ export function HeroSection() {
                   <DitheredSpatialCanvas className="opacity-75" />
 
                   <div
-                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-blue-600/30 bg-blue-500/10 pointer-events-none"
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent/30 bg-accent/10 pointer-events-none"
                     style={{ width: "290px", height: "290px" }}
                   >
-                    <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 tabular-nums">
+                    <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[10px] font-semibold text-accent tabular-nums">
                       Radius Buffer: 1.000m
                     </div>
                   </div>
@@ -211,8 +211,8 @@ export function HeroSection() {
 
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
                     <div className="relative flex items-center justify-center">
-                      <span className="absolute h-9 w-9 animate-ping rounded-full bg-blue-500 opacity-25" />
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white ring-4 ring-white">
+                      <span className="absolute h-9 w-9 animate-ping rounded-full bg-accent-light opacity-25" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white ring-4 ring-white">
                         <Building2 className="h-5 w-5" />
                       </div>
                     </div>
@@ -231,7 +231,7 @@ export function HeroSection() {
                   <div className="rounded-xl bg-white/95 border border-slate-200/60 px-4 py-2 backdrop-blur-md">
                     <div className="flex items-center gap-4 text-[11px] font-medium text-slate-700">
                       <span className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-blue-600" />
+                        <span className="h-2 w-2 rounded-full bg-accent" />
                         Target Lokasi
                       </span>
                       <span className="flex items-center gap-1.5">
@@ -273,7 +273,7 @@ export function HeroSection() {
                 <div>
                   <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-blue-600" />
+                      <Layers className="h-4 w-4 text-accent" />
                       <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Hasil Analisis
                       </span>
@@ -303,20 +303,20 @@ export function HeroSection() {
                   <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-3.5">
                     <div className="group/metric">
                       <div className="flex justify-between text-xs font-medium text-slate-700">
-                        <span className="transition-colors group-hover/metric:text-blue-600">Akses Fasilitas Umum (250m)</span>
+                        <span className="transition-colors group-hover/metric:text-accent">Akses Fasilitas Umum (250m)</span>
                         <span className="font-mono tabular-nums text-slate-900 font-semibold">0.92</span>
                       </div>
                       <div className="mt-1.5 h-1.5 sm:h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300 group-hover/metric:brightness-110" style={{ width: "92%" }} />
+                        <div className="h-full rounded-full bg-gradient-to-r from-accent-light to-accent transition-all duration-300 group-hover/metric:brightness-110" style={{ width: "92%" }} />
                       </div>
                     </div>
                     <div className="group/metric">
                       <div className="flex justify-between text-xs font-medium text-slate-700">
-                        <span className="transition-colors group-hover/metric:text-blue-600">Potensi Pejalan Kaki (Kepadatan POI)</span>
+                        <span className="transition-colors group-hover/metric:text-accent">Potensi Pejalan Kaki (Kepadatan POI)</span>
                         <span className="font-mono tabular-nums text-slate-900 font-semibold">0.85</span>
                       </div>
                       <div className="mt-1.5 h-1.5 sm:h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300 group-hover/metric:brightness-110" style={{ width: "85%" }} />
+                        <div className="h-full rounded-full bg-gradient-to-r from-accent-light to-accent transition-all duration-300 group-hover/metric:brightness-110" style={{ width: "85%" }} />
                       </div>
                     </div>
                     <div className="group/metric">
@@ -334,13 +334,13 @@ export function HeroSection() {
                 <div className="rounded-2xl bg-slate-50 border border-slate-200/60 p-4 sm:p-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-blue-600" />
+                      <Sparkles className="h-4 w-4 text-accent" />
                       <span className="font-display text-xs sm:text-sm font-bold text-slate-900">
                         Konsultan Bisnis Virtual
                       </span>
                     </div>
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] font-medium text-slate-500">
-                      <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+                      <ShieldCheck className="h-3.5 w-3.5 text-accent" />
                       Data Akurat
                     </span>
                   </div>

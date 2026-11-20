@@ -39,7 +39,7 @@ export function AuthLayoutShell({
             ref={logoRef}
             href="/"
             onClick={handleLogoClick}
-            className="inline-flex items-center transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+            className="inline-flex items-center transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
           >
             <Image
               src="/images/spasi-logo.webp"

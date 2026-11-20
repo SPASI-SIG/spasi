@@ -11,7 +11,7 @@ export function Navbar() {
         <Link
           id="navbar-logo"
           href="/"
-          className="pointer-events-auto flex items-center rounded-2xl bg-white border border-slate-200/80 px-4 py-2 sm:px-5 sm:py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="pointer-events-auto flex items-center rounded-2xl bg-white border border-slate-200/80 px-4 py-2 sm:px-5 sm:py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Image
             src="/images/spasi-logo.webp"

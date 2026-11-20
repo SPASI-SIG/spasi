@@ -96,7 +96,7 @@ export function SectorShowcase() {
     <section ref={sectionRef} id="sektor-usaha" className="bg-white py-24 sm:py-32 lg:py-40 render-deferred">
       <div className="mx-auto w-full max-w-[1800px] px-6 sm:px-12 lg:px-20">
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-slate-900 leading-tight">
+          <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
             <WordFadeIn words="Optimasi Spesifik Per Sektor" />
           </h2>
           <BlurFade delay={0.15}>
@@ -115,13 +115,13 @@ export function SectorShowcase() {
               <button
                 key={sector.id}
                 onClick={() => setActiveIndex(index)}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
                     ? "bg-slate-900 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
                 }`}
               >
-                <Icon className={`h-4 w-4 ${isActive ? "text-blue-400" : "text-slate-500"}`} />
+                <Icon className={`h-4 w-4 ${isActive ? "text-accent-light" : "text-slate-500"}`} />
                 <span>{sector.name}</span>
               </button>
             );
@@ -156,8 +156,8 @@ export function SectorShowcase() {
                   <span className="hidden sm:inline-block rounded-full bg-white px-3 py-1 font-mono text-[11px] text-slate-600 tabular-nums border border-slate-200">
                     {activeSector.latLng}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-semibold text-blue-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                     {activeSector.name}
                   </span>
                 </div>
@@ -175,13 +175,13 @@ export function SectorShowcase() {
                       }`}
                     >
                       <div className="flex flex-col items-center max-w-lg px-4">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white border border-slate-200 text-blue-600 mb-6">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white border border-slate-200 text-accent mb-6">
                           <Icon className="h-8 w-8" />
                         </div>
                         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                           Hasil Analisis Sektor &bull; {sector.category}
                         </p>
-                        <span className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-400 tracking-wider">
+                        <span className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-400 tracking-tight">
                           Coming Soon
                         </span>
                       </div>
@@ -192,14 +192,14 @@ export function SectorShowcase() {
                 <button
                   onClick={handlePrev}
                   aria-label="Sektor sebelumnya"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
                 <button
                   onClick={handleNext}
                   aria-label="Sektor selanjutnya"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -211,7 +211,7 @@ export function SectorShowcase() {
                       onClick={() => setActiveIndex(index)}
                       aria-label={`Pindah ke slide ${sector.name}`}
                       className={`h-2 rounded-full transition-all duration-300 ${
-                        index === activeIndex ? "w-8 bg-blue-600" : "w-2 bg-slate-300 hover:bg-slate-400"
+                        index === activeIndex ? "w-8 bg-accent" : "w-2 bg-slate-300 hover:bg-slate-400"
                       }`}
                     />
                   ))}

@@ -9,7 +9,7 @@ import { Footer } from "@/components/landing/Footer";
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-accent-soft selection:text-accent-hover">
       <Navbar />
 
       <main id="main-content" className="flex-1">
