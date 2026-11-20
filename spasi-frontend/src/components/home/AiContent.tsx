@@ -8,7 +8,6 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -79,23 +78,23 @@ function renderInlineFormatting(str: string): React.ReactNode {
 function FormattedInsight({ text }: { text: string }) {
   const lines = text.split("\n");
   return (
-    <div className="space-y-2 text-slate-800 leading-relaxed text-[13.5px]">
+    <div className="space-y-2.5 text-slate-800 leading-[1.65] text-[14.5px]">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) {
-          return <div key={idx} className="h-0.5" />;
+          return <div key={idx} className="h-1" />;
         }
         if (trimmed.startsWith("### ")) {
           return (
-            <h4 key={idx} className="font-display font-bold tracking-tight text-[14px] text-slate-900 pt-1">
+            <h4 key={idx} className="font-display font-semibold text-[15.5px] text-slate-900 pt-1.5">
               {trimmed.replace(/^###\s*/, "")}
             </h4>
           );
         }
         if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent mt-2 shrink-0" />
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent mt-[9px] shrink-0" />
               <div className="flex-1">{renderInlineFormatting(trimmed.replace(/^[-*]\s*/, ""))}</div>
             </div>
           );
@@ -103,8 +102,8 @@ function FormattedInsight({ text }: { text: string }) {
         const numberedMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
         if (numberedMatch) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-0.5 pt-0.5">
-              <span className="font-bold text-accent shrink-0 tabular-nums">
+            <div key={idx} className="flex items-start gap-2.5 pl-0.5 pt-0.5">
+              <span className="font-semibold text-accent shrink-0 tabular-nums">
                 {numberedMatch[1]}.
               </span>
               <div className="flex-1">{renderInlineFormatting(numberedMatch[2])}</div>
@@ -112,7 +111,7 @@ function FormattedInsight({ text }: { text: string }) {
           );
         }
         return (
-          <p key={idx} className="leading-relaxed">
+          <p key={idx} className="leading-[1.65]">
             {renderInlineFormatting(line)}
           </p>
         );
@@ -140,10 +139,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
       id: `init-${activeId}`,
       sender: "ai",
       text: selectedAnalysis
-        ? `Halo! Saya Konsultan Bisnis AI SPASI. Anda sedang mengevaluasi **${selectedAnalysis.title}** (${SECTOR_LABEL[selectedAnalysis.business_type]}) dengan radius **${selectedAnalysis.radius_meters.toLocaleString("id-ID")}m**. Pilih topik di bawah atau ajukan pertanyaan langsung.`
-        : "Halo! Saya Konsultan Bisnis Virtual SPASI. Pilih salah satu lokasi analisis pada peta atau daftar untuk memulai konsultasi spasial.",
+        ? "Halo! Tanyakan apa saja mengenai kompetitor, potensi trafik, atau risiko lokasi ini."
+        : "Halo! Pilih salah satu lokasi analisis pada peta atau daftar untuk memulai konsultasi spasial.",
       timestamp: new Date().toISOString(),
-      references: selectedAnalysis ? ["Google Places POI", "Jaringan Jalan", "Radius Catchment"] : undefined,
     };
     return [initialGreeting];
   }, [chatHistory, activeId, selectedAnalysis]);
@@ -268,32 +266,30 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
     [inputVal, isLoading, selectedAnalysis, activeId, currentMessages, scanResult]
   );
 
+  const radiusLabel = selectedAnalysis
+    ? selectedAnalysis.radius_meters >= 1000
+      ? `${(selectedAnalysis.radius_meters / 1000).toFixed(1).replace(".", ",")} km`
+      : `${selectedAnalysis.radius_meters.toLocaleString("id-ID")} m`
+    : null;
+
   return (
     <div className="flex flex-col h-full min-h-[480px]">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 px-[28px] py-4">
         <div className="flex min-w-0 flex-col">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            Konteks Analisis
-          </span>
-          <span className="truncate text-[13.5px] font-semibold text-slate-900 mt-0.5">
+          <span className="truncate text-[15px] font-semibold text-slate-900">
             {selectedAnalysis ? selectedAnalysis.title : "Pilih lokasi pada peta"}
           </span>
           {selectedAnalysis && (
-            <span className="text-[11.5px] text-slate-600 font-mono tabular-nums mt-0.5">
-              {SECTOR_LABEL[selectedAnalysis.business_type]} · {selectedAnalysis.radius_meters.toLocaleString("id-ID")}m
+            <span className="text-[13px] text-slate-500 font-sans tabular-nums mt-0.5">
+              {SECTOR_LABEL[selectedAnalysis.business_type]} · {radiusLabel}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           {selectedAnalysis && palette && (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                palette.badge
-              )}
-            >
-              <span className={cn("h-1.5 w-1.5 rounded-full", palette.dotClass)} aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-800 tabular-nums">
+              <span className={cn("h-2 w-2 rounded-full", palette.dotClass)} aria-hidden="true" />
               {formatScore(selectedAnalysis.score)} · {selectedAnalysis.classification}
             </span>
           )}
@@ -303,9 +299,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
               onClick={handleResetChat}
               aria-label="Ulang percakapan"
               title="Ulang percakapan"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -315,7 +311,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         role="log"
         aria-live="polite"
         aria-label="Riwayat percakapan konsultan AI"
-        className="flex-1 overflow-y-auto px-5 py-4 space-y-4 scroll-thin"
+        className="flex-1 overflow-y-auto px-[28px] py-6 space-y-6 scroll-thin"
       >
         {currentMessages.map((msg) => (
           <div
@@ -323,32 +319,17 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
             className={cn("flex flex-col", msg.sender === "user" ? "items-end" : "items-start")}
           >
             {msg.sender === "user" ? (
-              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-white leading-relaxed text-[13.5px] shadow-xs">
+              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-3 text-white leading-[1.55] text-[14.5px] shadow-xs">
                 {msg.text}
               </div>
             ) : (
-              <div className="max-w-[96%] rounded-2xl rounded-tl-md bg-slate-50 border border-slate-200 px-4 py-3.5 space-y-3">
-                <div className="flex items-center gap-1.5 text-accent">
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
-                    Konsultan Spasial SPASI
-                  </span>
-                </div>
-
+              <div className="w-full space-y-2.5">
                 <FormattedInsight text={msg.text} />
 
                 {msg.references && msg.references.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-200/80">
-                    <span className="text-[11px] text-slate-600 font-semibold">Sumber:</span>
-                    {msg.references.map((ref, idx) => (
-                      <span
-                        key={idx}
-                        className="rounded-md bg-white border border-slate-300/80 px-2 py-0.5 text-[11px] text-slate-700 font-mono"
-                      >
-                        {ref}
-                      </span>
-                    ))}
-                  </div>
+                  <p className="text-[12.5px] text-slate-400 pt-1">
+                    Sumber: {msg.references.join(" · ")}
+                  </p>
                 )}
               </div>
             )}
@@ -356,11 +337,11 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         ))}
 
         {selectedAnalysis && !hasUserMessages && !isLoading && (
-          <div className="pt-1 space-y-2">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              Mulai Konsultasi Cepat
-            </span>
-            <div className="grid grid-cols-1 gap-2">
+          <div className="pt-2 space-y-3">
+            <h3 className="text-[13.5px] font-semibold text-slate-500">
+              Topik cepat
+            </h3>
+            <div className="grid grid-cols-1 gap-2.5">
               {SUGGESTED_PROMPTS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -368,16 +349,18 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                     key={item.label}
                     type="button"
                     onClick={() => void handleSend(item.prompt)}
-                    className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left hover:border-accent-border hover:bg-accent-soft/40 active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="group flex items-start gap-3.5 rounded-2xl bg-slate-50/90 px-4 py-3.5 text-left hover:bg-accent-soft/70 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft border border-accent-border text-accent group-hover:bg-accent group-hover:text-white transition-colors">
-                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
+                    <Icon
+                      className="h-[18px] w-[18px] shrink-0 text-accent mt-0.5"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <div className="min-w-0 flex-1">
-                      <span className="block font-display text-[13.5px] font-bold tracking-tight text-slate-900">
+                      <span className="block font-display text-[14.5px] font-semibold text-slate-900">
                         {item.label}
                       </span>
-                      <span className="block text-[12px] text-slate-600 leading-snug mt-0.5">
+                      <span className="block text-[13px] text-slate-600 leading-snug mt-0.5">
                         {item.summary}
                       </span>
                     </div>
@@ -390,9 +373,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
 
         {isLoading && (
           <div role="status" className="flex items-start">
-            <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-accent-soft border border-accent-border px-4 py-3 text-slate-800 flex items-center gap-2.5">
+            <div className="max-w-[90%] rounded-2xl bg-accent-soft/80 px-4 py-3 text-slate-800 flex items-center gap-2.5">
               <Loader2 className="h-4 w-4 animate-spin text-accent shrink-0" aria-hidden="true" />
-              <span className="text-[13px] font-medium text-slate-800">
+              <span className="text-[13.5px] font-medium text-slate-800">
                 Menganalisis matriks kuadran &amp; kompetitor nyata…
               </span>
             </div>
@@ -402,9 +385,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[12.5px] text-rose-900 space-y-2"
+            className="rounded-2xl bg-rose-50 p-4 text-[13.5px] text-rose-900 space-y-2"
           >
-            <div className="flex items-start gap-2 min-w-0">
+            <div className="flex items-start gap-2.5 min-w-0">
               <AlertCircle className="h-4 w-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
               <span className="flex-1 break-words leading-relaxed">{errorMessage}</span>
             </div>
@@ -414,7 +397,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 onClick={() => void handleSend(lastFailedPrompt)}
                 className="inline-flex items-center gap-1.5 font-semibold text-rose-800 hover:text-rose-950 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 rounded"
               >
-                <RefreshCw className="h-3 w-3" aria-hidden="true" /> Coba kirim ulang
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Coba kirim ulang
               </button>
             )}
           </div>
@@ -424,14 +407,14 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
       </div>
 
       {selectedAnalysis && hasUserMessages && !isLoading && (
-        <div className="px-5 py-2.5 border-t border-slate-200/80 bg-slate-50/70">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="px-[28px] py-2.5">
+          <div className="flex flex-wrap gap-2">
             {SUGGESTED_PROMPTS.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => void handleSend(item.prompt)}
-                className="rounded-full bg-white border border-slate-300 px-3 py-1 text-[11.5px] font-semibold text-slate-700 hover:border-accent-border hover:text-accent hover:bg-accent-soft/60 active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="rounded-full bg-slate-100 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 hover:text-accent hover:bg-accent-soft active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {item.label}
               </button>
@@ -440,13 +423,13 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         </div>
       )}
 
-      <div className="p-4 border-t border-slate-200 bg-white">
+      <div className="px-[28px] pb-[24px] pt-3 bg-white">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleSend();
           }}
-          className="relative flex items-center rounded-2xl border border-slate-300 bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-[border-color,box-shadow] duration-150"
+          className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-[border-color,box-shadow] duration-150"
         >
           <input
             type="text"
@@ -459,16 +442,16 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 ? "Tanyakan strategi lokasi, kompetitor, atau peluang..."
                 : "Pilih lokasi analisis terlebih dahulu..."
             }
-            className="w-full rounded-2xl bg-transparent pl-4 pr-12 py-3 text-[13.5px] text-slate-900 placeholder:text-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-2xl bg-transparent pl-4 pr-12 py-3 text-[14.5px] text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="submit"
             aria-label="Kirim pertanyaan"
             disabled={!inputVal.trim() || isLoading || !selectedAnalysis}
             className={cn(
-              "absolute right-1.5 h-9 w-9 rounded-xl flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
+              "absolute right-2 h-9 w-9 rounded-xl flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
               !inputVal.trim() || isLoading || !selectedAnalysis
-                ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+                ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                 : "bg-accent text-white hover:bg-accent-hover"
             )}
           >
