@@ -10,6 +10,11 @@ import type { HubDataSource, HubOverview, RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
 import { BOGOR_CENTER, calculateBufferZoom, isNearBogor } from "@/lib/geo";
 import { FullMapWrapper } from "./FullMapWrapper";
+import {
+  DEFAULT_LAYER_VISIBILITY,
+  type BasemapId,
+  type MapLayerVisibility,
+} from "./FullMapCanvas";
 import { FloatingDock, type MainPanelType } from "./FloatingDock";
 import { SidePanel } from "./SidePanel";
 import { RingkasanContent } from "./RingkasanContent";
@@ -45,6 +50,10 @@ export function HomeHub() {
   const [pickedRadius, setPickedRadius] = useState<number>(1000);
   const [scanResult, setScanResult] = useState<SpatialScanResult | null>(null);
   const [viewingResult, setViewingResult] = useState<SpatialScanResult | null>(null);
+  const [basemap, setBasemap] = useState<BasemapId>("carto-voyager");
+  const [layerVisibility, setLayerVisibility] = useState<MapLayerVisibility>(
+    DEFAULT_LAYER_VISIBILITY
+  );
 
   const load = useCallback(async () => {
     try {
@@ -220,6 +229,15 @@ export function HomeHub() {
     [selectedAnalysis]
   );
 
+  const handleToggleLayer = useCallback((key: keyof MapLayerVisibility) => {
+    setLayerVisibility((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  }, []);
+
+  const activeScanForLayers = viewingResult ?? scanResult;
+
   return (
     <div className="relative h-[100dvh] w-[100vw] overflow-hidden bg-slate-100 font-sans">
       <FullMapWrapper
@@ -234,7 +252,9 @@ export function HomeHub() {
         onPickLocation={handlePickLocation}
         pickedPoint={pickedPoint}
         pickedRadius={pickedRadius}
-        scanResult={viewingResult ?? scanResult}
+        scanResult={activeScanForLayers}
+        basemap={basemap}
+        layerVisibility={layerVisibility}
       />
 
       {state.status === "error" && (
@@ -348,6 +368,13 @@ export function HomeHub() {
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
         onMyLocation={handleMyLocation}
+        layerVisibility={layerVisibility}
+        onToggleLayer={handleToggleLayer}
+        basemap={basemap}
+        onBasemapChange={setBasemap}
+        competitorCount={activeScanForLayers?.pois.length ?? 0}
+        anchorCount={activeScanForLayers?.anchors?.all.length ?? 0}
+        quadrantCount={activeScanForLayers ? 4 : 0}
       />
 
       <MapLegend />
