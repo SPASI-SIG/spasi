@@ -140,12 +140,11 @@ export function AnalisisContent({
   return (
     <div className="flex flex-col relative min-h-full">
       <PanelHero
-        eyebrow="Ruang Kerja"
         title="Ruang Analisis Spasial"
         onClose={onClose ?? (() => {})}
       />
 
-      <div className="relative -mt-6 z-10 w-full rounded-t-[28px] bg-white shadow-floating border-t border-slate-200/80 flex flex-col gap-5 px-6 pt-6 pb-10 panel-stagger">
+      <div className="relative -mt-6 z-10 w-full rounded-t-[28px] bg-white shadow-floating flex flex-col gap-[32px] px-[28px] pt-[28px] pb-[48px] panel-stagger">
         {viewingResult ? (
           <div className="flex flex-col gap-5">
             <div className="flex items-start justify-between gap-3">
@@ -425,46 +424,43 @@ export function AnalisisContent({
               e.preventDefault();
               void handleStartScan();
             }}
-            className="flex flex-col gap-5"
+            className="flex flex-col gap-[32px]"
           >
             <div>
-              <h3 className="font-display text-[17px] font-bold tracking-tight text-slate-900 leading-snug">
+              <h3 className="font-display text-[18px] font-semibold text-slate-900 leading-snug">
                 Mode Pencarian &amp; Scan Spasial
               </h3>
-              <p className="text-[13px] text-slate-600 leading-relaxed mt-1">
-                Tentukan target koordinat di Kota Bogor untuk memindai 4 kuadran kompetitor secara real-time.
+              <p className="text-[14px] text-slate-600 leading-[1.6] mt-1.5">
+                Tentukan titik koordinat di Kota Bogor untuk memindai 4 kuadran kompetitor secara real-time.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft border border-accent-border text-[11px] font-bold text-accent tabular-nums">
-                    1
-                  </span>
-                  <span className="text-[13px] font-bold text-slate-900">Titik Target Lokasi</span>
-                </div>
+            <div className="flex flex-col gap-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-display text-[16px] font-semibold text-slate-900">
+                  Titik Target Lokasi
+                </span>
                 <button
                   type="button"
                   onClick={onTogglePickLocation}
                   aria-pressed={isPickingLocation}
                   className={cn(
-                    "inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1.5 rounded-xl active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
+                    "inline-flex items-center gap-2 text-[13px] font-semibold px-3.5 py-2 rounded-xl active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
                     isPickingLocation
                       ? "bg-amber-600 text-white hover:bg-amber-700"
                       : pickedPoint
-                      ? "bg-white text-slate-800 border border-slate-300 hover:bg-slate-100"
+                      ? "bg-slate-100 text-slate-800 hover:bg-slate-200/80"
                       : "bg-accent text-white hover:bg-accent-hover"
                   )}
                 >
                   {isPickingLocation ? (
                     <>
-                      <MapPin className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                      <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                       <span>Klik di Peta…</span>
                     </>
                   ) : (
                     <>
-                      <Crosshair className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                      <Crosshair className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                       <span>{pickedPoint ? "Ubah Titik" : "Pilih di Peta"}</span>
                     </>
                   )}
@@ -472,33 +468,27 @@ export function AnalisisContent({
               </div>
 
               {pickedPoint ? (
-                <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-[12px]">
+                <div className="rounded-2xl bg-slate-50/90 px-4 py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">Koordinat Terpilih</p>
-                    <p className="text-slate-600 font-mono tabular-nums text-[11.5px] mt-0.5">
+                    <p className="text-[13px] text-slate-500">Koordinat Terpilih</p>
+                    <p className="text-slate-900 font-mono tabular-nums text-[14px] font-semibold mt-0.5">
                       {pickedPoint[0].toFixed(5)}, {pickedPoint[1].toFixed(5)}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tier-success-bg text-tier-success-text font-semibold text-[11px] shrink-0">
-                    <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                    Aktif
-                  </span>
+                  <Check className="h-4 w-4 text-tier-success-dot shrink-0" strokeWidth={2.5} aria-hidden="true" />
                 </div>
               ) : (
-                <p className="text-[12px] text-slate-600 leading-relaxed">
-                  Belum ada titik yang dipilih. Klik <strong className="font-semibold text-slate-800">Pilih di Peta</strong> lalu klik lokasi target pada peta Kota Bogor.
+                <p className="text-[13.5px] text-slate-600 leading-[1.6]">
+                  Belum ada titik dipilih. Klik <strong className="font-semibold text-slate-800">Pilih di Peta</strong> lalu klik lokasi target pada peta.
                 </p>
               )}
             </div>
 
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="flex items-center gap-2 text-[13px] font-bold text-slate-900 mb-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft border border-accent-border text-[11px] font-bold text-accent tabular-nums">
-                  2
-                </span>
-                <span>Sektor Usaha</span>
+            <fieldset className="flex flex-col">
+              <legend className="font-display text-[16px] font-semibold text-slate-900 mb-3.5">
+                Sektor Usaha
               </legend>
-              <div role="radiogroup" aria-label="Sektor Usaha" className="grid grid-cols-1 gap-2">
+              <div role="radiogroup" aria-label="Sektor Usaha" className="grid grid-cols-1 gap-2.5">
                 {SECTOR_OPTIONS.map((item) => {
                   const Icon = item.icon;
                   const isSelected = sector === item.id;
@@ -510,27 +500,27 @@ export function AnalisisContent({
                       aria-checked={isSelected}
                       onClick={() => setSector(item.id)}
                       className={cn(
-                        "flex items-center gap-3 p-3 rounded-xl border text-left active:scale-[0.98] transition-[border-color,background-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-left active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isSelected
-                          ? "border-accent bg-accent-soft/60 ring-1 ring-inset ring-accent/20"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
+                          ? "bg-accent-soft/85"
+                          : "bg-slate-50/80 hover:bg-slate-100/90"
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
+                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
                           isSelected
                             ? "bg-accent text-white"
-                            : "bg-slate-100 text-slate-700"
+                            : "bg-white text-slate-700"
                         )}
                       >
-                        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
                       </span>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[13px] font-bold text-slate-900">
+                        <span className="block text-[14.5px] font-semibold text-slate-900 leading-snug">
                           {item.title}
                         </span>
-                        <span className="block text-[11.5px] text-slate-600 mt-0.5">
+                        <span className="block text-[13px] text-slate-600 mt-0.5 leading-snug">
                           {item.desc}
                         </span>
                       </div>
@@ -551,16 +541,15 @@ export function AnalisisContent({
               </div>
             </fieldset>
 
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2 text-[13px]">
-                <label htmlFor="radius-buffer-slider" className="flex items-center gap-2 font-bold text-slate-900">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft border border-accent-border text-[11px] font-bold text-accent tabular-nums">
-                    3
-                  </span>
-                  <span>Radius Buffer</span>
+            <div className="flex flex-col gap-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="radius-buffer-slider" className="font-display text-[16px] font-semibold text-slate-900">
+                  Radius Buffer
                 </label>
-                <span className="font-mono text-[12.5px] font-bold text-accent tabular-nums">
-                  {(radius / 1000).toFixed(1)} km ({radius.toLocaleString("id-ID")}m)
+                <span className="font-sans text-[15px] font-bold text-accent tabular-nums">
+                  {radius < 1000
+                    ? `${radius} m`
+                    : `${(radius / 1000).toFixed(1).replace(".", ",")} km`}
                 </span>
               </div>
 
@@ -576,7 +565,7 @@ export function AnalisisContent({
                 className="w-full accent-[#1A49C6] cursor-pointer h-2 bg-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               />
 
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
                 {RADIUS_PRESETS.map((preset) => {
                   const isActive = radius === preset.value;
                   return (
@@ -586,10 +575,10 @@ export function AnalisisContent({
                       aria-pressed={isActive}
                       onClick={() => onRadiusChange(preset.value)}
                       className={cn(
-                        "rounded-lg border py-1 text-[11px] font-mono font-semibold tabular-nums transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "rounded-lg py-1.5 text-[13px] font-sans font-semibold tabular-nums transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isActive
-                          ? "bg-accent-soft border-accent-border text-accent"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                          ? "bg-white text-slate-900 shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
                       )}
                     >
                       {preset.label}
@@ -599,12 +588,9 @@ export function AnalisisContent({
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="business-plan-title" className="flex items-center gap-2 text-[13px] font-bold text-slate-900">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft border border-accent-border text-[11px] font-bold text-accent tabular-nums">
-                  4
-                </span>
-                <span>Judul Rencana Usaha</span>
+            <div className="flex flex-col gap-2.5">
+              <label htmlFor="business-plan-title" className="font-display text-[16px] font-semibold text-slate-900">
+                Judul Rencana Usaha
               </label>
               <input
                 id="business-plan-title"
@@ -612,49 +598,41 @@ export function AnalisisContent({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Kedai Kopi Pajajaran"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-[13px] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[14.5px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
 
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[12px] font-medium"
+                className="p-3.5 rounded-xl bg-rose-50 text-rose-800 text-[13.5px] font-medium leading-relaxed"
               >
                 {errorMsg}
               </div>
             )}
 
-            <div className="flex flex-col gap-1.5">
-              <button
-                type="submit"
-                disabled={loading || !pickedPoint}
-                className={cn(
-                  "w-full py-3 px-4 rounded-2xl font-semibold text-[14px] flex items-center justify-center gap-2 transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
-                  loading || !pickedPoint
-                    ? "bg-slate-100 text-slate-600 border border-slate-300 cursor-not-allowed"
-                    : "bg-accent text-white hover:bg-accent-hover active:scale-[0.98]"
-                )}
-              >
-                {loading ? (
-                  <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-500 border-t-transparent" />
-                    <span>Memindai 4 Kuadran…</span>
-                  </>
-                ) : (
-                  <>
-                    <Zap className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                    <span>Mulai Scan 4 Kuadran</span>
-                  </>
-                )}
-              </button>
-
-              {!pickedPoint && !loading && (
-                <p className="text-center text-[11.5px] text-slate-600">
-                  Pilih titik target di peta pada langkah 1 untuk mengaktifkan scan.
-                </p>
+            <button
+              type="submit"
+              disabled={loading || !pickedPoint}
+              className={cn(
+                "w-full py-3.5 px-5 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                loading || !pickedPoint
+                  ? "bg-slate-100 text-slate-500 cursor-not-allowed"
+                  : "bg-accent text-white hover:bg-accent-hover active:scale-[0.98]"
               )}
-            </div>
+            >
+              {loading ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-500 border-t-transparent" />
+                  <span>Memindai 4 Kuadran…</span>
+                </>
+              ) : (
+                <>
+                  <Zap className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <span>Mulai Scan 4 Kuadran</span>
+                </>
+              )}
+            </button>
           </form>
         )}
       </div>
