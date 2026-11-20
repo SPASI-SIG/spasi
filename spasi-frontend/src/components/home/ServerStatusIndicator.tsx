@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RotateCw, Server, Wifi, WifiOff } from "lucide-react";
+import { ChevronDown, RotateCw } from "lucide-react";
 import { healthService } from "@/services/health.service";
 import type { ServerConnectivityStatus } from "@/types/home";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 export function ServerStatusIndicator() {
   const [status, setStatus] = useState<ServerConnectivityStatus | null>(null);
   const [checking, setChecking] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const check = useCallback(async () => {
     setChecking(true);
@@ -37,29 +38,40 @@ export function ServerStatusIndicator() {
     ? "bg-status-warning-dot"
     : "bg-status-danger-dot";
 
-  const label = isConnected
-    ? "API Online"
+  const label = !status
+    ? "Memeriksa server…"
+    : isConnected
+    ? "API terhubung"
     : isStc
-    ? "Mode STC"
-    : "Offline";
+    ? "Mode simulasi"
+    : "Server offline";
 
   return (
-    <div className="rounded-xl border border-border bg-accent-soft/40 p-3 text-caption text-text-secondary font-sans">
-      <div className="flex items-center justify-between pb-2 border-b border-border">
-        <div className="flex items-center gap-1.5">
-          {isConnected ? (
-            <Wifi className="h-4 w-4 text-status-success-dot" strokeWidth={1.25} />
-          ) : isStc ? (
-            <Server className="h-4 w-4 text-status-warning-dot" strokeWidth={1.25} />
-          ) : (
-            <WifiOff className="h-4 w-4 text-status-danger-dot" strokeWidth={1.25} />
+    <div className="rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-[13px] text-slate-600 font-sans">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <span className={cn("inline-block h-2 w-2 shrink-0 rounded-full", dotColor)} aria-hidden="true" />
+          <span className="font-medium text-slate-800 truncate">{label}</span>
+          {status && (
+            <span className="text-[12px] text-slate-500 tabular-nums shrink-0">
+              {status.latency_ms} ms
+            </span>
           )}
-          <span className="font-semibold text-text-primary">Konektivitas</span>
-          <span className="flex items-center gap-1 text-caption text-text-secondary">
-            <span className={cn("inline-block h-2 w-2 rounded-full", dotColor)} />
-            {label}
-          </span>
-        </div>
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 text-slate-400 shrink-0 transition-transform duration-150",
+              expanded && "rotate-180"
+            )}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+        </button>
+
         <button
           type="button"
           onClick={(e) => {
@@ -69,44 +81,31 @@ export function ServerStatusIndicator() {
           }}
           disabled={checking}
           aria-label="Ping koneksi server"
-          title="Uji ulang latensi koneksi server"
-          className="inline-flex min-h-[40px] px-3 items-center justify-center gap-1 rounded-lg border border-border bg-surface text-caption font-semibold text-text-primary hover:bg-accent-soft hover:text-accent active:scale-[0.97] disabled:opacity-50 transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          title="Uji ulang koneksi server"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-accent active:scale-[0.95] disabled:opacity-50 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} strokeWidth={1.25} />
-          <span>Ping</span>
+          <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} strokeWidth={1.75} />
         </button>
       </div>
 
-      <div className="space-y-1.5 pt-2 text-caption">
-        <div className="flex items-center justify-between">
-          <span className="text-text-tertiary">Endpoint</span>
-          <span
-            className="break-all text-caption font-medium text-text-primary"
-            title={status?.endpoint ?? "—"}
-          >
-            {status?.endpoint ?? "—"}
-          </span>
+      {expanded && status && (
+        <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2.5 text-[12.5px]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500 shrink-0">Endpoint</span>
+            <span className="truncate font-medium text-slate-800" title={status.endpoint ?? "—"}>
+              {status.endpoint ?? "—"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500">Pembaruan</span>
+            <span className="text-slate-700 tabular-nums">
+              {new Date(status.last_checked).toLocaleTimeString("id-ID")}
+            </span>
+          </div>
+          {status.message && (
+            <p className="pt-1 text-[12px] leading-snug text-slate-500">{status.message}</p>
+          )}
         </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-text-tertiary">Latensi</span>
-          <span className="text-caption font-semibold text-text-primary tabular-nums">
-            {status ? `${status.latency_ms} ms` : "—"}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-text-tertiary">Pembaruan</span>
-          <span className="text-caption text-text-secondary tabular-nums">
-            {status ? new Date(status.last_checked).toLocaleTimeString("id-ID") : "Memeriksa..."}
-          </span>
-        </div>
-      </div>
-
-      {status?.message && (
-        <p className="mt-2 border-t border-border pt-2 text-caption leading-snug text-text-tertiary">
-          {status.message}
-        </p>
       )}
     </div>
   );

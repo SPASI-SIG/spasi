@@ -133,17 +133,17 @@ export function SettingsModal({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm animate-in fade-in duration-200" />
         <Dialog.Content
           aria-labelledby="settings-title"
-          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-lg origin-center rounded-2xl bg-white p-6 border border-slate-300/90 ring-1 ring-slate-900/10 shadow-2xl focus:outline-none animate-in fade-in zoom-in-[0.98] duration-200 max-h-[90vh] overflow-y-auto scroll-thin"
+          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-lg origin-center rounded-3xl bg-white p-7 border border-slate-200/80 shadow-2xl focus:outline-none animate-in fade-in zoom-in-[0.98] duration-200 max-h-[90vh] overflow-y-auto scroll-thin"
         >
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+          <div className="flex items-start justify-between gap-4 pb-2">
             <div>
               <Dialog.Title
                 id="settings-title"
-                className="font-display text-[19px] font-bold tracking-tight text-slate-900 leading-none"
+                className="font-display text-[20px] font-bold text-slate-900 leading-tight"
               >
                 Pengaturan
               </Dialog.Title>
-              <Dialog.Description className="mt-1.5 text-[13px] text-slate-600">
+              <Dialog.Description className="mt-1.5 text-[14px] text-slate-600 leading-relaxed">
                 Konfigurasi akun, profil profesi, dan preset spasial default.
               </Dialog.Description>
             </div>
@@ -151,25 +151,25 @@ export function SettingsModal({
               <button
                 type="button"
                 aria-label="Tutup pengaturan"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </Dialog.Close>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-            <section className="space-y-3" aria-label="Akun Pengguna">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-7">
+            <section className="space-y-3.5" aria-label="Akun Pengguna">
               <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
-                <h3 className="font-display text-[14px] font-bold tracking-tight text-slate-900 leading-none">
+                <User className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} aria-hidden="true" />
+                <h3 className="font-display text-[16px] font-semibold text-slate-900 leading-snug">
                   Akun Pengguna
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="settings-username" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-username" className="block text-[13px] font-medium text-slate-700">
                     Nama Pengguna
                   </label>
                   <input
@@ -177,12 +177,12 @@ export function SettingsModal({
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="settings-email" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-email" className="block text-[13px] font-medium text-slate-700">
                     Alamat Email
                   </label>
                   <input
@@ -190,7 +190,7 @@ export function SettingsModal({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   />
                 </div>
               </div>
@@ -202,34 +202,32 @@ export function SettingsModal({
                     onClose();
                     onSavedAnalysesClick();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 -ml-2 text-[12.5px] font-semibold text-accent hover:text-accent-hover hover:bg-accent-soft active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 -ml-2.5 text-[13.5px] font-semibold text-accent hover:text-accent-hover hover:bg-accent-soft active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Bookmark className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Buka Daftar Analisis Tersimpan</span>
                 </button>
               )}
             </section>
 
-            <div className="h-px bg-slate-200 w-full" aria-hidden="true" />
-
-            <section className="space-y-3" aria-label="Profil Pengguna">
+            <section className="space-y-3.5" aria-label="Profil Pengguna">
               <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
-                <h3 className="font-display text-[14px] font-bold tracking-tight text-slate-900 leading-none">
+                <Briefcase className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} aria-hidden="true" />
+                <h3 className="font-display text-[16px] font-semibold text-slate-900 leading-snug">
                   Profil Pengguna
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="settings-profession" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-profession" className="block text-[13px] font-medium text-slate-700">
                     Profesi / Peran
                   </label>
                   <select
                     id="settings-profession"
                     value={prefs.profession}
                     onChange={(e) => setPrefs((p) => ({ ...p, profession: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   >
                     <option value="Pengusaha / Investor">Pengusaha / Investor</option>
                     <option value="Manajer Ekspansi">Manajer Ekspansi</option>
@@ -240,14 +238,14 @@ export function SettingsModal({
                 </div>
 
                 <div>
-                  <label htmlFor="settings-education" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-education" className="block text-[13px] font-medium text-slate-700">
                     Pendidikan Terakhir
                   </label>
                   <select
                     id="settings-education"
                     value={prefs.education}
                     onChange={(e) => setPrefs((p) => ({ ...p, education: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   >
                     <option value="Sarjana (S1)">Sarjana (S1)</option>
                     <option value="Magister (S2)">Magister (S2)</option>
@@ -259,19 +257,17 @@ export function SettingsModal({
               </div>
             </section>
 
-            <div className="h-px bg-slate-200 w-full" aria-hidden="true" />
-
-            <section className="space-y-3" aria-label="Preset Spasial Default">
+            <section className="space-y-3.5" aria-label="Preset Spasial Default">
               <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
-                <h3 className="font-display text-[14px] font-bold tracking-tight text-slate-900 leading-none">
+                <Sliders className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} aria-hidden="true" />
+                <h3 className="font-display text-[16px] font-semibold text-slate-900 leading-snug">
                   Preset Spasial Default
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="settings-default-sector" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-default-sector" className="block text-[13px] font-medium text-slate-700">
                     Sektor Default
                   </label>
                   <select
@@ -280,7 +276,7 @@ export function SettingsModal({
                     onChange={(e) =>
                       setPrefs((p) => ({ ...p, defaultSector: e.target.value as BusinessType }))
                     }
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   >
                     <option value="fnb">Kuliner (F&amp;B)</option>
                     <option value="retail">Ritel &amp; Belanja</option>
@@ -289,7 +285,7 @@ export function SettingsModal({
                 </div>
 
                 <div>
-                  <label htmlFor="settings-default-radius" className="block text-[12px] font-semibold text-slate-700">
+                  <label htmlFor="settings-default-radius" className="block text-[13px] font-medium text-slate-700">
                     Radius Buffer Default
                   </label>
                   <select
@@ -298,7 +294,7 @@ export function SettingsModal({
                     onChange={(e) =>
                       setPrefs((p) => ({ ...p, defaultRadius: Number(e.target.value) }))
                     }
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
                   >
                     <option value={500}>500 meter</option>
                     <option value={1000}>1.000 meter</option>
@@ -314,18 +310,18 @@ export function SettingsModal({
               <div
                 role="status"
                 aria-live="polite"
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-tier-success-subtle border border-tier-success-border p-2.5 text-xs font-semibold text-tier-success-text animate-in fade-in"
+                className="flex items-center justify-center gap-2 rounded-xl bg-tier-success-subtle p-3 text-[13.5px] font-semibold text-tier-success-text animate-in fade-in"
               >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                <Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 <span>Pengaturan berhasil disimpan dan diterapkan.</span>
               </div>
             )}
 
-            <div className="pt-2 border-t border-slate-200 flex items-center justify-end gap-2.5">
+            <div className="pt-2 flex items-center justify-end gap-3">
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="rounded-xl bg-slate-100 px-4 py-2.5 text-[14px] font-semibold text-slate-700 hover:bg-slate-200/80 hover:text-slate-900 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Tutup
                 </button>
@@ -333,7 +329,7 @@ export function SettingsModal({
               <button
                 type="submit"
                 className={cn(
-                  "rounded-xl px-4 py-2 text-[13px] font-semibold text-white active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                  "rounded-xl px-5 py-2.5 text-[14px] font-semibold text-white active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
                   hasChanges
                     ? "bg-accent hover:bg-accent-hover"
                     : "bg-accent/90 hover:bg-accent"

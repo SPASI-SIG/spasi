@@ -57,7 +57,7 @@ export function LainnyaMenu({
       role="menu"
       aria-label="Menu Opsi Lainnya"
       className={cn(
-        "fixed z-50 w-72 sm:w-80 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-300/90 ring-1 ring-slate-900/10 shadow-hud p-3 flex flex-col gap-2 origin-top-right transition-[transform,opacity,top] duration-150 animate-in fade-in zoom-in-95 left-[calc(1rem+440px-18rem)] sm:left-[calc(1rem+480px-20rem)]",
+        "fixed z-50 w-72 sm:w-80 max-w-[calc(100vw-32px)] rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-hud p-4 flex flex-col gap-3 origin-top-right transition-[transform,opacity,top] duration-150 animate-in fade-in zoom-in-95 left-[calc(1rem+460px-18rem)] sm:left-[calc(1rem+504px-20rem)]",
         isPanelOpen ? "top-[64px]" : "top-[88px] sm:top-[96px]"
       )}
     >
@@ -69,9 +69,9 @@ export function LainnyaMenu({
             onClose();
             onOpenSettings();
           }}
-          className="flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Settings className="h-4 w-4 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Settings className="h-[18px] w-[18px] text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Pengaturan</span>
         </button>
 
@@ -82,18 +82,14 @@ export function LainnyaMenu({
             onClose();
             onOpenAbout();
           }}
-          className="flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Info className="h-4 w-4 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <Info className="h-[18px] w-[18px] text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Tentang SPASI</span>
         </button>
       </div>
 
-      <div className="h-px bg-slate-200 w-full" aria-hidden="true" />
-
-      <div className="pt-0.5">
-        <ServerStatusIndicator />
-      </div>
+      <ServerStatusIndicator />
     </div>
   );
 }
