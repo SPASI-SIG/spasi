@@ -8,6 +8,7 @@ import { homeService } from "@/services/home.service";
 import { scanService } from "@/services/scan.service";
 import type { HubDataSource, HubOverview, RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
+import type { BusinessType } from "@/types/spatial";
 import { BOGOR_CENTER, calculateBufferZoom, isNearBogor } from "@/lib/geo";
 import { FullMapWrapper } from "./FullMapWrapper";
 import {
@@ -22,7 +23,11 @@ import { AnalisisContent } from "./AnalisisContent";
 import { AiContent } from "./AiContent";
 import { RiwayatContent } from "./RiwayatContent";
 import { LainnyaMenu } from "./LainnyaMenu";
-import { SettingsModal } from "./SettingsModal";
+import {
+  loadUserPreferences,
+  SettingsModal,
+  type UserPreferences,
+} from "./SettingsModal";
 import { AboutModal } from "./AboutModal";
 import { StatusBar } from "./StatusBar";
 import { MapShortcuts } from "./MapShortcuts";
@@ -48,6 +53,7 @@ export function HomeHub() {
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [pickedPoint, setPickedPoint] = useState<[number, number] | null>(null);
   const [pickedRadius, setPickedRadius] = useState<number>(1000);
+  const [defaultSector, setDefaultSector] = useState<BusinessType>("fnb");
   const [scanResult, setScanResult] = useState<SpatialScanResult | null>(null);
   const [viewingResult, setViewingResult] = useState<SpatialScanResult | null>(null);
   const [basemap, setBasemap] = useState<BasemapId>("carto-voyager");
@@ -74,6 +80,17 @@ export function HomeHub() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const stored = loadUserPreferences();
+    setDefaultSector(stored.defaultSector);
+    setPickedRadius(stored.defaultRadius);
+  }, []);
+
+  const handlePreferencesChange = useCallback((prefs: UserPreferences) => {
+    setDefaultSector(prefs.defaultSector);
+    setPickedRadius(prefs.defaultRadius);
+  }, []);
 
   useEffect(() => {
     if (state.status === "ready" && state.data.recent_analyses.length > 0) {
@@ -310,6 +327,7 @@ export function HomeHub() {
             onScanSuccess={handleScanSuccess}
             viewingResult={viewingResult}
             onBackToSearch={() => setViewingResult(null)}
+            defaultSector={defaultSector}
           />
         )}
         {activePanel === "ai" && (
@@ -333,6 +351,7 @@ export function HomeHub() {
         isOpen={overlayPanel === "settings"}
         onClose={() => setOverlayPanel(null)}
         user={data?.user}
+        onPreferencesChange={handlePreferencesChange}
         onSavedAnalysesClick={() => {
           setOverlayPanel(null);
           setActivePanel("riwayat");
