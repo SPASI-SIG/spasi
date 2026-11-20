@@ -25,7 +25,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm animate-in fade-in duration-200" />
         <Dialog.Content
           aria-labelledby="about-title"
-          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-lg origin-center rounded-2xl bg-white p-6 border border-slate-300/90 ring-1 ring-slate-900/10 shadow-2xl focus:outline-none animate-in fade-in zoom-in-[0.98] duration-200 max-h-[90vh] overflow-y-auto scroll-thin space-y-5"
+          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-[540px] origin-center rounded-2xl bg-white p-6 border border-slate-300/90 ring-1 ring-slate-900/10 shadow-2xl focus:outline-none animate-in fade-in zoom-in-[0.98] duration-200 max-h-[90vh] overflow-y-auto scroll-thin space-y-5"
         >
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
             <div className="flex items-center gap-3.5">
@@ -97,7 +97,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
                     {member.initials}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-slate-900 leading-snug truncate">
+                    <p className="text-[12.5px] font-semibold text-slate-900 leading-snug">
                       {member.name}
                     </p>
                     <p className="text-[11.5px] text-slate-600 leading-snug">

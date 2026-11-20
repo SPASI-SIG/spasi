@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bookmark, Briefcase, Check, ChevronDown, Sliders, User, X } from "lucide-react";
+import { Bookmark, Briefcase, Check, Sliders, User, X } from "lucide-react";
 import type { User as AuthUser } from "@/types/auth";
 import type { BusinessType } from "@/types/spatial";
 import { cn } from "@/lib/utils";
@@ -225,50 +225,36 @@ export function SettingsModal({
                   <label htmlFor="settings-profession" className="block text-[12px] font-semibold text-slate-700">
                     Profesi / Peran
                   </label>
-                  <div className="relative mt-1">
-                    <select
-                      id="settings-profession"
-                      value={prefs.profession}
-                      onChange={(e) => setPrefs((p) => ({ ...p, profession: e.target.value }))}
-                      className="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-3 pr-9 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
-                    >
-                      <option value="Pengusaha / Investor">Pengusaha / Investor</option>
-                      <option value="Manajer Ekspansi">Manajer Ekspansi</option>
-                      <option value="Konsultan Bisnis">Konsultan Bisnis</option>
-                      <option value="Akademisi / Peneliti">Akademisi / Peneliti</option>
-                      <option value="Lainnya">Lainnya</option>
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <select
+                    id="settings-profession"
+                    value={prefs.profession}
+                    onChange={(e) => setPrefs((p) => ({ ...p, profession: e.target.value }))}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                  >
+                    <option value="Pengusaha / Investor">Pengusaha / Investor</option>
+                    <option value="Manajer Ekspansi">Manajer Ekspansi</option>
+                    <option value="Konsultan Bisnis">Konsultan Bisnis</option>
+                    <option value="Akademisi / Peneliti">Akademisi / Peneliti</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
                 </div>
 
                 <div>
                   <label htmlFor="settings-education" className="block text-[12px] font-semibold text-slate-700">
                     Pendidikan Terakhir
                   </label>
-                  <div className="relative mt-1">
-                    <select
-                      id="settings-education"
-                      value={prefs.education}
-                      onChange={(e) => setPrefs((p) => ({ ...p, education: e.target.value }))}
-                      className="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-3 pr-9 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
-                    >
-                      <option value="Sarjana (S1)">Sarjana (S1)</option>
-                      <option value="Magister (S2)">Magister (S2)</option>
-                      <option value="Doktor (S3)">Doktor (S3)</option>
-                      <option value="Diploma (D3/D4)">Diploma (D3/D4)</option>
-                      <option value="SMA / SMK">SMA / SMK</option>
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <select
+                    id="settings-education"
+                    value={prefs.education}
+                    onChange={(e) => setPrefs((p) => ({ ...p, education: e.target.value }))}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                  >
+                    <option value="Sarjana (S1)">Sarjana (S1)</option>
+                    <option value="Magister (S2)">Magister (S2)</option>
+                    <option value="Doktor (S3)">Doktor (S3)</option>
+                    <option value="Diploma (D3/D4)">Diploma (D3/D4)</option>
+                    <option value="SMA / SMK">SMA / SMK</option>
+                  </select>
                 </div>
               </div>
             </section>
@@ -288,52 +274,38 @@ export function SettingsModal({
                   <label htmlFor="settings-default-sector" className="block text-[12px] font-semibold text-slate-700">
                     Sektor Default
                   </label>
-                  <div className="relative mt-1">
-                    <select
-                      id="settings-default-sector"
-                      value={prefs.defaultSector}
-                      onChange={(e) =>
-                        setPrefs((p) => ({ ...p, defaultSector: e.target.value as BusinessType }))
-                      }
-                      className="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-3 pr-9 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
-                    >
-                      <option value="fnb">Kuliner (F&amp;B)</option>
-                      <option value="retail">Ritel &amp; Belanja</option>
-                      <option value="services">Jasa &amp; Layanan</option>
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <select
+                    id="settings-default-sector"
+                    value={prefs.defaultSector}
+                    onChange={(e) =>
+                      setPrefs((p) => ({ ...p, defaultSector: e.target.value as BusinessType }))
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                  >
+                    <option value="fnb">Kuliner (F&amp;B)</option>
+                    <option value="retail">Ritel &amp; Belanja</option>
+                    <option value="services">Jasa &amp; Layanan</option>
+                  </select>
                 </div>
 
                 <div>
                   <label htmlFor="settings-default-radius" className="block text-[12px] font-semibold text-slate-700">
                     Radius Buffer Default
                   </label>
-                  <div className="relative mt-1">
-                    <select
-                      id="settings-default-radius"
-                      value={prefs.defaultRadius}
-                      onChange={(e) =>
-                        setPrefs((p) => ({ ...p, defaultRadius: Number(e.target.value) }))
-                      }
-                      className="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-3 pr-9 py-2 text-[13px] text-slate-900 tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
-                    >
-                      <option value={500}>500 meter</option>
-                      <option value={1000}>1.000 meter</option>
-                      <option value={1500}>1.500 meter</option>
-                      <option value={2000}>2.000 meter</option>
-                      <option value={3000}>3.000 meter</option>
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <select
+                    id="settings-default-radius"
+                    value={prefs.defaultRadius}
+                    onChange={(e) =>
+                      setPrefs((p) => ({ ...p, defaultRadius: Number(e.target.value) }))
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 tabular-nums focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                  >
+                    <option value={500}>500 meter</option>
+                    <option value={1000}>1.000 meter</option>
+                    <option value={1500}>1.500 meter</option>
+                    <option value={2000}>2.000 meter</option>
+                    <option value={3000}>3.000 meter</option>
+                  </select>
                 </div>
               </div>
             </section>
