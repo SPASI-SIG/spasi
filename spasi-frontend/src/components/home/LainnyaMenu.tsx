@@ -58,7 +58,7 @@ export function LainnyaMenu({
       aria-label="Menu Opsi Lainnya"
       className={cn(
         "fixed z-50 w-72 sm:w-80 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-300/90 ring-1 ring-slate-900/10 shadow-hud p-3 flex flex-col gap-2 origin-top-right transition-[transform,opacity,top] duration-150 animate-in fade-in zoom-in-95 left-[calc(1rem+440px-18rem)] sm:left-[calc(1rem+480px-20rem)]",
-        isPanelOpen ? "top-14" : "top-[72px] sm:top-[82px]"
+        isPanelOpen ? "top-[64px]" : "top-[88px] sm:top-[96px]"
       )}
     >
       <div className="flex flex-col gap-1">

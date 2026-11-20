@@ -53,7 +53,7 @@ export function SidePanel({ activePanel, onClose, children }: SidePanelProps) {
             duration: shouldReduceMotion ? 0.05 : 0.22,
             ease: [0.32, 0.72, 0, 1],
           }}
-          className="fixed left-4 top-14 bottom-4 z-30 w-[440px] sm:w-[480px] max-w-[calc(100vw-32px)] flex flex-col rounded-3xl bg-white border border-slate-300/90 ring-1 ring-slate-900/10 shadow-hud overflow-hidden pointer-events-auto"
+          className="fixed left-4 top-[68px] bottom-4 z-30 w-[440px] sm:w-[480px] max-w-[calc(100vw-32px)] flex flex-col rounded-3xl bg-white border border-slate-300/90 ring-1 ring-slate-900/10 shadow-hud overflow-hidden pointer-events-auto"
         >
           {PANEL_VARIANT[activePanel] === "clean" && (
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-5 bg-white">

@@ -39,10 +39,10 @@ export function FloatingDock({
     <nav
       aria-label="Navigasi Spasial HUD"
       className={cn(
-        "fixed left-4 z-40 flex items-center justify-between w-[440px] sm:w-[480px] max-w-[calc(100vw-32px)] bg-white/95 backdrop-blur-md border border-slate-300/90 ring-1 ring-slate-900/10 px-3 py-2 sm:px-4 sm:py-2.5 transition-[top,border-radius,box-shadow] duration-200 ease-out select-none",
+        "fixed left-4 z-40 flex items-center justify-between w-[440px] sm:w-[480px] max-w-[calc(100vw-32px)] bg-white/95 backdrop-blur-md border border-slate-300/90 ring-1 ring-slate-900/10 px-3 sm:px-4 transition-[top,border-radius,box-shadow] duration-200 ease-out select-none",
         isPanelOpen
-          ? "top-0 rounded-b-2xl rounded-t-none border-t-0 shadow-sm"
-          : "top-4 rounded-2xl shadow-hud"
+          ? "top-0 h-[56px] rounded-b-2xl rounded-t-none border-t-0 shadow-sm"
+          : "top-4 py-2 sm:py-2.5 rounded-2xl shadow-hud"
       )}
     >
       <div className="flex items-center pr-2.5 sm:pr-3.5 border-r border-slate-300/80 shrink-0">
