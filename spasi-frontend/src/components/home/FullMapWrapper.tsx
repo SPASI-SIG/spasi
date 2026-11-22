@@ -28,7 +28,7 @@ const DynamicFullMap = dynamic(() => import("./FullMapCanvas"), {
       role="status"
     >
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />
-      <p className="mt-3 font-sans text-xs text-slate-600">Memuat Kanvas Spasial...</p>
+      <p className="mt-3 font-sans text-type-secondary text-slate-600">Memuat Kanvas Spasial...</p>
     </div>
   ),
 });
@@ -70,7 +70,7 @@ export function FullMapWrapper({
         role="status"
       >
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />
-        <p className="mt-3 font-sans text-xs text-slate-600">Memuat Data Spasial...</p>
+        <p className="mt-3 font-sans text-type-secondary text-slate-600">Memuat Data Spasial...</p>
       </div>
     );
   }

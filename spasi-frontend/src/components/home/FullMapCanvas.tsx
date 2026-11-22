@@ -451,7 +451,7 @@ export default function FullMapCanvas({
     if (pickedPoint) {
       const pinHtml = `
         <div class="relative flex flex-col items-center">
-          <div class="flex items-center gap-1.5 px-3 py-1 bg-slate-900 text-white text-[12px] font-semibold rounded-full shadow-hud border border-white/25 whitespace-nowrap">
+          <div class="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 text-white text-type-label font-semibold rounded-full shadow-hud border border-white/25 whitespace-nowrap">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Target Lokasi
           </div>
@@ -461,8 +461,8 @@ export default function FullMapCanvas({
 
       const targetIcon = L.divIcon({
         className: "!bg-transparent !border-0",
-        iconSize: [124, 48],
-        iconAnchor: [62, 48],
+        iconSize: [142, 52],
+        iconAnchor: [71, 52],
         html: pinHtml,
       });
 
