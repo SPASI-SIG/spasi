@@ -78,7 +78,7 @@ function renderInlineFormatting(str: string): React.ReactNode {
 function FormattedInsight({ text }: { text: string }) {
   const lines = text.split("\n");
   return (
-    <div className="space-y-2.5 text-slate-800 leading-[1.65] text-[14.5px]">
+    <div className="space-y-2.5 text-slate-800 text-type-body">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) {
@@ -86,7 +86,7 @@ function FormattedInsight({ text }: { text: string }) {
         }
         if (trimmed.startsWith("### ")) {
           return (
-            <h4 key={idx} className="font-display font-semibold text-[15.5px] text-slate-900 pt-1.5">
+            <h4 key={idx} className="font-display font-semibold text-type-body text-slate-900 pt-1.5">
               {trimmed.replace(/^###\s*/, "")}
             </h4>
           );
@@ -94,7 +94,7 @@ function FormattedInsight({ text }: { text: string }) {
         if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent mt-[9px] shrink-0" />
+              <span className="h-1.5 w-1.5 rounded-full bg-accent mt-[10px] shrink-0" />
               <div className="flex-1">{renderInlineFormatting(trimmed.replace(/^[-*]\s*/, ""))}</div>
             </div>
           );
@@ -111,7 +111,7 @@ function FormattedInsight({ text }: { text: string }) {
           );
         }
         return (
-          <p key={idx} className="leading-[1.65]">
+          <p key={idx}>
             {renderInlineFormatting(line)}
           </p>
         );
@@ -273,14 +273,14 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
     : null;
 
   return (
-    <div className="flex flex-col h-full min-h-[480px]">
-      <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 px-[28px] py-4">
+    <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 px-[32px] py-[16px] sm:px-[48px] sm:py-[20px]">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[15px] font-semibold text-slate-900">
+          <span className="truncate text-type-body font-semibold text-slate-900">
             {selectedAnalysis ? selectedAnalysis.title : "Pilih lokasi pada peta"}
           </span>
           {selectedAnalysis && (
-            <span className="text-[13px] text-slate-500 font-sans tabular-nums mt-0.5">
+            <span className="text-type-secondary text-slate-500 font-sans tabular-nums mt-0.5">
               {SECTOR_LABEL[selectedAnalysis.business_type]} · {radiusLabel}
             </span>
           )}
@@ -288,7 +288,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
 
         <div className="flex items-center gap-2.5 shrink-0">
           {selectedAnalysis && palette && (
-            <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-800 tabular-nums">
+            <span className="inline-flex items-center gap-2 text-type-label font-semibold text-slate-800 tabular-nums">
               <span className={cn("h-2 w-2 rounded-full", palette.dotClass)} aria-hidden="true" />
               {formatScore(selectedAnalysis.score)} · {selectedAnalysis.classification}
             </span>
@@ -311,7 +311,9 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         role="log"
         aria-live="polite"
         aria-label="Riwayat percakapan konsultan AI"
-        className="flex-1 overflow-y-auto px-[28px] py-6 space-y-6 scroll-thin"
+        tabIndex={0}
+        data-lenis-prevent
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-[32px] py-[16px] sm:px-[48px] sm:py-[24px] space-y-6 scroll-thin focus-visible:outline-none"
       >
         {currentMessages.map((msg) => (
           <div
@@ -319,7 +321,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
             className={cn("flex flex-col", msg.sender === "user" ? "items-end" : "items-start")}
           >
             {msg.sender === "user" ? (
-              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-3 text-white leading-[1.55] text-[14.5px] shadow-xs">
+              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-3 text-white text-type-body shadow-xs">
                 {msg.text}
               </div>
             ) : (
@@ -327,7 +329,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 <FormattedInsight text={msg.text} />
 
                 {msg.references && msg.references.length > 0 && (
-                  <p className="text-[12.5px] text-slate-400 pt-1">
+                  <p className="text-type-label text-slate-400 pt-1">
                     Sumber: {msg.references.join(" · ")}
                   </p>
                 )}
@@ -338,7 +340,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
 
         {selectedAnalysis && !hasUserMessages && !isLoading && (
           <div className="pt-2 space-y-3">
-            <h3 className="text-[13.5px] font-semibold text-slate-500">
+            <h3 className="text-type-secondary font-semibold text-slate-500">
               Topik cepat
             </h3>
             <div className="grid grid-cols-1 gap-2.5">
@@ -352,15 +354,15 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                     className="group flex items-start gap-3.5 rounded-2xl bg-slate-50/90 px-4 py-3.5 text-left hover:bg-accent-soft/70 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <Icon
-                      className="h-[18px] w-[18px] shrink-0 text-accent mt-0.5"
+                      className="h-4 w-4 shrink-0 text-accent mt-1"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <span className="block font-display text-[14.5px] font-semibold text-slate-900">
+                      <span className="block font-display text-type-body font-semibold text-slate-900">
                         {item.label}
                       </span>
-                      <span className="block text-[13px] text-slate-600 leading-snug mt-0.5">
+                      <span className="block text-type-secondary text-slate-600 mt-0.5">
                         {item.summary}
                       </span>
                     </div>
@@ -374,8 +376,8 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         {isLoading && (
           <div role="status" className="flex items-start">
             <div className="max-w-[90%] rounded-2xl bg-accent-soft/80 px-4 py-3 text-slate-800 flex items-center gap-2.5">
-              <Loader2 className="h-4 w-4 animate-spin text-accent shrink-0" aria-hidden="true" />
-              <span className="text-[13.5px] font-medium text-slate-800">
+              <Loader2 className="h-4 w-4 animate-spin text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-type-secondary font-medium text-slate-800">
                 Menganalisis matriks kuadran &amp; kompetitor nyata…
               </span>
             </div>
@@ -385,19 +387,19 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-2xl bg-rose-50 p-4 text-[13.5px] text-rose-900 space-y-2"
+            className="rounded-2xl bg-rose-50 p-4 text-type-secondary text-rose-900 space-y-2"
           >
             <div className="flex items-start gap-2.5 min-w-0">
-              <AlertCircle className="h-4 w-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="flex-1 break-words leading-relaxed">{errorMessage}</span>
+              <AlertCircle className="h-4 w-4 text-rose-700 shrink-0 mt-1" strokeWidth={1.75} aria-hidden="true" />
+              <span className="flex-1 break-words">{errorMessage}</span>
             </div>
             {lastFailedPrompt && (
               <button
                 type="button"
                 onClick={() => void handleSend(lastFailedPrompt)}
-                className="inline-flex items-center gap-1.5 font-semibold text-rose-800 hover:text-rose-950 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 rounded"
+                className="inline-flex items-center gap-1.5 font-semibold text-type-body text-rose-800 hover:text-rose-950 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 rounded"
               >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Coba kirim ulang
+                <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Coba kirim ulang
               </button>
             )}
           </div>
@@ -407,14 +409,14 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
       </div>
 
       {selectedAnalysis && hasUserMessages && !isLoading && (
-        <div className="px-[28px] py-2.5">
+        <div className="px-[32px] py-[12px] sm:px-[48px]">
           <div className="flex flex-wrap gap-2">
             {SUGGESTED_PROMPTS.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => void handleSend(item.prompt)}
-                className="rounded-full bg-slate-100 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 hover:text-accent hover:bg-accent-soft active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="rounded-full bg-slate-100 px-3.5 py-1.5 text-type-label font-medium text-slate-700 hover:text-accent hover:bg-accent-soft active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {item.label}
               </button>
@@ -423,7 +425,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
         </div>
       )}
 
-      <div className="px-[28px] pb-[24px] pt-3 bg-white">
+      <div className="px-[32px] py-[16px] sm:px-[48px] sm:py-[24px] bg-white">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -442,7 +444,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 ? "Tanyakan strategi lokasi, kompetitor, atau peluang..."
                 : "Pilih lokasi analisis terlebih dahulu..."
             }
-            className="w-full rounded-2xl bg-transparent pl-4 pr-12 py-3 text-[14.5px] text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-2xl bg-transparent pl-4 pr-12 py-3 text-type-body text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="submit"
@@ -455,7 +457,7 @@ export function AiContent({ selectedAnalysis, scanResult }: AiContentProps) {
                 : "bg-accent text-white hover:bg-accent-hover"
             )}
           >
-            <ArrowUp className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </form>
       </div>

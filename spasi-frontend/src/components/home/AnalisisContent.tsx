@@ -144,21 +144,30 @@ export function AnalisisContent({
     : [];
 
   return (
-    <div className="flex flex-col relative min-h-full">
+    <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <PanelHero
         title="Ruang Analisis Spasial"
+        meta={
+          viewingResult
+            ? `${viewingResult.total_unique_points} bisnis terdeteksi`
+            : "Pemindaian 4 kuadran kompetitor"
+        }
         onClose={onClose ?? (() => {})}
       />
 
-      <div className="relative -mt-6 z-10 w-full rounded-t-[28px] bg-white shadow-floating flex flex-col gap-[32px] px-[28px] pt-[28px] pb-[48px] panel-stagger">
+      <div
+        tabIndex={0}
+        data-lenis-prevent
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-none rounded-t-[28px] bg-white px-[32px] py-[16px] sm:px-[48px] sm:py-[24px] flex flex-col gap-8 focus-visible:outline-none"
+      >
         {viewingResult ? (
-          <div className="flex flex-col gap-[32px]">
+          <div className="flex flex-col gap-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-display text-[19px] font-bold text-slate-900 leading-snug tabular-nums">
+                <h3 className="font-display text-type-body font-semibold text-slate-900 tabular-nums">
                   {viewingResult.total_unique_points} Bisnis Terdeteksi
                 </h3>
-                <p className="text-[13.5px] text-slate-500 mt-1">
+                <p className="text-type-secondary text-slate-500 mt-1">
                   Hasil evaluasi 4 kuadran di sekitar titik target
                 </p>
               </div>
@@ -167,9 +176,9 @@ export function AnalisisContent({
                 <button
                   type="button"
                   onClick={onBackToSearch}
-                  className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-accent hover:bg-accent hover:text-white bg-accent-soft px-3.5 py-2 rounded-xl active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-type-body font-semibold text-accent hover:bg-accent hover:text-white bg-accent-soft px-3.5 py-2 rounded-xl active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Scan Baru</span>
                 </button>
               )}
@@ -177,14 +186,14 @@ export function AnalisisContent({
 
             <div className="p-5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-4">
               <div>
-                <span className="text-[13px] text-slate-300 font-medium">Skor Kelayakan Lokasi</span>
+                <span className="text-type-secondary text-slate-300 font-medium">Skor Kelayakan Lokasi</span>
                 <div className="flex items-baseline gap-2.5 mt-1">
-                  <span className="text-[34px] font-display font-bold text-white tabular-nums leading-none">
+                  <span className="text-type-header font-display font-bold text-white tabular-nums leading-none">
                     {viewingResult.score}%
                   </span>
                   <span
                     className={cn(
-                      "text-[13.5px] font-semibold",
+                      "text-type-label font-semibold",
                       CLASSIFICATION_DARK_TEXT[viewingResult.classification] ?? "text-emerald-300"
                     )}
                   >
@@ -193,26 +202,26 @@ export function AnalisisContent({
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[13px] text-slate-300">Rating Rata-rata</span>
-                <p className="inline-flex items-center gap-1.5 text-[20px] font-bold text-amber-300 mt-1 tabular-nums leading-none">
-                  <Star className="h-4 w-4 fill-amber-300 text-amber-300" aria-hidden="true" />
+                <span className="text-type-secondary text-slate-300">Rating Rata-rata</span>
+                <p className="inline-flex items-center gap-1.5 text-type-header font-display font-bold text-amber-300 mt-1 tabular-nums leading-none">
+                  <Star className="h-4 w-4 fill-amber-300 text-amber-300" strokeWidth={1.75} aria-hidden="true" />
                   <span>{viewingResult.average_competitor_rating}</span>
                 </p>
               </div>
             </div>
 
             {viewingResult.anchors && (
-              <section aria-label="Fasilitas penunjang" className="flex flex-col gap-3.5">
+              <section aria-label="Fasilitas penunjang" className="flex flex-col gap-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h4 className="font-display text-[17px] font-semibold text-slate-900">
+                  <h4 className="font-display text-type-body font-semibold text-slate-900">
                     Fasilitas Penunjang
                   </h4>
-                  <span className="text-[13px] font-medium text-slate-500 tabular-nums">
+                  <span className="text-type-secondary text-slate-500 tabular-nums">
                     {viewingResult.anchors.summary.total_in_radius} dalam radius
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-3.5 rounded-2xl bg-slate-50/90 px-5 py-4">
+                <div className="flex flex-col gap-4 rounded-2xl bg-slate-50/90 px-5 py-4">
                   {[
                     {
                       label: "Edukasi",
@@ -241,27 +250,27 @@ export function AnalisisContent({
                       <div key={anchor.label} className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 min-w-0">
                           <AnchorIcon
-                            className={cn("h-[18px] w-[18px] shrink-0 mt-0.5", anchor.iconColor)}
+                            className={cn("h-4 w-4 shrink-0 mt-1", anchor.iconColor)}
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <p className="text-[14.5px] font-semibold text-slate-900 leading-snug">
+                            <p className="text-type-body font-semibold text-slate-900">
                               {anchor.label}
                             </p>
                             {anchor.nearest && (
-                              <p className="text-[13px] text-slate-600 truncate mt-0.5">
+                              <p className="text-type-secondary text-slate-600 truncate mt-0.5">
                                 Terdekat: {anchor.nearest.name}
                               </p>
                             )}
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-[14px] font-semibold text-slate-900 tabular-nums">
+                          <p className="text-type-body font-semibold text-slate-900 tabular-nums">
                             {anchor.count} titik
                           </p>
                           {anchor.nearest && (
-                            <p className="text-[13px] text-slate-500 tabular-nums mt-0.5">
+                            <p className="text-type-secondary text-slate-500 tabular-nums mt-0.5">
                               {Math.round(anchor.nearest.distance_meters)} m
                             </p>
                           )}
@@ -274,32 +283,32 @@ export function AnalisisContent({
             )}
 
             {viewingResult.score_breakdown && (
-              <section aria-label="Pembobotan kriteria SPK" className="flex flex-col gap-3.5">
-                <h4 className="font-display text-[17px] font-semibold text-slate-900">
+              <section aria-label="Pembobotan kriteria SPK" className="flex flex-col gap-4">
+                <h4 className="font-display text-type-body font-semibold text-slate-900">
                   Pembobotan Kriteria SPK
                 </h4>
                 <dl className="grid grid-cols-4 gap-3 tabular-nums">
                   <div>
-                    <dt className="text-[13px] text-slate-500">Pasar</dt>
-                    <dd className="mt-1 font-display text-[20px] font-bold text-accent leading-none">
+                    <dt className="text-type-secondary text-slate-500">Pasar</dt>
+                    <dd className="mt-1 font-display text-type-header font-bold text-accent leading-none">
                       {viewingResult.score_breakdown.market_score}%
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[13px] text-slate-500">Edukasi</dt>
-                    <dd className="mt-1 font-display text-[20px] font-bold text-indigo-700 leading-none">
+                    <dt className="text-type-secondary text-slate-500">Edukasi</dt>
+                    <dd className="mt-1 font-display text-type-header font-bold text-indigo-700 leading-none">
                       {viewingResult.score_breakdown.education_score}%
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[13px] text-slate-500">Transit</dt>
-                    <dd className="mt-1 font-display text-[20px] font-bold text-emerald-700 leading-none">
+                    <dt className="text-type-secondary text-slate-500">Transit</dt>
+                    <dd className="mt-1 font-display text-type-header font-bold text-emerald-700 leading-none">
                       {viewingResult.score_breakdown.transit_score}%
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[13px] text-slate-500">Mall</dt>
-                    <dd className="mt-1 font-display text-[20px] font-bold text-amber-700 leading-none">
+                    <dt className="text-type-secondary text-slate-500">Mall</dt>
+                    <dd className="mt-1 font-display text-type-header font-bold text-amber-700 leading-none">
                       {viewingResult.score_breakdown.mall_score}%
                     </dd>
                   </div>
@@ -308,11 +317,11 @@ export function AnalisisContent({
             )}
 
             <section aria-label="Daftar kompetitor per kuadran" className="flex flex-col gap-4">
-              <h4 className="font-display text-[17px] font-semibold text-slate-900">
+              <h4 className="font-display text-type-body font-semibold text-slate-900">
                 Daftar Kompetitor
               </h4>
 
-              <div className="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 text-[12.5px] font-semibold">
+              <div className="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 text-type-label font-semibold">
                 <button
                   type="button"
                   aria-pressed={selectedQuadrantFilter === "ALL"}
@@ -350,7 +359,7 @@ export function AnalisisContent({
                 </label>
                 <Search
                   className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
-                  strokeWidth={2}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <input
@@ -359,7 +368,7 @@ export function AnalisisContent({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama bisnis, jalan, atau tipe..."
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200/90 bg-white text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200/90 bg-white text-type-body text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                 />
                 {searchQuery && (
                   <button
@@ -368,14 +377,14 @@ export function AnalisisContent({
                     aria-label="Hapus pencarian"
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
               </div>
 
               <div className="flex flex-col divide-y divide-slate-100 max-h-[400px] overflow-y-auto pr-1 scroll-thin">
                 {filteredPois.length === 0 ? (
-                  <div className="p-6 text-center text-slate-500 text-[13.5px] bg-slate-50 rounded-2xl">
+                  <div className="p-6 text-center text-slate-500 text-type-secondary bg-slate-50 rounded-2xl">
                     Tidak ada bisnis yang cocok dengan filter.
                   </div>
                 ) : (
@@ -387,23 +396,23 @@ export function AnalisisContent({
                         className="py-4 first:pt-1 last:pb-1 text-left flex flex-col gap-1.5"
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <h5 className="text-[15px] font-semibold text-slate-900 leading-snug">
+                          <h5 className="text-type-body font-semibold text-slate-900">
                             {poi.name}
                           </h5>
-                          <div className="flex items-center gap-1 text-[13.5px] font-semibold text-slate-800 tabular-nums shrink-0 pt-0.5">
-                            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+                          <div className="flex items-center gap-1.5 text-type-label font-semibold text-slate-800 tabular-nums shrink-0 pt-1">
+                            <Star className="h-4 w-4 fill-amber-500 text-amber-500" strokeWidth={1.75} aria-hidden="true" />
                             <span>{poi.rating ? poi.rating.toFixed(1) : "-"}</span>
-                            <span className="text-slate-500 text-[12.5px] font-normal">
+                            <span className="text-slate-500 font-normal">
                               ({poi.user_rating_count})
                             </span>
                           </div>
                         </div>
 
-                        <p className="text-[13px] text-slate-500 truncate">
+                        <p className="text-type-secondary text-slate-500 truncate">
                           {poi.formatted_address || "Kota Bogor"}
                         </p>
 
-                        <div className="flex items-center justify-between text-[13px] text-slate-600 pt-0.5">
+                        <div className="flex items-center justify-between text-type-secondary text-slate-600 pt-0.5">
                           <span className="inline-flex items-center gap-2 min-w-0 truncate">
                             <span className={cn("h-2 w-2 rounded-full shrink-0", dotColor)} aria-hidden="true" />
                             <span>Kuadran {poi.quadrant}</span>
@@ -413,7 +422,7 @@ export function AnalisisContent({
                             </span>
                           </span>
                           {poi.distance_meters !== null && (
-                            <span className="font-sans font-semibold text-slate-800 tabular-nums shrink-0 ml-2">
+                            <span className="font-sans font-semibold text-type-label text-slate-800 tabular-nums shrink-0 ml-2">
                               {Math.round(poi.distance_meters)} m
                             </span>
                           )}
@@ -431,20 +440,20 @@ export function AnalisisContent({
               e.preventDefault();
               void handleStartScan();
             }}
-            className="flex flex-col gap-[32px]"
+            className="flex flex-col gap-8"
           >
             <div>
-              <h3 className="font-display text-[18px] font-semibold text-slate-900 leading-snug">
+              <h3 className="font-display text-type-body font-semibold text-slate-900">
                 Mode Pencarian &amp; Scan Spasial
               </h3>
-              <p className="text-[14px] text-slate-600 leading-[1.6] mt-1.5">
+              <p className="text-type-secondary text-slate-600 mt-1.5">
                 Tentukan titik koordinat di Kota Bogor untuk memindai 4 kuadran kompetitor secara real-time.
               </p>
             </div>
 
             <div className="flex flex-col gap-3.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-[16px] font-semibold text-slate-900">
+                <span className="font-display text-type-body font-semibold text-slate-900">
                   Titik Target Lokasi
                 </span>
                 <button
@@ -452,7 +461,7 @@ export function AnalisisContent({
                   onClick={onTogglePickLocation}
                   aria-pressed={isPickingLocation}
                   className={cn(
-                    "inline-flex items-center gap-2 text-[13px] font-semibold px-3.5 py-2 rounded-xl active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
+                    "inline-flex items-center gap-2 text-type-body font-semibold px-3.5 py-2 rounded-xl active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
                     isPickingLocation
                       ? "bg-amber-600 text-white hover:bg-amber-700"
                       : pickedPoint
@@ -462,12 +471,12 @@ export function AnalisisContent({
                 >
                   {isPickingLocation ? (
                     <>
-                      <MapPin className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                      <MapPin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>Klik di Peta…</span>
                     </>
                   ) : (
                     <>
-                      <Crosshair className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                      <Crosshair className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       <span>{pickedPoint ? "Ubah Titik" : "Pilih di Peta"}</span>
                     </>
                   )}
@@ -477,22 +486,22 @@ export function AnalisisContent({
               {pickedPoint ? (
                 <div className="rounded-2xl bg-slate-50/90 px-4 py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[13px] text-slate-500">Koordinat Terpilih</p>
-                    <p className="text-slate-900 font-mono tabular-nums text-[14px] font-semibold mt-0.5">
+                    <p className="text-type-secondary text-slate-500">Koordinat Terpilih</p>
+                    <p className="text-slate-900 font-mono tabular-nums text-type-body font-semibold mt-0.5">
                       {pickedPoint[0].toFixed(5)}, {pickedPoint[1].toFixed(5)}
                     </p>
                   </div>
-                  <Check className="h-4 w-4 text-tier-success-dot shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                  <Check className="h-4 w-4 text-tier-success-dot shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </div>
               ) : (
-                <p className="text-[13.5px] text-slate-600 leading-[1.6]">
+                <p className="text-type-secondary text-slate-600">
                   Belum ada titik dipilih. Klik <strong className="font-semibold text-slate-800">Pilih di Peta</strong> lalu klik lokasi target pada peta.
                 </p>
               )}
             </div>
 
             <fieldset className="flex flex-col">
-              <legend className="font-display text-[16px] font-semibold text-slate-900 mb-3.5">
+              <legend className="font-display text-type-body font-semibold text-slate-900 mb-3.5">
                 Sektor Usaha
               </legend>
               <div role="radiogroup" aria-label="Sektor Usaha" className="grid grid-cols-1 gap-2.5">
@@ -521,27 +530,23 @@ export function AnalisisContent({
                             : "bg-white text-slate-700"
                         )}
                       >
-                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                        <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </span>
                       <div className="flex-1 min-w-0">
-                        <span className="block text-[14.5px] font-semibold text-slate-900 leading-snug">
+                        <span className="block text-type-body font-semibold text-slate-900">
                           {item.title}
                         </span>
-                        <span className="block text-[13px] text-slate-600 mt-0.5 leading-snug">
+                        <span className="block text-type-secondary text-slate-600 mt-0.5">
                           {item.desc}
                         </span>
                       </div>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-                          isSelected
-                            ? "border-accent bg-accent text-white"
-                            : "border-slate-300 bg-white"
-                        )}
-                      >
-                        {isSelected && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
-                      </span>
+                      {isSelected && (
+                        <Check
+                          className="h-4 w-4 shrink-0 text-accent"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -550,10 +555,10 @@ export function AnalisisContent({
 
             <div className="flex flex-col gap-3.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="radius-buffer-slider" className="font-display text-[16px] font-semibold text-slate-900">
+                <label htmlFor="radius-buffer-slider" className="font-display text-type-body font-semibold text-slate-900">
                   Radius Buffer
                 </label>
-                <span className="font-sans text-[15px] font-bold text-accent tabular-nums">
+                <span className="font-sans text-type-body font-bold text-accent tabular-nums">
                   {radius < 1000
                     ? `${radius} m`
                     : `${(radius / 1000).toFixed(1).replace(".", ",")} km`}
@@ -582,7 +587,7 @@ export function AnalisisContent({
                       aria-pressed={isActive}
                       onClick={() => onRadiusChange(preset.value)}
                       className={cn(
-                        "rounded-lg py-1.5 text-[13px] font-sans font-semibold tabular-nums transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "rounded-lg py-1.5 text-type-label font-sans font-semibold tabular-nums transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isActive
                           ? "bg-white text-slate-900 shadow-xs"
                           : "text-slate-600 hover:text-slate-900"
@@ -596,7 +601,7 @@ export function AnalisisContent({
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <label htmlFor="business-plan-title" className="font-display text-[16px] font-semibold text-slate-900">
+              <label htmlFor="business-plan-title" className="font-display text-type-body font-semibold text-slate-900">
                 Judul Rencana Usaha
               </label>
               <input
@@ -605,14 +610,14 @@ export function AnalisisContent({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Kedai Kopi Pajajaran"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[14.5px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-type-body text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
 
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 rounded-xl bg-rose-50 text-rose-800 text-[13.5px] font-medium leading-relaxed"
+                className="p-3.5 rounded-xl bg-rose-50 text-rose-800 text-type-secondary font-medium"
               >
                 {errorMsg}
               </div>
@@ -622,7 +627,7 @@ export function AnalisisContent({
               type="submit"
               disabled={loading || !pickedPoint}
               className={cn(
-                "w-full py-3.5 px-5 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                "w-full py-3.5 px-5 rounded-full font-semibold text-type-body flex items-center justify-center gap-2 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
                 loading || !pickedPoint
                   ? "bg-slate-100 text-slate-500 cursor-not-allowed"
                   : "bg-accent text-white hover:bg-accent-hover active:scale-[0.98]"
@@ -635,7 +640,7 @@ export function AnalisisContent({
                 </>
               ) : (
                 <>
-                  <Zap className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <Zap className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Mulai Scan 4 Kuadran</span>
                 </>
               )}
