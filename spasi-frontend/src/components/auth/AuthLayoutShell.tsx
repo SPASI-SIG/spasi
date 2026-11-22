@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import React, { useRef } from "react";
@@ -25,15 +24,7 @@ export function AuthLayoutShell({
 
   return (
     <main className="min-h-screen w-full flex flex-col lg:flex-row bg-slate-50">
-      <motion.section
-        initial={{ opacity: 0, x: -18 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{
-          duration: 0.42,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        className="w-full lg:w-[40%] min-h-screen bg-white flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-14 border-r border-slate-200/80"
-      >
+      <section className="w-full lg:w-[40%] min-h-screen bg-white flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-14 border-r border-slate-200/80">
         <header className="flex items-center">
           <Link
             ref={logoRef}
@@ -56,24 +47,18 @@ export function AuthLayoutShell({
           {children}
         </div>
 
-        <footer className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-slate-400 gap-2">
+        <footer className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between text-type-label text-slate-500 gap-2">
           <span>&copy; {new Date().getFullYear()} SPASI</span>
-          <span className="font-mono text-[11px]">Platform Analisis Geospasial</span>
+          <span>Platform Analisis Geospasial</span>
         </footer>
-      </motion.section>
+      </section>
 
-      <motion.aside
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{
-          duration: 0.65,
-          ease: [0.16, 1, 0.3, 1],
-        }}
+      <aside
         className="hidden lg:flex lg:w-[60%] min-h-screen relative overflow-hidden bg-[#22265E]"
         aria-hidden="true"
       >
         <ElectricTideGradient />
-      </motion.aside>
+      </aside>
     </main>
   );
 }
