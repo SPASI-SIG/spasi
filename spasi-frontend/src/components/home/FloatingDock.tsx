@@ -39,9 +39,9 @@ export function FloatingDock({
     <nav
       aria-label="Navigasi Spasial HUD"
       className={cn(
-        "fixed left-4 z-40 flex items-center justify-between w-[460px] sm:w-[504px] max-w-[calc(100vw-32px)] bg-white/95 backdrop-blur-md border border-slate-200/80 px-4 sm:px-5 transition-[top,border-radius,box-shadow] duration-200 ease-out select-none",
+        "fixed left-4 z-40 flex items-center justify-between w-[460px] sm:w-[528px] max-w-[calc(100vw-32px)] bg-white/95 backdrop-blur-md ring-1 ring-slate-950/10 px-4 sm:px-5 transition-[top,border-radius,box-shadow] duration-200 ease-out select-none",
         isPanelOpen
-          ? "top-0 h-[56px] rounded-b-2xl rounded-t-none border-t-0 shadow-sm"
+          ? "top-0 h-[56px] rounded-b-2xl rounded-t-none shadow-sm"
           : "top-4 py-2.5 rounded-2xl shadow-hud"
       )}
     >
@@ -67,7 +67,7 @@ export function FloatingDock({
               onClick={() => onSelectPanel(key)}
               aria-current={isSelected ? "page" : undefined}
               className={cn(
-                "group flex min-h-[40px] flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 sm:px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
+                "group flex min-h-[40px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 sm:px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
                 isSelected
                   ? "bg-accent-soft text-accent font-semibold"
                   : "text-slate-700 hover:text-accent hover:bg-accent-soft/80"
@@ -76,14 +76,14 @@ export function FloatingDock({
               {!isPanelOpen && (
                 <Icon
                   className={cn(
-                    "h-[18px] w-[18px] shrink-0 transition-colors duration-150",
+                    "h-4 w-4 shrink-0 transition-colors duration-150",
                     isSelected ? "text-accent" : "text-slate-700 group-hover:text-accent"
                   )}
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
               )}
-              <span className="text-[13px] font-semibold leading-none">{label}</span>
+              <span className="text-type-label font-semibold leading-none">{label}</span>
             </button>
           );
         })}
@@ -95,7 +95,7 @@ export function FloatingDock({
           aria-expanded={isLainnyaOpen}
           aria-haspopup="menu"
           className={cn(
-            "group flex min-h-[40px] flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 sm:px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
+            "group flex min-h-[40px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 sm:px-3 transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
             isLainnyaOpen
               ? "bg-accent-soft text-accent font-semibold"
               : "text-slate-700 hover:text-accent hover:bg-accent-soft/80"
@@ -104,14 +104,14 @@ export function FloatingDock({
           {!isPanelOpen && (
             <MoreHorizontal
               className={cn(
-                "h-[18px] w-[18px] shrink-0 transition-colors duration-150",
+                "h-4 w-4 shrink-0 transition-colors duration-150",
                 isLainnyaOpen ? "text-accent" : "text-slate-700 group-hover:text-accent"
               )}
               strokeWidth={1.75}
               aria-hidden="true"
             />
           )}
-          <span className="text-[13px] font-semibold leading-none">Lainnya</span>
+          <span className="text-type-label font-semibold leading-none">Lainnya</span>
         </button>
       </div>
     </nav>

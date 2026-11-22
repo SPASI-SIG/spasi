@@ -27,8 +27,8 @@ const BUBBLE: Record<PillButtonVariant, string> = {
 };
 
 const SIZE: Record<PillButtonSize, { root: string; bubble: string; arrow: string }> = {
-  sm: { root: "h-9 pl-3.5 pr-1.5 text-[13px] gap-2", bubble: "h-6 w-6", arrow: "h-3 w-3" },
-  md: { root: "h-11 pl-5 pr-1.5 text-[14px] gap-2.5", bubble: "h-8 w-8", arrow: "h-4 w-4" },
+  sm: { root: "h-10 pl-4 pr-1.5 text-type-body gap-2", bubble: "h-7 w-7", arrow: "h-4 w-4" },
+  md: { root: "h-11 pl-5 pr-1.5 text-type-body gap-2.5", bubble: "h-8 w-8", arrow: "h-4 w-4" },
 };
 
 export const PillButton = React.forwardRef<HTMLButtonElement, PillButtonProps>(function PillButton(
