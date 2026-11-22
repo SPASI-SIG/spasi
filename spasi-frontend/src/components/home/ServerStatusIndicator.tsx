@@ -47,7 +47,7 @@ export function ServerStatusIndicator() {
     : "Server offline";
 
   return (
-    <div className="rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-[13px] text-slate-600 font-sans">
+    <div className="rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-type-label text-slate-600 font-sans">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -58,16 +58,16 @@ export function ServerStatusIndicator() {
           <span className={cn("inline-block h-2 w-2 shrink-0 rounded-full", dotColor)} aria-hidden="true" />
           <span className="font-medium text-slate-800 truncate">{label}</span>
           {status && (
-            <span className="text-[12px] text-slate-500 tabular-nums shrink-0">
+            <span className="text-type-label text-slate-500 tabular-nums shrink-0">
               {status.latency_ms} ms
             </span>
           )}
           <ChevronDown
             className={cn(
-              "h-3.5 w-3.5 text-slate-400 shrink-0 transition-transform duration-150",
+              "h-4 w-4 text-slate-400 shrink-0 transition-transform duration-150",
               expanded && "rotate-180"
             )}
-            strokeWidth={2}
+            strokeWidth={1.75}
             aria-hidden="true"
           />
         </button>
@@ -84,12 +84,12 @@ export function ServerStatusIndicator() {
           title="Uji ulang koneksi server"
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-accent active:scale-[0.95] disabled:opacity-50 transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <RotateCw className={cn("h-3.5 w-3.5", checking && "animate-spin")} strokeWidth={1.75} />
+          <RotateCw className={cn("h-4 w-4", checking && "animate-spin")} strokeWidth={1.75} />
         </button>
       </div>
 
       {expanded && status && (
-        <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2.5 text-[12.5px]">
+        <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2.5 text-type-secondary">
           <div className="flex items-center justify-between gap-3">
             <span className="text-slate-500 shrink-0">Endpoint</span>
             <span className="truncate font-medium text-slate-800" title={status.endpoint ?? "—"}>
@@ -103,7 +103,7 @@ export function ServerStatusIndicator() {
             </span>
           </div>
           {status.message && (
-            <p className="pt-1 text-[12px] leading-snug text-slate-500">{status.message}</p>
+            <p className="pt-1 text-type-label text-slate-500">{status.message}</p>
           )}
         </div>
       )}
