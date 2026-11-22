@@ -590,7 +590,7 @@ export function AnalisisContent({
                       aria-pressed={isActive}
                       onClick={() => onRadiusChange(preset.value)}
                       className={cn(
-                        "rounded-lg py-1.5 text-type-label font-sans font-semibold tabular-nums transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "rounded-lg py-1.5 text-type-label font-sans font-semibold tabular-nums active:scale-[0.97] transition-[background-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isActive
                           ? "bg-white text-slate-900 shadow-xs"
                           : "text-slate-600 hover:text-slate-900"

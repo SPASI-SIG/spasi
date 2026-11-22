@@ -22,10 +22,10 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm" />
+        <Dialog.Overlay className="ui-overlay-motion fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm" />
         <Dialog.Content
           aria-labelledby="about-title"
-          className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-xl origin-center rounded-3xl bg-white px-[32px] py-[16px] sm:px-[48px] sm:py-[24px] ring-1 ring-slate-950/10 shadow-2xl focus:outline-none max-h-[90vh] overflow-y-auto scroll-thin space-y-7"
+          className="ui-modal-motion fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] max-w-xl origin-center rounded-3xl bg-white px-[32px] py-[16px] sm:px-[48px] sm:py-[24px] ring-1 ring-slate-950/10 shadow-2xl focus:outline-none max-h-[90vh] overflow-y-auto scroll-thin space-y-7"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-4">

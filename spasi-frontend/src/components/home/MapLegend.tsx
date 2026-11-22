@@ -38,7 +38,7 @@ export function MapLegend() {
         </span>
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-slate-500 transition-transform duration-150",
+            "h-4 w-4 text-slate-500 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
             !isExpanded && "rotate-180"
           )}
           strokeWidth={1.75}
@@ -46,108 +46,116 @@ export function MapLegend() {
         />
       </button>
 
-      {isExpanded && (
-        <div
-          id="map-legend-body"
-          className="px-4 pb-4 pt-1 flex flex-col gap-4 text-type-label"
-        >
-          <div className="flex flex-col gap-2">
-            <span className="text-type-label font-semibold text-slate-500">
-              Kelayakan Lokasi
-            </span>
-            <ul className="flex flex-col gap-2">
-              {TIERS.map(({ label, threshold, key }) => {
-                const palette = FEASIBILITY_PALETTE[key];
-                return (
-                  <li key={key} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          "h-2.5 w-2.5 shrink-0 rounded-full",
-                          palette.dotClass
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span className="font-medium text-slate-800 truncate">{label}</span>
-                    </span>
-                    <span className="font-sans tabular-nums text-type-label font-medium text-slate-500 shrink-0">
-                      {threshold}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+      <div
+        id="map-legend-body"
+        aria-hidden={!isExpanded}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          isExpanded
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="px-4 pb-4 pt-1 flex flex-col gap-4 text-type-label">
+            <div className="flex flex-col gap-2">
+              <span className="text-type-label font-semibold text-slate-500">
+                Kelayakan Lokasi
+              </span>
+              <ul className="flex flex-col gap-2">
+                {TIERS.map(({ label, threshold, key }) => {
+                  const palette = FEASIBILITY_PALETTE[key];
+                  return (
+                    <li key={key} className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={cn(
+                            "h-2.5 w-2.5 shrink-0 rounded-full",
+                            palette.dotClass
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="font-medium text-slate-800 truncate">{label}</span>
+                      </span>
+                      <span className="font-sans tabular-nums text-type-label font-medium text-slate-500 shrink-0">
+                        {threshold}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-type-label font-semibold text-slate-500">
-              Lapisan &amp; Penanda
-            </span>
-            <ul className="flex flex-col gap-2">
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2.5">
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full border-2 border-accent bg-accent/15"
-                    aria-hidden="true"
-                  />
-                  <span className="font-medium text-slate-800">Radius Buffer</span>
-                </span>
-                <span className="font-sans text-type-label text-slate-500">Area</span>
-              </li>
+            <div className="flex flex-col gap-2">
+              <span className="text-type-label font-semibold text-slate-500">
+                Lapisan &amp; Penanda
+              </span>
+              <ul className="flex flex-col gap-2">
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full border-2 border-accent bg-accent/15"
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-slate-800">Radius Buffer</span>
+                  </span>
+                  <span className="font-sans text-type-label text-slate-500">Area</span>
+                </li>
 
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2.5">
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full bg-accent ring-2 ring-accent/25"
-                    aria-hidden="true"
-                  />
-                  <span className="font-medium text-slate-800">Lokasi Anda</span>
-                </span>
-                <span className="font-sans text-type-label text-slate-500">GPS</span>
-              </li>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full bg-accent ring-2 ring-accent/25"
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-slate-800">Lokasi Anda</span>
+                  </span>
+                  <span className="font-sans text-type-label text-slate-500">GPS</span>
+                </li>
 
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2.5">
-                  <span className="flex items-center -space-x-1" aria-hidden="true">
-                    {QUADRANT_SWATCHES.map((q) => (
-                      <span
-                        key={q.code}
-                        className={cn("h-2.5 w-2.5 rounded-full ring-1 ring-white", q.color)}
-                      />
-                    ))}
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex items-center -space-x-1" aria-hidden="true">
+                      {QUADRANT_SWATCHES.map((q) => (
+                        <span
+                          key={q.code}
+                          className={cn("h-2.5 w-2.5 rounded-full ring-1 ring-white", q.color)}
+                        />
+                      ))}
+                    </span>
+                    <span className="font-medium text-slate-800">Kompetitor</span>
                   </span>
-                  <span className="font-medium text-slate-800">Kompetitor</span>
-                </span>
-                <span className="font-sans text-type-label text-slate-500">4 Kuadran</span>
-              </li>
+                  <span className="font-sans text-type-label text-slate-500">4 Kuadran</span>
+                </li>
 
-              <li className="flex flex-col gap-2 pt-0.5">
-                <span className="font-medium text-slate-800">Fasilitas Penunjang</span>
-                <div className="flex items-center justify-between gap-2 text-type-label font-medium text-slate-700">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#4338CA] text-white">
-                      <GraduationCap className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <li className="flex flex-col gap-2 pt-0.5">
+                  <span className="font-medium text-slate-800">Fasilitas Penunjang</span>
+                  <div className="flex items-center justify-between gap-2 text-type-label font-medium text-slate-700">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#4338CA] text-white">
+                        <GraduationCap className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span>Edukasi</span>
                     </span>
-                    <span>Edukasi</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#B45309] text-white">
-                      <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#B45309] text-white">
+                        <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span>Mall</span>
                     </span>
-                    <span>Mall</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#047857] text-white">
-                      <TrainFront className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#047857] text-white">
+                        <TrainFront className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span>Transit</span>
                     </span>
-                    <span>Transit</span>
-                  </span>
-                </div>
-              </li>
-            </ul>
+                  </div>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </aside>
   );
 }

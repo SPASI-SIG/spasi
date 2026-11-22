@@ -64,7 +64,7 @@ export function ServerStatusIndicator() {
           )}
           <ChevronDown
             className={cn(
-              "h-4 w-4 text-slate-400 shrink-0 transition-transform duration-150",
+              "h-4 w-4 text-slate-400 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
               expanded && "rotate-180"
             )}
             strokeWidth={1.75}
@@ -88,23 +88,35 @@ export function ServerStatusIndicator() {
         </button>
       </div>
 
-      {expanded && status && (
-        <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2.5 text-type-secondary">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500 shrink-0">Endpoint</span>
-            <span className="truncate font-medium text-slate-800" title={status.endpoint ?? "—"}>
-              {status.endpoint ?? "—"}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-slate-500">Pembaruan</span>
-            <span className="text-slate-700 tabular-nums">
-              {new Date(status.last_checked).toLocaleTimeString("id-ID")}
-            </span>
-          </div>
-          {status.message && (
-            <p className="pt-1 text-type-label text-slate-500">{status.message}</p>
+      {status && (
+        <div
+          aria-hidden={!expanded}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+            expanded
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
           )}
+        >
+          <div className="overflow-hidden">
+            <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2.5 text-type-secondary">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-slate-500 shrink-0">Endpoint</span>
+                <span className="truncate font-medium text-slate-800" title={status.endpoint ?? "—"}>
+                  {status.endpoint ?? "—"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-slate-500">Pembaruan</span>
+                <span className="text-slate-700 tabular-nums">
+                  {new Date(status.last_checked).toLocaleTimeString("id-ID")}
+                </span>
+              </div>
+              {status.message && (
+                <p className="pt-1 text-type-label text-slate-500">{status.message}</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
