@@ -178,6 +178,54 @@
   .user-location-pulse-dot {
     animation: user-location-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
   }
+
+  .spasi-range {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 12px;
+    border-radius: 9999px;
+  }
+
+  .spasi-range::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  .spasi-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -4px;
+    border-radius: 9999px;
+    background: #1A49C6;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+    cursor: pointer;
+    transition: transform 150ms var(--ease-out-custom);
+  }
+
+  .spasi-range:active::-webkit-slider-thumb {
+    transform: scale(1.1);
+  }
+
+  .spasi-range::-moz-range-track {
+    height: 12px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  .spasi-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #1A49C6;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+    cursor: pointer;
+    transition: transform 150ms var(--ease-out-custom);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -574,7 +574,10 @@ export function AnalisisContent({
                 value={radius}
                 aria-valuetext={`${(radius / 1000).toFixed(1)} kilometer (${radius} meter)`}
                 onChange={(e) => onRadiusChange(Number(e.target.value))}
-                className="w-full accent-[#1A49C6] cursor-pointer h-2 bg-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                style={{
+                  background: `linear-gradient(to right, #1A49C6 ${((radius - 500) / (3000 - 500)) * 100}%, #E2E8F0 ${((radius - 500) / (3000 - 500)) * 100}%)`,
+                }}
+                className="spasi-range w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               />
 
               <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">

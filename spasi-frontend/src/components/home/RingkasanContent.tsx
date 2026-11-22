@@ -183,18 +183,27 @@ export function RingkasanContent({
           </h3>
 
           <div
-            className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+            className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100"
             role="img"
             aria-label={`Sangat layak ${counts.sangat_layak}, layak ${counts.layak}, kurang layak ${counts.kurang_layak}`}
           >
             {sangatLayakPct > 0 && (
-              <div className="bg-tier-success-dot" style={{ width: `${sangatLayakPct}%` }} />
+              <div
+                className="bg-tier-success-dot transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ width: `${sangatLayakPct}%` }}
+              />
             )}
             {layakPct > 0 && (
-              <div className="bg-tier-warning-dot" style={{ width: `${layakPct}%` }} />
+              <div
+                className="bg-tier-warning-dot transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ width: `${layakPct}%` }}
+              />
             )}
             {kurangLayakPct > 0 && (
-              <div className="bg-tier-danger-dot" style={{ width: `${kurangLayakPct}%` }} />
+              <div
+                className="bg-tier-danger-dot transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                style={{ width: `${kurangLayakPct}%` }}
+              />
             )}
           </div>
 
@@ -253,9 +262,9 @@ export function RingkasanContent({
                       {sectorStats?.count ?? 0} lokasi · Skor {scoreText}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-accent"
+                      className="h-full rounded-full bg-accent transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
                       style={{ width: `${avgPct}%` }}
                     />
                   </div>

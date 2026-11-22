@@ -118,7 +118,7 @@ export function DetailCard({ item, overview, onOpenAnalysis }: DetailCardProps) 
       </div>
 
       <div
-        className="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden"
+        className="relative h-4 w-full rounded-full bg-slate-100 overflow-hidden"
         role="progressbar"
         aria-label="Skor kelayakan lokasi"
         aria-valuenow={Math.round(item.score)}
@@ -127,13 +127,13 @@ export function DetailCard({ item, overview, onOpenAnalysis }: DetailCardProps) 
       >
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-300 ease-out",
+            "h-full rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
             palette.barClass
           )}
           style={{ width: `${Math.min(100, Math.max(0, item.score))}%` }}
         />
-        <span aria-hidden="true" className="absolute top-0 bottom-0 left-[50%] w-px bg-white/90" />
-        <span aria-hidden="true" className="absolute top-0 bottom-0 left-[80%] w-px bg-white/90" />
+        <span aria-hidden="true" className="absolute top-0 bottom-0 left-[50%] w-[1.5px] bg-white/95" />
+        <span aria-hidden="true" className="absolute top-0 bottom-0 left-[80%] w-[1.5px] bg-white/95" />
       </div>
 
       <dl className="grid grid-cols-3 gap-4 py-1 text-left">
