@@ -68,8 +68,8 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
   );
 
   if (isSelected) {
-    const width = 280;
-    const height = 112;
+    const width = 304;
+    const height = 134;
     return L.divIcon({
       className: "custom-map-pin-active !bg-transparent !border-0",
       iconSize: [width, height],
@@ -80,8 +80,8 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
 
   return L.divIcon({
     className: "custom-map-pin !bg-transparent !border-0",
-    iconSize: [82, 40],
-    iconAnchor: [41, 20],
+    iconSize: [98, 42],
+    iconAnchor: [49, 21],
     html,
   });
 }
@@ -92,10 +92,10 @@ function createPoiIcon(poi: ScannedPoi) {
 
   return L.divIcon({
     className: "!bg-transparent !border-0",
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
     html: `
-      <div style="background-color: ${color};" class="relative flex items-center justify-center w-7 h-7 rounded-full text-white shadow-[0_3px_10px_rgba(15,23,42,0.3)] border-2 border-white text-[10px] font-bold tabular-nums cursor-pointer hover:scale-125 transition-transform duration-150">
+      <div style="background-color: ${color};" class="relative flex items-center justify-center w-[34px] h-[34px] rounded-full text-white shadow-[0_3px_10px_rgba(15,23,42,0.3)] border-2 border-white text-type-label font-bold tabular-nums cursor-pointer hover:scale-125 transition-transform duration-150">
         ${ratingText ? `<span>${ratingText}</span>` : `<span class="w-2 h-2 rounded-full bg-white"></span>`}
       </div>
     `,
@@ -123,21 +123,21 @@ const ANCHOR_CONFIG: Record<
   },
 };
 
-function renderAnchorSvg(category: string, sizeClass = "w-4 h-4"): string {
+function renderAnchorSvg(category: string, sizeClass = "h-4 w-4"): string {
   if (category === "education") {
-    return renderToStaticMarkup(<GraduationCap className={sizeClass} strokeWidth={2} aria-hidden="true" />);
+    return renderToStaticMarkup(<GraduationCap className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
   }
   if (category === "mall") {
-    return renderToStaticMarkup(<ShoppingBag className={sizeClass} strokeWidth={2} aria-hidden="true" />);
+    return renderToStaticMarkup(<ShoppingBag className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
   }
   if (category === "transit") {
-    return renderToStaticMarkup(<TrainFront className={sizeClass} strokeWidth={2} aria-hidden="true" />);
+    return renderToStaticMarkup(<TrainFront className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
   }
-  return renderToStaticMarkup(<MapPin className={sizeClass} strokeWidth={2} aria-hidden="true" />);
+  return renderToStaticMarkup(<MapPin className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
 }
 
 const STAR_SVG = renderToStaticMarkup(
-  <Star className="inline-block w-3 h-3 fill-amber-500 text-amber-500 -mt-0.5 mr-0.5" strokeWidth={2} aria-hidden="true" />
+  <Star className="inline-block h-4 w-4 fill-amber-500 text-amber-500 -mt-0.5 mr-1" strokeWidth={1.75} aria-hidden="true" />
 );
 
 function createAnchorIcon(anchor: AnchorItem) {
@@ -146,7 +146,7 @@ function createAnchorIcon(anchor: AnchorItem) {
     label: "Fasilitas",
     ring: "ring-slate-300",
   };
-  const iconMarkup = renderAnchorSvg(anchor.category, "w-4 h-4 text-white");
+  const iconMarkup = renderAnchorSvg(anchor.category, "h-4 w-4 text-white");
 
   return L.divIcon({
     className: "!bg-transparent !border-0",
@@ -509,7 +509,7 @@ export default function FullMapCanvas({
         permanent: true,
         direction: "center",
         className:
-          "bg-white/95 text-slate-900 text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm border border-slate-300",
+          "bg-white/95 text-slate-900 text-type-label font-bold px-2.5 py-1 rounded-md shadow-sm ring-1 ring-slate-950/10",
       })
         .setContent(`${q.name} (${q.raw_count} titik)`)
         .setLatLng([q.center.latitude, q.center.longitude]);
@@ -527,15 +527,15 @@ export default function FullMapCanvas({
       });
 
       const popupHtml = `
-        <div class="p-2 min-w-[200px] text-left">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-accent mb-0.5">
-            ${escapeHtml(poi.quadrant)} • ${escapeHtml(poi.primary_type)}
+        <div class="p-2 min-w-[220px] text-left">
+          <div class="text-type-label font-semibold text-accent mb-0.5">
+            ${escapeHtml(poi.quadrant)} · ${escapeHtml(poi.primary_type)}
           </div>
-          <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtml(poi.name)}</h4>
-          <p class="text-[11px] text-slate-600 mt-1">${escapeHtml(poi.formatted_address || "Kota Bogor")}</p>
-          <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
+          <h4 class="text-type-body font-bold text-slate-900">${escapeHtml(poi.name)}</h4>
+          <p class="text-type-secondary text-slate-600 mt-1">${escapeHtml(poi.formatted_address || "Kota Bogor")}</p>
+          <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-type-label">
             <span class="font-semibold text-slate-800">${STAR_SVG}${poi.rating ?? "-"} (${poi.user_rating_count} ulasan)</span>
-            ${poi.distance_meters ? `<span class="text-slate-600 font-mono tabular-nums">${Math.round(poi.distance_meters)}m</span>` : ""}
+            ${poi.distance_meters ? `<span class="text-slate-600 tabular-nums">${Math.round(poi.distance_meters)}m</span>` : ""}
           </div>
         </div>
       `;
@@ -553,7 +553,7 @@ export default function FullMapCanvas({
           label: "Fasilitas",
           ring: "ring-slate-300",
         };
-        const badgeIcon = renderAnchorSvg(anchor.category, "w-3 h-3 text-slate-700");
+        const badgeIcon = renderAnchorSvg(anchor.category, "h-4 w-4 text-slate-700");
 
         const marker = L.marker([anchor.latitude, anchor.longitude], {
           icon: createAnchorIcon(anchor),
@@ -561,19 +561,19 @@ export default function FullMapCanvas({
         });
 
         const popupHtml = `
-          <div class="p-2.5 min-w-[220px] text-left">
-            <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+          <div class="p-2.5 min-w-[230px] text-left">
+            <div class="flex items-center gap-1.5 text-type-label font-semibold text-slate-600 mb-1">
               ${badgeIcon}
               <span>${cfg.label}</span>
-              <span class="text-slate-400">•</span>
+              <span class="text-slate-400">·</span>
               <span class="text-indigo-700">${escapeHtml(anchor.sub_type)}</span>
             </div>
-            <h4 class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtml(anchor.name)}</h4>
-            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
-              <span class="font-semibold text-emerald-700 font-mono tabular-nums">Jarak: ${Math.round(anchor.distance_meters)}m</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded ${
+            <h4 class="text-type-body font-bold text-slate-900">${escapeHtml(anchor.name)}</h4>
+            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-type-label">
+              <span class="font-semibold text-emerald-700 tabular-nums">Jarak: ${Math.round(anchor.distance_meters)}m</span>
+              <span class="text-type-label px-2 py-0.5 rounded ${
                 anchor.within_radius
-                  ? "bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200"
+                  ? "bg-emerald-50 text-emerald-800 font-semibold"
                   : "bg-slate-100 text-slate-600"
               }">
                 ${anchor.within_radius ? "Dalam Buffer" : "Luar Buffer"}

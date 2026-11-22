@@ -90,9 +90,9 @@ export function MapShortcuts({
           id="map-layers-popover"
           role="region"
           aria-label="Pengaturan Lapisan Peta"
-          className="w-[292px] sm:w-[312px] rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-hud p-5 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
+          className="w-[292px] sm:w-[312px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud p-5 flex flex-col gap-4"
         >
-          <h3 className="font-display text-[15px] font-semibold text-slate-900 leading-snug">
+          <h3 className="font-display text-type-body font-semibold text-slate-900">
             Lapisan Peta
           </h3>
 
@@ -124,13 +124,13 @@ export function MapShortcuts({
                           : "bg-white border-slate-300 text-transparent group-hover:border-slate-400"
                       )}
                     >
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      <Check className="h-4 w-4" strokeWidth={1.75} />
                     </span>
-                    <span className="text-[14px] font-medium text-slate-900 truncate">
+                    <span className="text-type-body font-medium text-slate-900 truncate">
                       {label}
                     </span>
                   </span>
-                  <span className="font-sans tabular-nums text-[13px] font-semibold text-slate-500 shrink-0">
+                  <span className="font-sans tabular-nums text-type-label font-semibold text-slate-500 shrink-0">
                     {count}
                   </span>
                 </label>
@@ -145,15 +145,15 @@ export function MapShortcuts({
               aria-expanded={isBasemapMenuOpen}
               className="flex w-full items-center justify-between gap-2 rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-left hover:bg-slate-100 active:scale-[0.98] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="text-[13px] font-medium text-slate-600">Basemap</span>
-              <span className="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-slate-900">
+              <span className="text-type-label font-medium text-slate-600">Basemap</span>
+              <span className="inline-flex items-center gap-1.5 font-sans text-type-label font-semibold text-slate-900">
                 <span>{activeBasemapOption.short}</span>
                 <ChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 text-slate-500 transition-transform duration-150",
+                    "h-4 w-4 text-slate-500 transition-transform duration-150",
                     isBasemapMenuOpen && "rotate-180"
                   )}
-                  strokeWidth={2}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
               </span>
@@ -178,14 +178,14 @@ export function MapShortcuts({
                         setIsBasemapMenuOpen(false);
                       }}
                       className={cn(
-                        "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        "flex items-center justify-between rounded-lg px-3 py-2 text-type-label font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         isActive
                           ? "bg-accent-soft text-accent font-semibold"
                           : "text-slate-700 hover:bg-white hover:text-slate-900"
                       )}
                     >
                       <span>{option.label}</span>
-                      {isActive && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />}
+                      {isActive && <Check className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -195,7 +195,7 @@ export function MapShortcuts({
         </div>
       )}
 
-      <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-hud overflow-hidden p-1 gap-0.5">
+      <div className="flex flex-col rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud overflow-hidden p-1 gap-0.5">
         <button
           type="button"
           onClick={onZoomIn}
@@ -203,7 +203,7 @@ export function MapShortcuts({
           title="Perbesar peta"
           className="flex min-h-[38px] min-w-[38px] h-9 w-9 items-center justify-center rounded-xl text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
@@ -215,7 +215,7 @@ export function MapShortcuts({
           title="Perkecil peta"
           className="flex min-h-[38px] min-w-[38px] h-9 w-9 items-center justify-center rounded-xl text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Minus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          <Minus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
@@ -234,7 +234,7 @@ export function MapShortcuts({
               : "text-slate-800 hover:text-accent hover:bg-accent-soft/70"
           )}
         >
-          <Layers className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          <Layers className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <div className="h-px w-6 mx-auto bg-slate-100" aria-hidden="true" />
@@ -246,7 +246,7 @@ export function MapShortcuts({
           title="Arahkan ke lokasi saya"
           className="flex min-h-[38px] min-w-[38px] h-9 w-9 items-center justify-center rounded-xl text-slate-800 hover:text-accent hover:bg-accent-soft/70 active:scale-[0.97] transition-[color,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Locate className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          <Locate className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -24,7 +24,7 @@ export function MapLegend() {
   return (
     <aside
       aria-label="Legenda Kelayakan dan Lapisan Peta"
-      className="pointer-events-auto fixed bottom-4 right-4 z-30 w-[256px] rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-hud select-none overflow-hidden"
+      className="pointer-events-auto fixed bottom-4 right-4 z-30 w-[288px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud select-none overflow-hidden"
     >
       <button
         type="button"
@@ -33,15 +33,15 @@ export function MapLegend() {
         aria-controls="map-legend-body"
         className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
-        <span className="font-display text-[14px] font-semibold text-slate-900">
+        <span className="font-display text-type-body font-semibold text-slate-900">
           Legenda Peta
         </span>
         <ChevronDown
           className={cn(
             "h-4 w-4 text-slate-500 transition-transform duration-150",
-            isExpanded && "rotate-180"
+            !isExpanded && "rotate-180"
           )}
-          strokeWidth={2}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       </button>
@@ -49,10 +49,10 @@ export function MapLegend() {
       {isExpanded && (
         <div
           id="map-legend-body"
-          className="px-4 pb-4 pt-1 flex flex-col gap-4 text-[13px]"
+          className="px-4 pb-4 pt-1 flex flex-col gap-4 text-type-label"
         >
           <div className="flex flex-col gap-2">
-            <span className="text-[12.5px] font-semibold text-slate-500">
+            <span className="text-type-label font-semibold text-slate-500">
               Kelayakan Lokasi
             </span>
             <ul className="flex flex-col gap-2">
@@ -70,7 +70,7 @@ export function MapLegend() {
                       />
                       <span className="font-medium text-slate-800 truncate">{label}</span>
                     </span>
-                    <span className="font-sans tabular-nums text-[12.5px] font-medium text-slate-500 shrink-0">
+                    <span className="font-sans tabular-nums text-type-label font-medium text-slate-500 shrink-0">
                       {threshold}
                     </span>
                   </li>
@@ -80,7 +80,7 @@ export function MapLegend() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[12.5px] font-semibold text-slate-500">
+            <span className="text-type-label font-semibold text-slate-500">
               Lapisan &amp; Penanda
             </span>
             <ul className="flex flex-col gap-2">
@@ -92,7 +92,7 @@ export function MapLegend() {
                   />
                   <span className="font-medium text-slate-800">Radius Buffer</span>
                 </span>
-                <span className="font-sans text-[12px] text-slate-500">Area</span>
+                <span className="font-sans text-type-label text-slate-500">Area</span>
               </li>
 
               <li className="flex items-center justify-between gap-2">
@@ -103,7 +103,7 @@ export function MapLegend() {
                   />
                   <span className="font-medium text-slate-800">Lokasi Anda</span>
                 </span>
-                <span className="font-sans text-[12px] text-slate-500">GPS</span>
+                <span className="font-sans text-type-label text-slate-500">GPS</span>
               </li>
 
               <li className="flex items-center justify-between gap-2">
@@ -118,27 +118,27 @@ export function MapLegend() {
                   </span>
                   <span className="font-medium text-slate-800">Kompetitor</span>
                 </span>
-                <span className="font-sans text-[12px] text-slate-500">4 Kuadran</span>
+                <span className="font-sans text-type-label text-slate-500">4 Kuadran</span>
               </li>
 
               <li className="flex flex-col gap-2 pt-0.5">
                 <span className="font-medium text-slate-800">Fasilitas Penunjang</span>
-                <div className="flex items-center justify-between gap-2 text-[12px] font-medium text-slate-700">
+                <div className="flex items-center justify-between gap-2 text-type-label font-medium text-slate-700">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#4338CA] text-white">
-                      <GraduationCap className="h-2.5 w-2.5" strokeWidth={2.25} aria-hidden="true" />
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#4338CA] text-white">
+                      <GraduationCap className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span>Edukasi</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#B45309] text-white">
-                      <ShoppingBag className="h-2.5 w-2.5" strokeWidth={2.25} aria-hidden="true" />
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#B45309] text-white">
+                      <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span>Mall</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#047857] text-white">
-                      <TrainFront className="h-2.5 w-2.5" strokeWidth={2.25} aria-hidden="true" />
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#047857] text-white">
+                      <TrainFront className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span>Transit</span>
                   </span>
