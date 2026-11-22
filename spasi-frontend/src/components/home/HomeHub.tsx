@@ -44,6 +44,7 @@ export function HomeHub() {
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(null);
 
   const [activePanel, setActivePanel] = useState<MainPanelType | null>(null);
+  const [ringkasanView, setRingkasanView] = useState<"overview" | "detail">("overview");
   const [isLainnyaOpen, setIsLainnyaOpen] = useState(false);
   const [overlayPanel, setOverlayPanel] = useState<"settings" | "about" | null>(null);
 
@@ -105,10 +106,35 @@ export function HomeHub() {
     }
   }, [state]);
 
-  const handleSelect = useCallback((id: string) => {
+  const handleSelectFromMap = useCallback((id: string) => {
     setSelectedAnalysisId(id);
     setPickedPoint(null);
+    setRingkasanView("detail");
+    setActivePanel("ringkasan");
   }, []);
+
+  const handleInspectAnalysis = useCallback(
+    (id: string) => {
+      setSelectedAnalysisId(id);
+      setPickedPoint(null);
+      setRingkasanView("detail");
+      setActivePanel("ringkasan");
+
+      if (mapRef.current && state.status === "ready") {
+        const match = state.data.recent_analyses.find((a) => a.analysis_id === id);
+        if (match) {
+          const mapHeight = mapRef.current.getSize().y || window.innerHeight || 800;
+          const targetZoom = calculateBufferZoom(
+            match.coordinates[0],
+            match.radius_meters,
+            mapHeight
+          );
+          mapRef.current.flyTo(match.coordinates, targetZoom, { duration: 0.7 });
+        }
+      }
+    },
+    [state]
+  );
 
   const handleSelectPanel = useCallback((panel: MainPanelType) => {
     setActivePanel((prev) => (prev === panel ? null : panel));
@@ -260,7 +286,7 @@ export function HomeHub() {
       <FullMapWrapper
         items={data?.recent_analyses ?? null}
         selectedId={selectedAnalysisId}
-        onSelect={handleSelect}
+        onSelect={handleSelectFromMap}
         onMapReady={(map) => {
           mapRef.current = map;
         }}
@@ -277,7 +303,7 @@ export function HomeHub() {
       {state.status === "error" && (
         <div
           role="alert"
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-800 shadow-floating"
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-type-label text-rose-800 shadow-floating"
         >
           <span>{state.message}</span>
           <button
@@ -299,6 +325,9 @@ export function HomeHub() {
           if (panel === "analisis" && activePanel !== "analisis") {
             setViewingResult(null);
           }
+          if (panel === "ringkasan" && activePanel !== "ringkasan") {
+            setRingkasanView("overview");
+          }
           handleSelectPanel(panel);
         }}
         onToggleLainnya={() => setIsLainnyaOpen((prev) => !prev)}
@@ -309,10 +338,15 @@ export function HomeHub() {
         {activePanel === "ringkasan" && (
           <RingkasanContent
             overview={data}
+            view={ringkasanView}
             selectedAnalysis={selectedAnalysis}
-            selectedAnalysisId={selectedAnalysisId}
-            onSelect={handleSelect}
+            onBackToOverview={() => setRingkasanView("overview")}
+            onInspectAnalysis={handleInspectAnalysis}
             onOpenAnalysis={handleOpenAnalysisFromSummary}
+            onStartNewAnalysis={() => {
+              setViewingResult(null);
+              setActivePanel("analisis");
+            }}
             onClose={() => setActivePanel(null)}
           />
         )}
@@ -336,7 +370,14 @@ export function HomeHub() {
             scanResult={scanResult ?? viewingResult}
           />
         )}
-        {activePanel === "riwayat" && <RiwayatContent onClose={() => setActivePanel(null)} />}
+        {activePanel === "riwayat" && (
+          <RiwayatContent
+            items={data?.recent_analyses ?? []}
+            selectedId={selectedAnalysisId}
+            onInspect={handleInspectAnalysis}
+            onClose={() => setActivePanel(null)}
+          />
+        )}
       </SidePanel>
 
       <LainnyaMenu
@@ -365,8 +406,6 @@ export function HomeHub() {
 
       <StatusBar
         selectedItem={activeStatusBarItem}
-        items={data?.recent_analyses}
-        onSelect={handleSelect}
         onRecenter={handleRecenter}
         isPickingLocation={isPickingLocation}
         onCancelPick={() => setIsPickingLocation(false)}
