@@ -40,6 +40,13 @@ const QUADRANT_COLORS = {
   SE: "#7C3AED",
 };
 
+const QUADRANT_SATELLITE_COLORS: Record<"NE" | "NW" | "SW" | "SE", string> = {
+  NE: "#60A5FA",
+  NW: "#34D399",
+  SW: "#FBBF24",
+  SE: "#C084FC",
+};
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -69,19 +76,19 @@ function createPinIcon(item: RecentAnalysis, isSelected: boolean) {
 
   if (isSelected) {
     const width = 304;
-    const height = 134;
+    const height = 138;
     return L.divIcon({
       className: "custom-map-pin-active !bg-transparent !border-0",
       iconSize: [width, height],
-      iconAnchor: [width / 2, height - 8],
+      iconAnchor: [width / 2, height - 10],
       html,
     });
   }
 
   return L.divIcon({
     className: "custom-map-pin !bg-transparent !border-0",
-    iconSize: [98, 42],
-    iconAnchor: [49, 21],
+    iconSize: [106, 42],
+    iconAnchor: [53, 21],
     html,
   });
 }
@@ -95,7 +102,7 @@ function createPoiIcon(poi: ScannedPoi) {
     iconSize: [34, 34],
     iconAnchor: [17, 17],
     html: `
-      <div style="background-color: ${color};" class="relative flex items-center justify-center w-[34px] h-[34px] rounded-full text-white shadow-[0_3px_10px_rgba(15,23,42,0.3)] border-2 border-white text-type-label font-bold tabular-nums cursor-pointer hover:scale-125 transition-transform duration-150">
+      <div style="background-color: ${color};" class="relative flex items-center justify-center w-[34px] h-[34px] rounded-full text-white border-2 border-white shadow-[0_0_0_2px_rgba(2,6,23,0.85),0_4px_12px_rgba(2,6,23,0.45)] text-type-label font-bold tabular-nums cursor-pointer map-marker-hover transition-transform duration-150">
         ${ratingText ? `<span>${ratingText}</span>` : `<span class="w-2 h-2 rounded-full bg-white"></span>`}
       </div>
     `,
@@ -150,10 +157,10 @@ function createAnchorIcon(anchor: AnchorItem) {
 
   return L.divIcon({
     className: "!bg-transparent !border-0",
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
     html: `
-      <div style="background-color: ${cfg.bg};" class="relative flex items-center justify-center w-8 h-8 rounded-lg text-white shadow-[0_4px_12px_rgba(15,23,42,0.32)] border-2 border-white cursor-pointer hover:scale-125 transition-transform duration-150 ring-2 ${cfg.ring}">
+      <div style="background-color: ${cfg.bg};" class="relative flex items-center justify-center w-[34px] h-[34px] rounded-lg text-white border-2 border-white shadow-[0_0_0_2px_rgba(2,6,23,0.85),0_4px_12px_rgba(2,6,23,0.45)] cursor-pointer map-marker-hover transition-transform duration-150">
         ${iconMarkup}
       </div>
     `,
@@ -240,7 +247,7 @@ export default function FullMapCanvas({
   const competitorGroupRef = useRef<L.LayerGroup | null>(null);
   const anchorGroupRef = useRef<L.LayerGroup | null>(null);
   const quadrantGroupRef = useRef<L.LayerGroup | null>(null);
-  const radiusCircleRef = useRef<L.Circle | null>(null);
+  const radiusGroupRef = useRef<L.LayerGroup | null>(null);
   const pickedMarkerRef = useRef<L.Marker | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const prevActiveIdRef = useRef<string | null>(null);
@@ -274,6 +281,7 @@ export default function FullMapCanvas({
       });
 
       basemapLayersRef.current = attachBasemapLayers(map, basemap);
+      radiusGroupRef.current = L.layerGroup().addTo(map);
       competitorGroupRef.current = L.layerGroup().addTo(map);
       anchorGroupRef.current = L.layerGroup().addTo(map);
       quadrantGroupRef.current = L.layerGroup().addTo(map);
@@ -288,9 +296,8 @@ export default function FullMapCanvas({
     markersRef.current.clear();
 
     if (items.length === 0) {
-      if (radiusCircleRef.current) {
-        radiusCircleRef.current.remove();
-        radiusCircleRef.current = null;
+      if (!pickedPoint && !scanResult) {
+        radiusGroupRef.current?.clearLayers();
       }
       return;
     }
@@ -398,46 +405,63 @@ export default function FullMapCanvas({
       prevActiveIdRef.current = activeId;
     }
 
-    if (radiusCircleRef.current) {
-      radiusCircleRef.current.remove();
-      radiusCircleRef.current = null;
+    if (!pickedPoint) {
+      const flyCoords = scanResult
+        ? ([scanResult.center.lat, scanResult.center.lng] as [number, number])
+        : selectedItem?.coordinates;
+      const flyRadius = scanResult ? scanResult.radius_meters : selectedItem?.radius_meters;
+
+      if (flyCoords && flyRadius) {
+        const mapHeight = map.getSize().y || window.innerHeight || 800;
+        const targetZoom = calculateBufferZoom(flyCoords[0], flyRadius, mapHeight);
+
+        map.flyTo(flyCoords, targetZoom, {
+          duration: isReduced ? 0 : 0.7,
+        });
+      }
     }
+  }, [activeId, items, selectedItem, pickedPoint, pickedRadius, scanResult, isReduced]);
+
+  useEffect(() => {
+    const radiusGroup = radiusGroupRef.current;
+    if (!radiusGroup) return;
+
+    radiusGroup.clearLayers();
 
     const targetCoords: [number, number] | undefined =
       pickedPoint ??
       (scanResult ? [scanResult.center.lat, scanResult.center.lng] : selectedItem?.coordinates);
-    const targetRadius: number | undefined =
-      pickedPoint ? pickedRadius : (scanResult ? scanResult.radius_meters : selectedItem?.radius_meters);
+    const targetRadius: number | undefined = pickedPoint
+      ? pickedRadius
+      : scanResult
+        ? scanResult.radius_meters
+        : selectedItem?.radius_meters;
 
-    if (targetCoords && targetRadius) {
-      const accentColor = getAccentColor();
-      radiusCircleRef.current = L.circle(targetCoords, {
-        radius: targetRadius,
-        color: accentColor,
-        weight: 2,
-        dashArray: pickedPoint ? "5, 6" : undefined,
-        fillColor: accentColor,
-        fillOpacity: 0.1,
-        interactive: false,
-      }).addTo(map);
+    if (!targetCoords || !targetRadius) return;
 
-      if (!pickedPoint) {
-        const flyCoords = scanResult
-          ? ([scanResult.center.lat, scanResult.center.lng] as [number, number])
-          : selectedItem?.coordinates;
-        const flyRadius = scanResult ? scanResult.radius_meters : selectedItem?.radius_meters;
+    const isSatellite = basemap === "esri-satellite";
+    const accentColor = getAccentColor();
 
-        if (flyCoords && flyRadius) {
-          const mapHeight = map.getSize().y || window.innerHeight || 800;
-          const targetZoom = calculateBufferZoom(flyCoords[0], flyRadius, mapHeight);
+    L.circle(targetCoords, {
+      radius: targetRadius,
+      color: isSatellite ? "#020617" : "#FFFFFF",
+      weight: isSatellite ? 7 : 6,
+      opacity: isSatellite ? 0.78 : 0.92,
+      fill: false,
+      interactive: false,
+    }).addTo(radiusGroup);
 
-          map.flyTo(flyCoords, targetZoom, {
-            duration: isReduced ? 0 : 0.7,
-          });
-        }
-      }
-    }
-  }, [activeId, items, selectedItem, pickedPoint, pickedRadius, scanResult, isReduced]);
+    L.circle(targetCoords, {
+      radius: targetRadius,
+      color: isSatellite ? "#38BDF8" : accentColor,
+      weight: 3,
+      opacity: 1,
+      dashArray: pickedPoint ? "6, 6" : undefined,
+      fillColor: isSatellite ? "#38BDF8" : accentColor,
+      fillOpacity: isSatellite ? 0.18 : 0.13,
+      interactive: false,
+    }).addTo(radiusGroup);
+  }, [selectedItem, pickedPoint, pickedRadius, scanResult, basemap]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -451,18 +475,18 @@ export default function FullMapCanvas({
     if (pickedPoint) {
       const pinHtml = `
         <div class="relative flex flex-col items-center">
-          <div class="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 text-white text-type-label font-semibold rounded-full shadow-hud border border-white/25 whitespace-nowrap">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <div class="flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-950 text-white text-type-label font-semibold rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(2,6,23,0.85),0_8px_20px_rgba(2,6,23,0.48)] whitespace-nowrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-1 ring-white/80"></span>
             Target Lokasi
           </div>
-          <div class="w-3.5 h-3.5 bg-slate-900 rotate-45 -mt-2 border-r border-b border-white/25"></div>
+          <div class="w-3.5 h-3.5 bg-slate-950 rotate-45 -mt-2 border-r-2 border-b-2 border-white"></div>
         </div>
       `;
 
       const targetIcon = L.divIcon({
         className: "!bg-transparent !border-0",
-        iconSize: [142, 52],
-        iconAnchor: [71, 52],
+        iconSize: [148, 54],
+        iconAnchor: [74, 54],
         html: pinHtml,
       });
 
@@ -476,47 +500,69 @@ export default function FullMapCanvas({
   }, [pickedPoint, isReduced]);
 
   useEffect(() => {
-    const map = mapInstanceRef.current;
-    const competitorGroup = competitorGroupRef.current;
-    const anchorGroup = anchorGroupRef.current;
     const quadrantGroup = quadrantGroupRef.current;
-    if (!map || !competitorGroup || !anchorGroup || !quadrantGroup) return;
+    if (!quadrantGroup) return;
 
     quadrantGroup.clearLayers();
-    competitorGroup.clearLayers();
-    anchorGroup.clearLayers();
 
     if (!scanResult) return;
 
-    const { quadrants, pois } = scanResult;
+    const isSatellite = basemap === "esri-satellite";
+    const { quadrants } = scanResult;
 
     Object.entries(quadrants).forEach(([code, q]) => {
-      const color = QUADRANT_COLORS[code as keyof typeof QUADRANT_COLORS] || "#1A49C6";
+      const quadrantKey = code as keyof typeof QUADRANT_COLORS;
+      const color = isSatellite
+        ? QUADRANT_SATELLITE_COLORS[quadrantKey] || "#60A5FA"
+        : QUADRANT_COLORS[quadrantKey] || "#1A49C6";
       const bounds: L.LatLngBoundsExpression = [
         [q.bounds.low.latitude, q.bounds.low.longitude],
         [q.bounds.high.latitude, q.bounds.high.longitude],
       ];
 
+      const casingRect = L.rectangle(bounds, {
+        color: isSatellite ? "#020617" : "#FFFFFF",
+        weight: 5,
+        opacity: isSatellite ? 0.78 : 0.92,
+        fill: false,
+        interactive: false,
+      });
+
       const rect = L.rectangle(bounds, {
         color,
-        weight: 1.5,
-        dashArray: "4, 5",
+        weight: 2.5,
+        dashArray: "6, 6",
         fillColor: color,
-        fillOpacity: 0.06,
+        fillOpacity: isSatellite ? 0.14 : 0.08,
       });
 
       const label = L.tooltip({
         permanent: true,
         direction: "center",
         className:
-          "bg-white/95 text-slate-900 text-type-label font-bold px-2.5 py-1 rounded-md shadow-sm ring-1 ring-slate-950/10",
+          "!bg-slate-950/95 !text-white !border-2 !border-white !text-type-label !font-bold !px-2.5 !py-1 !rounded-lg !shadow-[0_4px_14px_rgba(2,6,23,0.45)]",
       })
         .setContent(`${q.name} (${q.raw_count} titik)`)
         .setLatLng([q.center.latitude, q.center.longitude]);
 
       rect.bindTooltip(label);
+      quadrantGroup.addLayer(casingRect);
       quadrantGroup.addLayer(rect);
     });
+  }, [scanResult, basemap]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const competitorGroup = competitorGroupRef.current;
+    const anchorGroup = anchorGroupRef.current;
+    if (!map || !competitorGroup || !anchorGroup) return;
+
+    competitorGroup.clearLayers();
+    anchorGroup.clearLayers();
+
+    if (!scanResult) return;
+
+    const { pois } = scanResult;
 
     pois.forEach((poi) => {
       if (!poi.latitude || !poi.longitude) return;
@@ -610,12 +656,12 @@ export default function FullMapCanvas({
     if (userLocation) {
       const userIcon = L.divIcon({
         className: "!bg-transparent !border-0",
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
         html: `
-          <div class="relative flex h-6 w-6 items-center justify-center pointer-events-none select-none">
-            <span class="user-location-pulse-dot absolute h-5 w-5 rounded-full bg-accent-light"></span>
-            <span class="relative h-3.5 w-3.5 rounded-full bg-accent ring-2 ring-white shadow-md"></span>
+          <div class="relative flex h-7 w-7 items-center justify-center pointer-events-none select-none">
+            <span class="user-location-pulse-dot absolute h-6 w-6 rounded-full bg-sky-400/50"></span>
+            <span class="relative h-4 w-4 rounded-full bg-accent border-2 border-white shadow-[0_0_0_2px_rgba(2,6,23,0.85),0_4px_10px_rgba(2,6,23,0.45)]"></span>
           </div>
         `,
       });

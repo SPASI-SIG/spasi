@@ -94,7 +94,7 @@ export function MapLegend() {
                 <li className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2.5">
                     <span
-                      className="h-3 w-3 shrink-0 rounded-full border-2 border-accent bg-accent/15"
+                      className="h-3 w-3 shrink-0 rounded-full border-2 border-accent ring-1 ring-slate-950/35 bg-accent/20"
                       aria-hidden="true"
                     />
                     <span className="font-medium text-slate-800">Radius Buffer</span>
@@ -105,7 +105,7 @@ export function MapLegend() {
                 <li className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2.5">
                     <span
-                      className="h-3 w-3 shrink-0 rounded-full bg-accent ring-2 ring-accent/25"
+                      className="h-3.5 w-3.5 shrink-0 rounded-full bg-accent border-2 border-white ring-2 ring-slate-950/60"
                       aria-hidden="true"
                     />
                     <span className="font-medium text-slate-800">Lokasi Anda</span>
@@ -119,7 +119,7 @@ export function MapLegend() {
                       {QUADRANT_SWATCHES.map((q) => (
                         <span
                           key={q.code}
-                          className={cn("h-2.5 w-2.5 rounded-full ring-1 ring-white", q.color)}
+                          className={cn("h-2.5 w-2.5 rounded-full border border-white ring-1 ring-slate-950/40", q.color)}
                         />
                       ))}
                     </span>

@@ -48,7 +48,7 @@ export function ScoreMarker({
         <div
           data-testid="mini-hud-pill"
           aria-label={ariaLabel}
-          className="mini-hud-pill pointer-events-auto relative flex min-w-[240px] max-w-[300px] flex-col gap-2 rounded-2xl bg-white p-3.5 text-slate-900 shadow-hud ring-1 ring-slate-950/15"
+          className="mini-hud-pill pointer-events-auto relative flex min-w-[240px] max-w-[300px] flex-col gap-2 rounded-2xl bg-white p-3.5 text-slate-900 border-2 border-slate-900 shadow-[0_0_0_2px_rgba(255,255,255,0.94),0_12px_28px_rgba(2,6,23,0.45)]"
         >
           <div className="flex items-start justify-between gap-2">
             {shortTitle && (
@@ -81,19 +81,19 @@ export function ScoreMarker({
           </div>
 
           <div
-            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white border-r border-b border-slate-200 pointer-events-none"
+            className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white border-r-2 border-b-2 border-slate-900 pointer-events-none"
             aria-hidden="true"
           />
         </div>
 
-        <div className="relative mt-2.5 flex h-4 w-4 items-center justify-center">
+        <div className="relative mt-2.5 flex h-5 w-5 items-center justify-center">
           <span
-            className={cn("absolute h-3.5 w-3.5 rounded-full animate-marker-pulse", palette.dotClass)}
+            className={cn("absolute h-4 w-4 rounded-full animate-marker-pulse", palette.dotClass)}
             aria-hidden="true"
           />
           <span
             className={cn(
-              "relative h-3.5 w-3.5 rounded-full ring-[3px] ring-white shadow-[0_2px_8px_rgba(15,23,42,0.35)]",
+              "relative h-4 w-4 rounded-full border-[2.5px] border-white shadow-[0_0_0_2px_rgba(2,6,23,0.9),0_4px_12px_rgba(2,6,23,0.5)]",
               palette.dotClass
             )}
             aria-hidden="true"
@@ -107,18 +107,18 @@ export function ScoreMarker({
     <div
       aria-label={ariaLabel}
       title={ariaLabel}
-      className="group relative custom-map-pin h-10 min-w-[76px] flex items-center justify-center gap-1.5 rounded-full bg-white ring-1 ring-slate-950/15 px-3.5 py-1.5 shadow-hud text-slate-900 text-type-label font-bold cursor-pointer select-none transition-transform duration-150 ease-out hover:scale-[1.06] focus-visible:scale-[1.06] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group relative custom-map-pin map-marker-hover h-10 min-w-[82px] flex items-center justify-center gap-1.5 rounded-full bg-slate-950 border-2 border-white px-3.5 py-1.5 shadow-[0_0_0_1.5px_rgba(2,6,23,0.85),0_6px_18px_rgba(2,6,23,0.48)] text-white text-type-label font-bold cursor-pointer select-none transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
     >
       <span
-        className={cn("h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10", palette.dotClass)}
+        className={cn("h-2.5 w-2.5 shrink-0 rounded-full ring-[1.5px] ring-white/95", palette.dotClass)}
         aria-hidden="true"
       />
       <span className="tabular-nums">{formattedScore}</span>
-      {businessType && <SectorIcon type={businessType} className="h-4 w-4 shrink-0 text-slate-600" />}
+      {businessType && <SectorIcon type={businessType} className="h-4 w-4 shrink-0 text-slate-200" />}
 
       {shortTitle && (
         <div
-          className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 z-30 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-type-label font-semibold text-white shadow-hud"
+          className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 z-30 whitespace-nowrap rounded-lg bg-slate-950 border border-white/80 px-2.5 py-1 text-type-label font-semibold text-white shadow-[0_6px_16px_rgba(2,6,23,0.45)]"
           aria-hidden="true"
         >
           {formatBalancedText(shortTitle)}
