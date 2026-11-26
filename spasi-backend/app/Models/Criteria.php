@@ -6,5 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Criteria extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'code',
+        'name',
+        'weight',
+        'type',
+        'description',
+    ];
 }
