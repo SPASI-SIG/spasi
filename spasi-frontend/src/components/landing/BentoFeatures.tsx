@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
 import { BlurFade } from "@/components/magicui/BlurFade";
 
@@ -9,6 +10,8 @@ interface FeatureRow {
   descriptionPrimary: string;
   descriptionSecondary: string;
   reverseLayout: boolean;
+  imageSrc: string;
+  imageAlt: string;
 }
 
 const FEATURES: FeatureRow[] = [
@@ -20,6 +23,9 @@ const FEATURES: FeatureRow[] = [
     descriptionSecondary:
       "Dapatkan pemahaman utuh mengenai kepadatan aktivitas ekonomi, jalur lalu lintas utama, dan konsentrasi target pasar di sekitar lokasi pilihan tanpa perlu survei lapangan manual yang memakan waktu berminggu-minggu.",
     reverseLayout: false,
+    imageSrc: "/images/landing/feature-mapping.webp",
+    imageAlt:
+      "Antarmuka Ruang Analisis Spasial SPASI menampilkan pemilihan titik target lokasi dan radius buffer 1,0 km pada peta Kota Bogor.",
   },
   {
     id: "scoring",
@@ -29,6 +35,9 @@ const FEATURES: FeatureRow[] = [
     descriptionSecondary:
       "Hasil perhitungan disajikan dalam bentuk skor potensi terpadu dan peringkat kelayakan wilayah, memberikan landasan empiris yang kuat sebelum Anda memutuskan menandatangani kontrak sewa tempat usaha.",
     reverseLayout: true,
+    imageSrc: "/images/landing/feature-scoring.webp",
+    imageAlt:
+      "Hasil kalkulasi skor kelayakan lokasi 84,5% Sangat Layak beserta pembobotan kriteria SPK dan sebaran 4 kuadran kompetitor di SPASI.",
   },
   {
     id: "consultant",
@@ -38,6 +47,9 @@ const FEATURES: FeatureRow[] = [
     descriptionSecondary:
       "Setiap rekomendasi yang diberikan berakar sepenuhnya pada data spasial nyata dari radius usaha yang Anda tentukan, menjamin strategi bisnis yang realistis, aplikatif, dan bebas dari asumsi tak berdasar.",
     reverseLayout: false,
+    imageSrc: "/images/landing/feature-consultant.webp",
+    imageAlt:
+      "Konsultan AI Geospasial SPASI memberikan analisis kompetitor terdekat dan rekomendasi strategi bisnis berbasis konteks lokasi nyata.",
   },
   {
     id: "reporting",
@@ -47,6 +59,9 @@ const FEATURES: FeatureRow[] = [
     descriptionSecondary:
       "Gunakan berkas evaluasi komprehensif ini untuk mempresentasikan rencana ekspansi bisnis Anda kepada mitra strategis, investor, perbankan, maupun pemangku kepentingan dengan keyakinan penuh.",
     reverseLayout: true,
+    imageSrc: "/images/landing/feature-reporting.webp",
+    imageAlt:
+      "Panel Ringkasan Portofolio SPASI menampilkan skor rata-rata, distribusi kelayakan, sebaran sektor, dan titik lokasi pada peta.",
   },
 ];
 
@@ -99,12 +114,14 @@ export function BentoFeatures() {
                     feature.reverseLayout ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <div className="relative mx-auto w-full max-w-[800px] aspect-[4/3] overflow-hidden rounded-3xl bg-slate-100 border border-slate-200/80 flex items-center justify-center">
-                    <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200/60 select-none">
-                      <span className="font-display text-xl sm:text-2xl font-bold text-slate-400 tracking-wider">
-                        Coming Soon
-                      </span>
-                    </div>
+                  <div className="relative mx-auto w-full max-w-[800px] aspect-[4/3] overflow-hidden rounded-3xl bg-slate-100 border border-slate-200/80">
+                    <Image
+                      src={feature.imageSrc}
+                      alt={feature.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 800px"
+                      className="object-cover object-left-top"
+                    />
                   </div>
                 </div>
               </div>

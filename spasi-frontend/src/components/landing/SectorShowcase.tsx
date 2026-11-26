@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { UtensilsCrossed, ShoppingBag, Wrench, Compass, ChevronLeft, ChevronRight } from "lucide-react";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
 import { BlurFade } from "@/components/magicui/BlurFade";
@@ -12,6 +13,8 @@ interface SectorSlide {
   category: string;
   icon: typeof UtensilsCrossed;
   latLng: string;
+  imageSrc: string;
+  imageAlt: string;
 }
 
 const SECTOR_SLIDES: SectorSlide[] = [
@@ -21,7 +24,10 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Kuliner (F&B)",
     category: "Kafe, Restoran & Rumah Makan",
     icon: UtensilsCrossed,
-    latLng: "LAT: -6.5971 • LNG: 106.8060",
+    latLng: "LAT: -6.6024 • LNG: 106.8077",
+    imageSrc: "/images/landing/sector-fnb.webp",
+    imageAlt:
+      "Tampilan aplikasi SPASI untuk sektor Kuliner (F&B) dengan skor kelayakan 84,5% Sangat Layak dan pemetaan 4 kuadran kompetitor.",
   },
   {
     id: "retail",
@@ -29,7 +35,10 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Ritel & Belanja",
     category: "Minimarket, Kelontong & Supermarket",
     icon: ShoppingBag,
-    latLng: "LAT: -6.5892 • LNG: 106.7931",
+    latLng: "LAT: -6.6152 • LNG: 106.8021",
+    imageSrc: "/images/landing/sector-retail.webp",
+    imageAlt:
+      "Tampilan aplikasi SPASI untuk sektor Ritel & Belanja dengan skor kelayakan 63,2% Layak dan sebaran kompetitor minimarket.",
   },
   {
     id: "services",
@@ -37,7 +46,10 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Jasa & Layanan",
     category: "Laundry, Barbershop & Perbaikan",
     icon: Wrench,
-    latLng: "LAT: -6.5624 • LNG: 106.7825",
+    latLng: "LAT: -6.5792 • LNG: 106.8113",
+    imageSrc: "/images/landing/sector-services.webp",
+    imageAlt:
+      "Tampilan aplikasi SPASI untuk sektor Jasa & Layanan dengan skor kelayakan 41,8% Kurang Layak dan pemetaan fasilitas sekitar.",
   },
 ];
 
@@ -163,28 +175,25 @@ export function SectorShowcase() {
                 </div>
               </div>
 
-              <div className="relative flex-1 min-h-0 bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200/50">
+              <div className="relative flex-1 min-h-0 bg-slate-100">
                 {SECTOR_SLIDES.map((sector, index) => {
                   const isActive = index === activeIndex;
-                  const Icon = sector.icon;
                   return (
                     <div
                       key={sector.id}
-                      className={`absolute inset-0 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500 ease-in-out select-none ${
+                      aria-hidden={!isActive}
+                      className={`absolute inset-0 transition-opacity duration-500 ease-in-out select-none ${
                         isActive ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
                       }`}
                     >
-                      <div className="flex flex-col items-center max-w-lg px-4">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white border border-slate-200 text-accent mb-6">
-                          <Icon className="h-8 w-8" />
-                        </div>
-                        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                          Hasil Analisis Sektor &bull; {sector.category}
-                        </p>
-                        <span className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-400 tracking-tight">
-                          Coming Soon
-                        </span>
-                      </div>
+                      <Image
+                        src={sector.imageSrc}
+                        alt={sector.imageAlt}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1280px) 100vw, 1280px"
+                        className="object-cover object-left-top"
+                      />
                     </div>
                   );
                 })}
@@ -192,19 +201,19 @@ export function SectorShowcase() {
                 <button
                   onClick={handlePrev}
                   aria-label="Sektor sebelumnya"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="absolute left-4 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 ring-1 ring-slate-950/10 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
                 <button
                   onClick={handleNext}
                   aria-label="Sektor selanjutnya"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 border border-slate-200 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="absolute right-4 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 ring-1 ring-slate-950/10 text-slate-700 hover:bg-white hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
 
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 ring-1 ring-slate-950/10 backdrop-blur-sm">
                   {SECTOR_SLIDES.map((sector, index) => (
                     <button
                       key={sector.id}
