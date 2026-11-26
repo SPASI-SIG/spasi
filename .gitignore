@@ -4,6 +4,8 @@
 *.code-workspace
 .mnemon/
 **/.mnemon/
+.flyenv
+**/.flyenv
 
 # OS
 .DS_Store
