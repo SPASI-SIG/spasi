@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bookmark, Briefcase, Check, Sliders, User, X } from "lucide-react";
+import { AlertCircle, Bookmark, Briefcase, Check, Sliders, User, X } from "lucide-react";
 import type { User as AuthUser } from "@/types/auth";
 import type { BusinessType } from "@/types/spatial";
+import { ApiError } from "@/lib/api-client";
+import { authService } from "@/services/auth.service";
 import { cn } from "@/lib/utils";
 
 export interface UserPreferences {
@@ -73,6 +75,7 @@ export interface SettingsModalProps {
   user?: AuthUser | null;
   onSavedAnalysesClick?: () => void;
   onPreferencesChange?: (prefs: UserPreferences) => void;
+  onUserUpdated?: (user: AuthUser) => void;
 }
 
 export function SettingsModal({
@@ -81,21 +84,27 @@ export function SettingsModal({
   user,
   onSavedAnalysesClick,
   onPreferencesChange,
+  onUserUpdated,
 }: SettingsModalProps) {
-  const [username, setUsername] = React.useState(user?.name ?? "Pengembang SPASI");
-  const [email, setEmail] = React.useState(user?.email ?? "dev@spasi.local");
+  const [username, setUsername] = React.useState(user?.name ?? "Pengguna SPASI");
+  const [email, setEmail] = React.useState(user?.email ?? "user@spasi.local");
   const [prefs, setPrefs] = React.useState<UserPreferences>(DEFAULT_USER_PREFERENCES);
   const [savedSnapshot, setSavedSnapshot] = React.useState<string>("");
+  const [saving, setSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
   const [savedSuccess, setSavedSuccess] = React.useState(false);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const canEditProfile =
+    authService.isAuthenticated() && Boolean(user) && String(user?.id) !== "guest";
 
   React.useEffect(() => {
     const stored = loadUserPreferences();
     setPrefs(stored);
     setSavedSnapshot(
       JSON.stringify({
-        username: user?.name ?? "Pengembang SPASI",
-        email: user?.email ?? "dev@spasi.local",
+        username: user?.name ?? "Pengguna SPASI",
+        email: user?.email ?? "user@spasi.local",
         ...stored,
       })
     );
@@ -117,8 +126,41 @@ export function SettingsModal({
   const currentSnapshot = JSON.stringify({ username, email, ...prefs });
   const hasChanges = savedSnapshot !== "" && currentSnapshot !== savedSnapshot;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveError(null);
+    setSavedSuccess(false);
+
+    const profileChanged =
+      canEditProfile &&
+      (username.trim() !== (user?.name ?? "") || email.trim() !== (user?.email ?? ""));
+
+    if (profileChanged) {
+      if (!username.trim() || !email.trim()) {
+        setSaveError("Nama pengguna dan alamat email wajib diisi.");
+        return;
+      }
+
+      try {
+        setSaving(true);
+        const updatedUser = await authService.updateProfile({
+          name: username.trim(),
+          email: email.trim(),
+        });
+        onUserUpdated?.(updatedUser);
+      } catch (err) {
+        setSaveError(
+          err instanceof ApiError
+            ? err.message
+            : "Gagal memperbarui profil akun. Silakan coba kembali."
+        );
+        setSaving(false);
+        return;
+      } finally {
+        setSaving(false);
+      }
+    }
+
     saveUserPreferences(prefs);
     onPreferencesChange?.(prefs);
     setSavedSnapshot(currentSnapshot);
@@ -175,9 +217,15 @@ export function SettingsModal({
                   <input
                     id="settings-username"
                     type="text"
+                    readOnly={!canEditProfile}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-type-body text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className={cn(
+                      "mt-1.5 w-full rounded-xl border border-slate-200/90 px-3.5 py-2.5 text-type-body transition-colors focus:outline-none",
+                      canEditProfile
+                        ? "bg-white text-slate-900 focus:border-accent focus:ring-2 focus:ring-accent/20"
+                        : "bg-slate-100/80 text-slate-500 cursor-not-allowed"
+                    )}
                   />
                 </div>
 
@@ -188,12 +236,24 @@ export function SettingsModal({
                   <input
                     id="settings-email"
                     type="email"
+                    readOnly={!canEditProfile}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-type-body text-slate-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-colors"
+                    className={cn(
+                      "mt-1.5 w-full rounded-xl border border-slate-200/90 px-3.5 py-2.5 text-type-body transition-colors focus:outline-none",
+                      canEditProfile
+                        ? "bg-white text-slate-900 focus:border-accent focus:ring-2 focus:ring-accent/20"
+                        : "bg-slate-100/80 text-slate-500 cursor-not-allowed"
+                    )}
                   />
                 </div>
               </div>
+
+              {!canEditProfile && (
+                <p className="text-type-label text-slate-500">
+                  Masuk dengan akun SPASI untuk memperbarui nama atau email.
+                </p>
+              )}
 
               {onSavedAnalysesClick && (
                 <button
@@ -306,6 +366,16 @@ export function SettingsModal({
               </div>
             </section>
 
+            {saveError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-type-body font-medium text-rose-800"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" strokeWidth={1.75} aria-hidden="true" />
+                <span>{saveError}</span>
+              </div>
+            )}
+
             {savedSuccess && (
               <div
                 role="status"
@@ -328,14 +398,15 @@ export function SettingsModal({
               </Dialog.Close>
               <button
                 type="submit"
+                disabled={saving}
                 className={cn(
-                  "rounded-xl px-5 py-2.5 text-type-body font-semibold text-white active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                  "rounded-xl px-5 py-2.5 text-type-body font-semibold text-white active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed",
                   hasChanges
                     ? "bg-accent hover:bg-accent-hover"
                     : "bg-accent/90 hover:bg-accent"
                 )}
               >
-                Simpan Perubahan
+                {saving ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
             </div>
           </form>

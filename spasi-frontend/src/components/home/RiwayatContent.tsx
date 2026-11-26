@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Download } from "lucide-react";
+import * as React from "react";
+import { ArrowUpRight, Check, Download } from "lucide-react";
 import type { RecentAnalysis } from "@/types/home";
 import type { BusinessType } from "@/types/spatial";
 import { FEASIBILITY_PALETTE, formatScore } from "@/lib/feasibility";
@@ -20,7 +21,51 @@ const SECTOR_LABELS: Record<BusinessType, string> = {
   services: "Jasa",
 };
 
+function toFilenameSlug(title: string, fallbackId: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return slug || fallbackId;
+}
+
 export function RiwayatContent({ items, selectedId, onInspect, onClose }: RiwayatContentProps) {
+  const [downloadedId, setDownloadedId] = React.useState<string | null>(null);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleDownload = (entry: RecentAnalysis) => {
+    if (typeof window === "undefined") return;
+
+    const payload = {
+      exported_at: new Date().toISOString(),
+      platform: "SPASI",
+      analysis: entry,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `spasi-${toFilenameSlug(entry.title, entry.analysis_id)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    setDownloadedId(entry.analysis_id);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setDownloadedId(null), 1500);
+  };
+
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
       <PanelHero
@@ -44,6 +89,7 @@ export function RiwayatContent({ items, selectedId, onInspect, onClose }: Riwaya
               const palette =
                 FEASIBILITY_PALETTE[entry.classification] ?? FEASIBILITY_PALETTE["Layak"];
               const isSelected = entry.analysis_id === selectedId;
+              const isDownloaded = downloadedId === entry.analysis_id;
               const formattedDate = new Date(entry.created_at).toLocaleDateString("id-ID", {
                 day: "numeric",
                 month: "short",
@@ -98,11 +144,21 @@ export function RiwayatContent({ items, selectedId, onInspect, onClose }: Riwaya
 
                     <button
                       type="button"
-                      title="Unduh ringkasan analisis"
+                      onClick={() => handleDownload(entry)}
+                      title={isDownloaded ? "Laporan diunduh" : "Unduh ringkasan analisis"}
                       aria-label={`Unduh ringkasan analisis ${entry.title}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-accent-soft hover:text-accent active:scale-[0.97] transition-[color,background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className={cn(
+                        "flex h-9 w-9 items-center justify-center rounded-full active:scale-[0.97] transition-[color,background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                        isDownloaded
+                          ? "bg-tier-success-bg text-tier-success-text"
+                          : "text-slate-500 hover:bg-accent-soft hover:text-accent"
+                      )}
                     >
-                      <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      {isDownloaded ? (
+                        <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      ) : (
+                        <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                 </li>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Info, Settings } from "lucide-react";
+import { Info, LogIn, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ServerStatusIndicator } from "./ServerStatusIndicator";
 
@@ -12,6 +12,8 @@ export interface LainnyaMenuProps {
   onOpenSettings: () => void;
   onOpenAbout: () => void;
   isPanelOpen?: boolean;
+  isAuthenticated?: boolean;
+  onAuthAction?: () => void;
 }
 
 export function LainnyaMenu({
@@ -20,6 +22,8 @@ export function LainnyaMenu({
   onOpenSettings,
   onOpenAbout,
   isPanelOpen = false,
+  isAuthenticated = false,
+  onAuthAction,
 }: LainnyaMenuProps) {
   const menuRef = React.useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -105,6 +109,38 @@ export function LainnyaMenu({
               <Info className="h-4 w-4 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Tentang SPASI</span>
             </button>
+
+            {onAuthAction && (
+              <>
+                <div className="my-1 h-px bg-slate-100 -mx-3" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onClose();
+                    onAuthAction();
+                  }}
+                  className={cn(
+                    "flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2.5 -mx-3 text-type-body font-semibold active:scale-[0.97] transition-[color,background-color,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    isAuthenticated
+                      ? "text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                      : "text-accent hover:bg-accent-soft/70 hover:text-accent-hover"
+                  )}
+                >
+                  {isAuthenticated ? (
+                    <>
+                      <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Keluar</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Masuk ke Akun</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </div>
 
           <ServerStatusIndicator />

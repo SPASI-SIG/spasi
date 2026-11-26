@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type L from "leaflet";
 import { ApiError } from "@/lib/api-client";
+import { authService } from "@/services/auth.service";
 import { homeService } from "@/services/home.service";
 import { scanService } from "@/services/scan.service";
+import type { User } from "@/types/auth";
 import type { HubDataSource, HubOverview, RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
 import type { BusinessType } from "@/types/spatial";
@@ -61,8 +63,10 @@ export function HomeHub() {
   const [layerVisibility, setLayerVisibility] = useState<MapLayerVisibility>(
     DEFAULT_LAYER_VISIBILITY
   );
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const load = useCallback(async () => {
+    setIsAuthenticated(authService.isAuthenticated());
     try {
       const result = await homeService.getOverview();
       setState({ status: "ready", data: result.data, source: result.source });
@@ -270,6 +274,8 @@ export function HomeHub() {
           setScanResult(detail);
         } else {
           setViewingResult(null);
+          setPickedPoint(targetItem.coordinates);
+          setPickedRadius(targetItem.radius_meters);
         }
       } else {
         setViewingResult(null);
@@ -278,6 +284,27 @@ export function HomeHub() {
     },
     [selectedAnalysis]
   );
+
+  const handleAuthAction = useCallback(async () => {
+    if (isAuthenticated) {
+      await authService.logout();
+      setIsAuthenticated(false);
+    }
+    router.push("/login");
+  }, [isAuthenticated, router]);
+
+  const handleUserUpdated = useCallback((updatedUser: User) => {
+    setState((prev) => {
+      if (prev.status !== "ready") return prev;
+      return {
+        ...prev,
+        data: {
+          ...prev.data,
+          user: updatedUser,
+        },
+      };
+    });
+  }, []);
 
   const handleToggleLayer = useCallback((key: keyof MapLayerVisibility) => {
     setLayerVisibility((prev) => ({
@@ -394,6 +421,8 @@ export function HomeHub() {
         onClose={() => setIsLainnyaOpen(false)}
         onOpenSettings={() => setOverlayPanel("settings")}
         onOpenAbout={() => setOverlayPanel("about")}
+        isAuthenticated={isAuthenticated}
+        onAuthAction={() => void handleAuthAction()}
       />
 
       <SettingsModal
@@ -401,6 +430,7 @@ export function HomeHub() {
         onClose={() => setOverlayPanel(null)}
         user={data?.user}
         onPreferencesChange={handlePreferencesChange}
+        onUserUpdated={handleUserUpdated}
         onSavedAnalysesClick={() => {
           setOverlayPanel(null);
           setActivePanel("riwayat");
