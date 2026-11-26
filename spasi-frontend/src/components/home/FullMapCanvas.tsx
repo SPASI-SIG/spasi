@@ -22,6 +22,7 @@ export interface FullMapCanvasProps {
   items: RecentAnalysis[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onEmptyMapClick?: () => void;
   onMapReady?: (map: L.Map) => void;
   userLocation?: [number, number] | null;
   isPickingLocation?: boolean;
@@ -230,6 +231,7 @@ export default function FullMapCanvas({
   items,
   selectedId,
   onSelect,
+  onEmptyMapClick,
   onMapReady,
   userLocation,
   isPickingLocation = false,
@@ -251,9 +253,13 @@ export default function FullMapCanvas({
   const pickedMarkerRef = useRef<L.Marker | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const prevActiveIdRef = useRef<string | null>(null);
+  const isPickingLocationRef = useRef(isPickingLocation);
+  const onPickLocationRef = useRef(onPickLocation);
+  isPickingLocationRef.current = isPickingLocation;
+  onPickLocationRef.current = onPickLocation;
 
-  const activeId = selectedId ?? items[0]?.analysis_id ?? null;
-  const selectedItem = items.find((i) => i.analysis_id === activeId) ?? items[0] ?? null;
+  const activeId = selectedId ?? null;
+  const selectedItem = activeId ? items.find((i) => i.analysis_id === activeId) ?? null : null;
 
   const shouldReduceMotion = useReducedMotion();
   const isReduced = Boolean(shouldReduceMotion);
@@ -312,7 +318,12 @@ export default function FullMapCanvas({
         icon,
         zIndexOffset: isSelected ? 1000 : 0,
       }).addTo(map);
-      marker.on("click", () => {
+      marker.on("click", (e) => {
+        L.DomEvent.stopPropagation(e);
+        if (isPickingLocationRef.current) {
+          onPickLocationRef.current?.(e.latlng.lat, e.latlng.lng);
+          return;
+        }
         onSelect(item.analysis_id);
       });
 
@@ -363,22 +374,26 @@ export default function FullMapCanvas({
     if (!map) return;
 
     const handleClick = (e: L.LeafletMouseEvent) => {
-      if (isPickingLocation && onPickLocation) {
-        onPickLocation(e.latlng.lat, e.latlng.lng);
+      if (isPickingLocation) {
+        onPickLocation?.(e.latlng.lat, e.latlng.lng);
+        return;
       }
+
+      const target = e.originalEvent.target as HTMLElement | null;
+      if (target?.closest(".leaflet-marker-icon, .leaflet-popup")) {
+        return;
+      }
+
+      onEmptyMapClick?.();
     };
 
     map.on("click", handleClick);
-    if (isPickingLocation) {
-      map.getContainer().style.cursor = "crosshair";
-    } else {
-      map.getContainer().style.cursor = "";
-    }
+    map.getContainer().style.cursor = isPickingLocation ? "crosshair" : "";
 
     return () => {
       map.off("click", handleClick);
     };
-  }, [isPickingLocation, onPickLocation]);
+  }, [isPickingLocation, onPickLocation, onEmptyMapClick]);
 
   useEffect(() => {
     if (!mapInstanceRef.current) return;
@@ -534,6 +549,7 @@ export default function FullMapCanvas({
         dashArray: "6, 6",
         fillColor: color,
         fillOpacity: isSatellite ? 0.14 : 0.08,
+        interactive: false,
       });
 
       const label = L.tooltip({

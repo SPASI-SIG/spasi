@@ -9,7 +9,7 @@ import { scanService } from "@/services/scan.service";
 import type { HubDataSource, HubOverview, RecentAnalysis } from "@/types/home";
 import type { SpatialScanResult } from "@/types/scan";
 import type { BusinessType } from "@/types/spatial";
-import { BOGOR_CENTER, calculateBufferZoom, isNearBogor } from "@/lib/geo";
+import { BOGOR_CENTER, calculateBufferZoom } from "@/lib/geo";
 import {
   DEFAULT_LAYER_VISIBILITY,
   FullMapWrapper,
@@ -94,14 +94,11 @@ export function HomeHub() {
   }, []);
 
   useEffect(() => {
-    if (state.status === "ready" && state.data.recent_analyses.length > 0) {
+    if (state.status === "ready") {
       setSelectedAnalysisId((prev) => {
+        if (!prev) return null;
         const exists = state.data.recent_analyses.some((a) => a.analysis_id === prev);
-        if (exists) return prev;
-        const bogorItem = state.data.recent_analyses.find((a) =>
-          isNearBogor(a.coordinates[0], a.coordinates[1])
-        );
-        return bogorItem ? bogorItem.analysis_id : state.data.recent_analyses[0].analysis_id;
+        return exists ? prev : null;
       });
     }
   }, [state]);
@@ -143,9 +140,9 @@ export function HomeHub() {
   const data = state.status === "ready" ? state.data : null;
   const selectedAnalysis = useMemo(
     () =>
-      data?.recent_analyses.find((a) => a.analysis_id === selectedAnalysisId) ??
-      data?.recent_analyses[0] ??
-      null,
+      selectedAnalysisId
+        ? data?.recent_analyses.find((a) => a.analysis_id === selectedAnalysisId) ?? null
+        : null,
     [data, selectedAnalysisId]
   );
 
@@ -237,6 +234,16 @@ export function HomeHub() {
     setIsPickingLocation(false);
   }, []);
 
+  const handleEmptyMapClick = useCallback(() => {
+    if (isPickingLocation) return;
+    setActivePanel(null);
+    setRingkasanView("overview");
+    setSelectedAnalysisId(null);
+    setViewingResult(null);
+    setScanResult(null);
+    setIsLainnyaOpen(false);
+  }, [isPickingLocation]);
+
   const handleScanSuccess = useCallback(
     (result: SpatialScanResult) => {
       setScanResult(result);
@@ -287,6 +294,7 @@ export function HomeHub() {
         items={data?.recent_analyses ?? null}
         selectedId={selectedAnalysisId}
         onSelect={handleSelectFromMap}
+        onEmptyMapClick={handleEmptyMapClick}
         onMapReady={(map) => {
           mapRef.current = map;
         }}

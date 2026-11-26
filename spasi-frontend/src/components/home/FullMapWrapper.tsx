@@ -37,6 +37,7 @@ export interface FullMapWrapperProps {
   items: RecentAnalysis[] | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onEmptyMapClick?: () => void;
   onMapReady?: (map: L.Map) => void;
   userLocation?: [number, number] | null;
   isPickingLocation?: boolean;
@@ -52,6 +53,7 @@ export function FullMapWrapper({
   items,
   selectedId,
   onSelect,
+  onEmptyMapClick,
   onMapReady,
   userLocation,
   isPickingLocation,
@@ -80,6 +82,7 @@ export function FullMapWrapper({
       items={items}
       selectedId={selectedId}
       onSelect={onSelect}
+      onEmptyMapClick={onEmptyMapClick}
       onMapReady={onMapReady}
       userLocation={userLocation}
       isPickingLocation={isPickingLocation}
