@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { UtensilsCrossed, ShoppingBag, Wrench, Compass, ChevronLeft, ChevronRight } from "lucide-react";
+import { UtensilsCrossed, ShoppingBag, Wrench, ChevronLeft, ChevronRight } from "lucide-react";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
 import { BlurFade } from "@/components/magicui/BlurFade";
+import { BrowserWindowBar } from "./BrowserWindowBar";
 
 interface SectorSlide {
   id: string;
@@ -12,7 +13,6 @@ interface SectorSlide {
   name: string;
   category: string;
   icon: typeof UtensilsCrossed;
-  latLng: string;
   imageSrc: string;
   imageAlt: string;
 }
@@ -24,7 +24,6 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Kuliner (F&B)",
     category: "Kafe, Restoran & Rumah Makan",
     icon: UtensilsCrossed,
-    latLng: "LAT: -6.6024 • LNG: 106.8077",
     imageSrc: "/images/landing/sector-fnb.webp",
     imageAlt:
       "Tampilan aplikasi SPASI untuk sektor Kuliner (F&B) dengan skor kelayakan 84,5% Sangat Layak dan pemetaan 4 kuadran kompetitor.",
@@ -35,7 +34,6 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Ritel & Belanja",
     category: "Minimarket, Kelontong & Supermarket",
     icon: ShoppingBag,
-    latLng: "LAT: -6.6152 • LNG: 106.8021",
     imageSrc: "/images/landing/sector-retail.webp",
     imageAlt:
       "Tampilan aplikasi SPASI untuk sektor Ritel & Belanja dengan skor kelayakan 63,2% Layak dan sebaran kompetitor minimarket.",
@@ -46,7 +44,6 @@ const SECTOR_SLIDES: SectorSlide[] = [
     name: "Jasa & Layanan",
     category: "Laundry, Barbershop & Perbaikan",
     icon: Wrench,
-    latLng: "LAT: -6.5792 • LNG: 106.8113",
     imageSrc: "/images/landing/sector-services.webp",
     imageAlt:
       "Tampilan aplikasi SPASI untuk sektor Jasa & Layanan dengan skor kelayakan 41,8% Kurang Layak dan pemetaan fasilitas sekitar.",
@@ -150,30 +147,7 @@ export function SectorShowcase() {
             onMouseLeave={() => setIsPaused(false)}
           >
             <div className="relative w-full overflow-hidden rounded-2xl bg-white border border-slate-200/80 aspect-[4/3] sm:aspect-[16/9] flex flex-col">
-              <div className="flex h-11 sm:h-12 shrink-0 items-center justify-between border-b border-slate-200/80 bg-slate-100/70 px-4 sm:px-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                  </div>
-                  <div className="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-600">
-                    <Compass className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="font-mono text-[11px] text-slate-600">
-                      spasi.app/home?sector={activeSector.slug}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="hidden sm:inline-block rounded-full bg-white px-3 py-1 font-mono text-[11px] text-slate-600 tabular-nums border border-slate-200">
-                    {activeSector.latLng}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                    {activeSector.name}
-                  </span>
-                </div>
-              </div>
+              <BrowserWindowBar url={`spasi.app/home?sector=${activeSector.slug}`} />
 
               <div className="relative flex-1 min-h-0 bg-slate-100">
                 {SECTOR_SLIDES.map((sector, index) => {

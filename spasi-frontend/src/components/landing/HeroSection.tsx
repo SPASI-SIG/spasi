@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { Compass } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { KineticArrowButton } from "./KineticArrowButton";
 import { BlueHourPrism } from "./BlueHourPrism";
+import { BrowserWindowBar } from "./BrowserWindowBar";
 import { WordFadeIn } from "@/components/magicui/WordFadeIn";
 import { BlurFade } from "@/components/magicui/BlurFade";
 
@@ -84,30 +84,7 @@ export function HeroSection() {
           className="mx-auto mt-16 sm:mt-20 lg:mt-24 w-full max-w-6xl xl:max-w-7xl"
         >
           <div className="w-full overflow-hidden rounded-2xl bg-white border border-slate-200/80 aspect-[4/3] sm:aspect-[16/9] flex flex-col">
-            <div className="flex h-11 sm:h-12 shrink-0 items-center justify-between border-b border-slate-200/80 bg-slate-100/70 px-4 sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                </div>
-                <div className="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-600">
-                  <Compass className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="font-mono text-[11px] text-slate-600">
-                    spasi.app/home?id=anls-stc-0005
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
-                <span className="hidden sm:inline-block rounded-full bg-white px-3 py-1 font-mono text-[11px] text-slate-600 tabular-nums border border-slate-200">
-                  LAT: -6.6024 &bull; LNG: 106.8077
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                  Sesi Aktif
-                </span>
-              </div>
-            </div>
+            <BrowserWindowBar url="spasi.app/home?id=anls-stc-0005" />
 
             <div className="relative flex-1 min-h-0 bg-slate-100">
               <Image
