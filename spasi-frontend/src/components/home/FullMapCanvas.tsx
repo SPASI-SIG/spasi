@@ -131,18 +131,19 @@ const ANCHOR_CONFIG: Record<
   },
 };
 
-function renderAnchorSvg(category: string, sizeClass = "h-4 w-4"): string {
-  if (category === "education") {
-    return renderToStaticMarkup(<GraduationCap className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
-  }
-  if (category === "mall") {
-    return renderToStaticMarkup(<ShoppingBag className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
-  }
-  if (category === "transit") {
-    return renderToStaticMarkup(<TrainFront className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
-  }
-  return renderToStaticMarkup(<MapPin className={sizeClass} strokeWidth={1.75} aria-hidden="true" />);
-}
+const ANCHOR_WHITE_SVGS: Record<string, string> = {
+  education: renderToStaticMarkup(<GraduationCap className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />),
+  mall: renderToStaticMarkup(<ShoppingBag className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />),
+  transit: renderToStaticMarkup(<TrainFront className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />),
+  default: renderToStaticMarkup(<MapPin className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />),
+};
+
+const ANCHOR_SLATE_SVGS: Record<string, string> = {
+  education: renderToStaticMarkup(<GraduationCap className="h-4 w-4 text-slate-700" strokeWidth={1.75} aria-hidden="true" />),
+  mall: renderToStaticMarkup(<ShoppingBag className="h-4 w-4 text-slate-700" strokeWidth={1.75} aria-hidden="true" />),
+  transit: renderToStaticMarkup(<TrainFront className="h-4 w-4 text-slate-700" strokeWidth={1.75} aria-hidden="true" />),
+  default: renderToStaticMarkup(<MapPin className="h-4 w-4 text-slate-700" strokeWidth={1.75} aria-hidden="true" />),
+};
 
 const STAR_SVG = renderToStaticMarkup(
   <Star className="inline-block h-4 w-4 fill-amber-500 text-amber-500 -mt-0.5 mr-1" strokeWidth={1.75} aria-hidden="true" />
@@ -154,7 +155,7 @@ function createAnchorIcon(anchor: AnchorItem) {
     label: "Fasilitas",
     ring: "ring-slate-300",
   };
-  const iconMarkup = renderAnchorSvg(anchor.category, "h-4 w-4 text-white");
+  const iconMarkup = ANCHOR_WHITE_SVGS[anchor.category] ?? ANCHOR_WHITE_SVGS.default;
 
   return L.divIcon({
     className: "!bg-transparent !border-0",
@@ -284,6 +285,7 @@ export default function FullMapCanvas({
         scrollWheelZoom: true,
         zoomControl: false,
         attributionControl: false,
+        preferCanvas: true,
       });
 
       basemapLayersRef.current = attachBasemapLayers(map, basemap);
@@ -435,7 +437,7 @@ export default function FullMapCanvas({
         });
       }
     }
-  }, [activeId, items, selectedItem, pickedPoint, pickedRadius, scanResult, isReduced]);
+  }, [activeId, items, selectedItem, pickedPoint, scanResult, isReduced]);
 
   useEffect(() => {
     const radiusGroup = radiusGroupRef.current;
@@ -615,7 +617,7 @@ export default function FullMapCanvas({
           label: "Fasilitas",
           ring: "ring-slate-300",
         };
-        const badgeIcon = renderAnchorSvg(anchor.category, "h-4 w-4 text-slate-700");
+        const badgeIcon = ANCHOR_SLATE_SVGS[anchor.category] ?? ANCHOR_SLATE_SVGS.default;
 
         const marker = L.marker([anchor.latitude, anchor.longitude], {
           icon: createAnchorIcon(anchor),
@@ -701,6 +703,17 @@ export default function FullMapCanvas({
 
     return () => {
       observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const markers = markersRef.current;
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+      markers.clear();
     };
   }, []);
 

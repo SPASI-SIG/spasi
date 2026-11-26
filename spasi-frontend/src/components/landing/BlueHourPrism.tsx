@@ -54,9 +54,12 @@ const DEFAULT_PARAMS: PrismParams = {
   },
 };
 
-const _T_STEPS = 96;
+const _T_STEPS = 24;
 const XN_OFFSET = 0.6;
 const AE_BASE_TIME = 20.75;
+const MAX_PRISM_W = 240;
+const MAX_PRISM_H = 135;
+const PRISM_FRAME_INTERVAL_MS = 33;
 
 function srgbToLinear(c: number): number {
   const d = c / 255;
@@ -145,18 +148,16 @@ interface SlatData {
 }
 
 function generatePrismSlats(
-  stops: string[],
-  divs: number[] | undefined,
   params: PrismParams,
   time: number,
-  lut: [number, number, number][]
+  lut: [number, number, number][],
+  baseColor: [number, number, number]
 ): SlatData[] {
   const count = Math.max(3, Math.min(16, Math.round(params.count)));
   const fusion = params.fusion;
   const rate = fusion.motion === "breathe" ? AE_BASE_TIME * 0.48 : time * 0.48 * (fusion.motion === "gather" ? -1 : 1);
   const progress = smoothstep((time - AE_BASE_TIME + XN_OFFSET) / XN_OFFSET);
   const easeOut = 1 - Math.pow(1 - progress, 3);
-  const baseColor = samplePalette(stops, divs, fusion.reverse ? 1 : 0);
 
   const slats: SlatData[] = [];
   const minIdx = Math.floor(-rate);
@@ -229,14 +230,12 @@ function renderPrismFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  stops: string[],
-  divs: number[],
   params: PrismParams,
   time: number,
-  lut: [number, number, number][]
+  lut: [number, number, number][],
+  baseRgb: [number, number, number]
 ) {
   const fusion = params.fusion;
-  const baseRgb = samplePalette(stops, divs, fusion.reverse ? 1 : 0);
   ctx.fillStyle = `rgb(${baseRgb[0]},${baseRgb[1]},${baseRgb[2]})`;
   ctx.fillRect(0, 0, width, height);
 
@@ -244,7 +243,7 @@ function renderPrismFrame(
   ctx.save();
   ctx.transform(...getTransformMatrix(width, height, fusion.direction));
 
-  const slats = generatePrismSlats(stops, divs, params, time, lut);
+  const slats = generatePrismSlats(params, time, lut, baseRgb);
   for (const slat of slats) {
     const grad = ctx.createLinearGradient(0, 0, 0, 1);
     const len = slat.colors.length;
@@ -280,6 +279,10 @@ export function BlueHourPrism({
     () => Array.from({ length: 256 }, (_, i) => samplePalette(stops, DEFAULT_DIVS, i / 255)),
     [stops]
   );
+  const baseRgb = useMemo(
+    () => samplePalette(stops, DEFAULT_DIVS, DEFAULT_PARAMS.fusion.reverse ? 1 : 0),
+    [stops]
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -299,18 +302,19 @@ export function BlueHourPrism({
 
     let animId = 0;
     let lastTimestamp = 0;
+    let lastRender = 0;
 
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
-      const dpr = Math.min(1.25, window.devicePixelRatio || 1);
-      const w = Math.max(1, Math.round(rect.width * dpr));
-      const h = Math.max(1, Math.round(rect.height * dpr));
+      const aspect = rect.height / Math.max(1, rect.width);
+      const w = Math.max(1, Math.min(MAX_PRISM_W, Math.round(rect.width || MAX_PRISM_W)));
+      const h = Math.max(1, Math.min(MAX_PRISM_H, Math.round(w * aspect)));
 
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
-      renderPrismFrame(ctx, canvas.width, canvas.height, stops, DEFAULT_DIVS, DEFAULT_PARAMS, timeRef.current, lut);
+      renderPrismFrame(ctx, canvas.width, canvas.height, DEFAULT_PARAMS, timeRef.current, lut, baseRgb);
     };
 
     handleResize();
@@ -325,6 +329,7 @@ export function BlueHourPrism({
         animId = 0;
       } else if (isVisibleRef.current && !animId && !prefersReducedMotion && speed > 0) {
         lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(animateLoop);
       }
     });
@@ -338,6 +343,7 @@ export function BlueHourPrism({
         }
       } else if (isVisibleRef.current && !prefersReducedMotion && speed > 0 && !animId) {
         lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(animateLoop);
       }
     };
@@ -345,15 +351,23 @@ export function BlueHourPrism({
 
     const animateLoop = (timestamp: number) => {
       if (prefersReducedMotion || speed <= 0 || !isVisibleRef.current) {
+        animId = 0;
         return;
       }
+
+      if (lastRender && timestamp - lastRender < PRISM_FRAME_INTERVAL_MS) {
+        animId = requestAnimationFrame(animateLoop);
+        return;
+      }
+
       if (lastTimestamp) {
-        const delta = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        const delta = Math.min(0.08, (timestamp - lastTimestamp) / 1000);
         timeRef.current += (speed / 100) * 1.2 * delta;
       }
       lastTimestamp = timestamp;
+      lastRender = timestamp;
 
-      renderPrismFrame(ctx, canvas.width, canvas.height, stops, DEFAULT_DIVS, DEFAULT_PARAMS, timeRef.current, lut);
+      renderPrismFrame(ctx, canvas.width, canvas.height, DEFAULT_PARAMS, timeRef.current, lut, baseRgb);
       animId = requestAnimationFrame(animateLoop);
     };
 
@@ -361,7 +375,7 @@ export function BlueHourPrism({
       lastTimestamp = performance.now();
       animId = requestAnimationFrame(animateLoop);
     } else {
-      renderPrismFrame(ctx, canvas.width, canvas.height, stops, DEFAULT_DIVS, DEFAULT_PARAMS, timeRef.current, lut);
+      renderPrismFrame(ctx, canvas.width, canvas.height, DEFAULT_PARAMS, timeRef.current, lut, baseRgb);
     }
 
     return () => {
@@ -370,7 +384,7 @@ export function BlueHourPrism({
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [speed, stops, prefersReducedMotion, lut]);
+  }, [speed, prefersReducedMotion, lut, baseRgb]);
 
   return (
     <div
@@ -381,7 +395,7 @@ export function BlueHourPrism({
     >
       <canvas
         ref={canvasRef}
-        className="h-full w-full object-cover filter blur-[40px] sm:blur-[60px]"
+        className="h-full w-full object-cover filter blur-[20px] sm:blur-[28px]"
         style={{ transform: "scale(1.08)" }}
       />
     </div>

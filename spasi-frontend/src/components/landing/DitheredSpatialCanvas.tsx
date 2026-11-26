@@ -21,6 +21,8 @@ const HOTSPOTS = [
   { x: 0.64, y: 0.4, weight: 0.75, radius: 75 },
 ];
 
+const FRAME_INTERVAL_MS = 33;
+
 export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -31,13 +33,20 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const staticCanvas = document.createElement("canvas");
+    const staticCtx = staticCanvas.getContext("2d", { alpha: true });
+    if (!staticCtx) return;
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let animId = 0;
     let width = 0;
     let height = 0;
+    let dpr = 1;
     let time = 0;
     let isVisible = true;
+    let lastTimestamp = 0;
+    let lastRender = 0;
 
     const step = 8;
     const dotSize = 2;
@@ -45,6 +54,7 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
     let rows = 0;
     let staticIntensityMap = new Float32Array(0);
     let centerDistMap = new Float32Array(0);
+    let bayerThresholdMap = new Float32Array(0);
 
     const recomputeStaticField = () => {
       cols = Math.ceil(width / step);
@@ -52,95 +62,131 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
       const totalPoints = cols * rows;
       staticIntensityMap = new Float32Array(totalPoints);
       centerDistMap = new Float32Array(totalPoints);
+      bayerThresholdMap = new Float32Array(totalPoints);
 
       const centerX = width * 0.5;
       const centerY = height * 0.5;
 
+      staticCanvas.width = Math.max(1, Math.floor(width * dpr));
+      staticCanvas.height = Math.max(1, Math.floor(height * dpr));
+      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      staticCtx.clearRect(0, 0, width, height);
+
       for (let r = 0; r < rows; r++) {
+        const bayerRow = BAYER_4X4[r % 4];
+        const py = r * step;
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
           const px = c * step;
-          const py = r * step;
 
           let intensity = 0;
           for (let i = 0; i < HOTSPOTS.length; i++) {
             const h = HOTSPOTS[i];
-            const hx = h.x * width;
-            const hy = h.y * height;
-            const dx = px - hx;
-            const dy = py - hy;
-            const distSq = dx * dx + dy * dy;
+            const dx = px - h.x * width;
+            const dy = py - h.y * height;
             const sigmaSq = h.radius * h.radius;
-            intensity += h.weight * Math.exp(-distSq / (2 * sigmaSq));
+            intensity += h.weight * Math.exp(-(dx * dx + dy * dy) / (2 * sigmaSq));
           }
           staticIntensityMap[idx] = intensity;
 
           const cdx = px - centerX;
           const cdy = py - centerY;
-          centerDistMap[idx] = Math.sqrt(cdx * cdx + cdy * cdy);
+          const centerDist = Math.sqrt(cdx * cdx + cdy * cdy);
+          centerDistMap[idx] = centerDist;
+
+          const threshold = (bayerRow[c % 4] / 16) * 0.75;
+          bayerThresholdMap[idx] = threshold;
+
+          if (intensity > threshold) {
+            if (centerDist < 145) {
+              staticCtx.globalAlpha = Math.min(0.85, 0.25 + intensity * 0.4);
+              staticCtx.fillStyle = "#1A49C6";
+              staticCtx.fillRect(px, py, dotSize, dotSize);
+            } else if (intensity > 0.3) {
+              staticCtx.globalAlpha = Math.min(0.45, 0.12 + intensity * 0.25);
+              staticCtx.fillStyle = "#94A3B8";
+              staticCtx.fillRect(px, py, dotSize, dotSize);
+            }
+          }
         }
       }
-    };
-
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const rect = parent.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      recomputeStaticField();
-      drawFrame();
+      staticCtx.globalAlpha = 1;
     };
 
     const drawFrame = () => {
+      if (width <= 0 || height <= 0) return;
+
       ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(staticCanvas, 0, 0, width, height);
+
+      if (prefersReducedMotion) return;
 
       const maxRadarRadius = Math.max(width, height) * 0.65;
       const radarRadius = (time * 40) % maxRadarRadius;
+      const bandMin = radarRadius - 28;
+      const bandMax = radarRadius + 28;
 
       for (let r = 0; r < rows; r++) {
-        const bayerRow = BAYER_4X4[r % 4];
+        const py = r * step;
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          const baseIntensity = staticIntensityMap[idx];
           const centerDist = centerDistMap[idx];
+          if (centerDist <= bandMin || centerDist >= bandMax) continue;
 
-          let intensity = baseIntensity;
-          const distToRadar = Math.abs(centerDist - radarRadius);
-          if (distToRadar < 28) {
-            intensity += (1 - distToRadar / 28) * 0.45;
-          }
+          const boost = (1 - Math.abs(centerDist - radarRadius) / 28) * 0.45;
+          const intensity = staticIntensityMap[idx] + boost;
+          if (intensity <= bayerThresholdMap[idx]) continue;
 
-          const bayerValue = bayerRow[c % 4];
-          if (intensity > (bayerValue / 16) * 0.75) {
-            const px = c * step;
-            const py = r * step;
-
-            if (centerDist < 145) {
-              const alpha = Math.min(0.85, 0.25 + intensity * 0.4);
-              ctx.globalAlpha = alpha;
-              ctx.fillStyle = "#1A49C6";
-              ctx.fillRect(px, py, dotSize, dotSize);
-            } else if (intensity > 0.3) {
-              const alpha = Math.min(0.45, 0.12 + intensity * 0.25);
-              ctx.globalAlpha = alpha;
-              ctx.fillStyle = "#94A3B8";
-              ctx.fillRect(px, py, dotSize, dotSize);
-            }
+          const px = c * step;
+          if (centerDist < 145) {
+            ctx.globalAlpha = Math.min(0.85, 0.25 + intensity * 0.4);
+            ctx.fillStyle = "#1A49C6";
+            ctx.fillRect(px, py, dotSize, dotSize);
+          } else if (intensity > 0.3) {
+            ctx.globalAlpha = Math.min(0.45, 0.12 + intensity * 0.25);
+            ctx.fillStyle = "#94A3B8";
+            ctx.fillRect(px, py, dotSize, dotSize);
           }
         }
       }
       ctx.globalAlpha = 1;
     };
 
-    const renderLoop = () => {
-      if (!isVisible || prefersReducedMotion) return;
-      time += 0.02;
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      recomputeStaticField();
+      drawFrame();
+    };
+
+    const renderLoop = (timestamp: number) => {
+      if (!isVisible || prefersReducedMotion) {
+        animId = 0;
+        return;
+      }
+
+      if (lastRender && timestamp - lastRender < FRAME_INTERVAL_MS) {
+        animId = requestAnimationFrame(renderLoop);
+        return;
+      }
+
+      if (lastTimestamp) {
+        const delta = Math.min(0.08, (timestamp - lastTimestamp) / 1000);
+        time += delta * 1.2;
+      }
+      lastTimestamp = timestamp;
+      lastRender = timestamp;
+
       drawFrame();
       animId = requestAnimationFrame(renderLoop);
     };
@@ -158,6 +204,8 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
         cancelAnimationFrame(animId);
         animId = 0;
       } else if (isVisible && !animId && !prefersReducedMotion) {
+        lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(renderLoop);
       }
     });
@@ -170,12 +218,15 @@ export function DitheredSpatialCanvas({ className = "" }: DitheredSpatialCanvasP
           animId = 0;
         }
       } else if (isVisible && !animId && !prefersReducedMotion) {
+        lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(renderLoop);
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
 
     if (!prefersReducedMotion) {
+      lastTimestamp = performance.now();
       animId = requestAnimationFrame(renderLoop);
     }
 

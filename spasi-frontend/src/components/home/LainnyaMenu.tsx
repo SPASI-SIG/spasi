@@ -79,7 +79,7 @@ export function LainnyaMenu({
             ease: [0.23, 1, 0.32, 1],
           }}
           className={cn(
-            "fixed z-50 w-72 sm:w-80 max-w-[calc(100vw-32px)] origin-top-right rounded-2xl bg-white/95 backdrop-blur-md ring-1 ring-slate-950/10 shadow-hud py-[16px] px-[32px] flex flex-col gap-3 left-[calc(1rem+460px-18rem)] sm:left-[calc(1rem+528px-20rem)]",
+            "fixed z-50 w-72 sm:w-80 max-w-[calc(100vw-32px)] origin-top-right rounded-2xl bg-white/95 backdrop-blur-[2px] ring-1 ring-slate-950/10 shadow-hud py-[16px] px-[32px] flex flex-col gap-3 left-[calc(1rem+460px-18rem)] sm:left-[calc(1rem+528px-20rem)]",
             isPanelOpen ? "top-[64px]" : "top-[88px] sm:top-[96px]"
           )}
         >

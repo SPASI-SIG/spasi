@@ -22,18 +22,33 @@ export function CurvedTextRibbon({ className = "" }: CurvedTextRibbonProps) {
     let offset = 0;
     let animId = 0;
     let isVisible = true;
+    let lastTimestamp = 0;
+    let lastRender = 0;
+    const FRAME_INTERVAL_MS = 40;
 
-    const animate = () => {
-      offset -= 0.5;
+    const animate = (timestamp: number) => {
+      if (!isVisible) {
+        animId = 0;
+        return;
+      }
+
+      if (lastRender && timestamp - lastRender < FRAME_INTERVAL_MS) {
+        animId = requestAnimationFrame(animate);
+        return;
+      }
+
+      const delta = lastTimestamp ? Math.min(0.1, (timestamp - lastTimestamp) / 1000) : 0.04;
+      lastTimestamp = timestamp;
+      lastRender = timestamp;
+
+      offset -= delta * 30;
       if (offset <= -1800) {
         offset += 1800;
       }
       if (textPathRef.current) {
-        textPathRef.current.setAttribute("startOffset", `${offset}px`);
+        textPathRef.current.setAttribute("startOffset", `${offset.toFixed(1)}px`);
       }
-      if (isVisible) {
-        animId = requestAnimationFrame(animate);
-      }
+      animId = requestAnimationFrame(animate);
     };
 
     const io = new IntersectionObserver(([entry]) => {
@@ -42,6 +57,8 @@ export function CurvedTextRibbon({ className = "" }: CurvedTextRibbonProps) {
         cancelAnimationFrame(animId);
         animId = 0;
       } else if (isVisible && !animId) {
+        lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(animate);
       }
     });
@@ -54,11 +71,14 @@ export function CurvedTextRibbon({ className = "" }: CurvedTextRibbonProps) {
           animId = 0;
         }
       } else if (isVisible && !animId) {
+        lastTimestamp = performance.now();
+        lastRender = 0;
         animId = requestAnimationFrame(animate);
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
 
+    lastTimestamp = performance.now();
     animId = requestAnimationFrame(animate);
 
     return () => {

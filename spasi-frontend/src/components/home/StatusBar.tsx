@@ -85,7 +85,7 @@ export function StatusBar({
             duration: reduceMotion ? 0.12 : 0.16,
             ease: [0.23, 1, 0.32, 1],
           }}
-          className="origin-top flex items-center gap-3 rounded-full bg-slate-900/95 backdrop-blur-md text-white px-4 py-2 shadow-hud ring-1 ring-white/15 text-type-label"
+          className="origin-top flex items-center gap-3 rounded-full bg-slate-900/95 backdrop-blur-[2px] text-white px-4 py-2 shadow-hud ring-1 ring-white/15 text-type-label"
         >
           <Crosshair className="h-4 w-4 text-emerald-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span className="font-medium truncate">
@@ -123,7 +123,7 @@ export function StatusBar({
             duration: reduceMotion ? 0.12 : 0.16,
             ease: [0.23, 1, 0.32, 1],
           }}
-          className="origin-top flex flex-wrap items-center gap-3 rounded-full bg-white/95 backdrop-blur-md px-4 py-2 shadow-hud ring-1 ring-slate-950/10 text-slate-900 text-type-label"
+          className="origin-top flex flex-wrap items-center gap-3 rounded-full bg-white/95 backdrop-blur-[2px] px-4 py-2 shadow-hud ring-1 ring-slate-950/10 text-slate-900 text-type-label"
         >
           <div className="flex items-center gap-2">
             <Radar className="h-4 w-4 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -223,7 +223,7 @@ export function StatusBar({
               duration: reduceMotion ? 0.12 : 0.16,
               ease: [0.23, 1, 0.32, 1],
             }}
-            className="origin-top group flex min-h-[42px] items-center gap-2.5 rounded-full bg-white/95 backdrop-blur-md ring-1 ring-slate-950/10 px-4 py-1.5 shadow-hud text-slate-900 font-semibold text-type-label hover:bg-white active:scale-[0.97] transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
+            className="origin-top group flex min-h-[42px] items-center gap-2.5 rounded-full bg-white/95 backdrop-blur-[2px] ring-1 ring-slate-950/10 px-4 py-1.5 shadow-hud text-slate-900 font-semibold text-type-label hover:bg-white active:scale-[0.97] transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
           >
             <MapPin className="h-4 w-4 text-accent shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate max-w-[160px] sm:max-w-[240px]">
@@ -259,7 +259,7 @@ export function StatusBar({
               duration: reduceMotion ? 0.12 : 0.16,
               ease: [0.23, 1, 0.32, 1],
             }}
-            className="origin-top w-[340px] sm:w-[416px] max-w-[calc(100vw-32px)] rounded-2xl bg-white/95 backdrop-blur-md ring-1 ring-slate-950/10 shadow-hud p-5 flex flex-col gap-5"
+            className="origin-top w-[340px] sm:w-[416px] max-w-[calc(100vw-32px)] rounded-2xl bg-white/95 backdrop-blur-[2px] ring-1 ring-slate-950/10 shadow-hud p-5 flex flex-col gap-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">

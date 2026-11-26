@@ -109,7 +109,7 @@ export function MapShortcuts({
               duration: reduceMotion ? 0.12 : 0.17,
               ease: [0.23, 1, 0.32, 1],
             }}
-            className="w-[292px] sm:w-[312px] origin-top-right rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud p-5 flex flex-col gap-4"
+            className="w-[292px] sm:w-[312px] origin-top-right rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-[2px] shadow-hud p-5 flex flex-col gap-4"
           >
             <h3 className="font-display text-type-body font-semibold text-slate-900">
               Lapisan Peta
@@ -226,7 +226,7 @@ export function MapShortcuts({
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud overflow-hidden p-1 gap-0.5">
+      <div className="flex flex-col rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-[2px] shadow-hud overflow-hidden p-1 gap-0.5">
         <button
           type="button"
           onClick={onZoomIn}

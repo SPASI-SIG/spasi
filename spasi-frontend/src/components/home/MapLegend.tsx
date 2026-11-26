@@ -24,7 +24,7 @@ export function MapLegend() {
   return (
     <aside
       aria-label="Legenda Kelayakan dan Lapisan Peta"
-      className="pointer-events-auto fixed bottom-4 right-4 z-30 w-[288px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-md shadow-hud select-none overflow-hidden"
+      className="pointer-events-auto fixed bottom-4 right-4 z-30 w-[288px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-[2px] shadow-hud select-none overflow-hidden"
     >
       <button
         type="button"
