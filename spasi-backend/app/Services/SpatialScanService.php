@@ -317,7 +317,12 @@ class SpatialScanService
         $quadrantStats = [];
 
         // 1. Tarik data 4 kuadran secara paralel
-        $concurrentResults = $this->fetchAllQuadrantsConcurrently($quadrants, $sector, $apiKey, $title);
+        $concurrentResults = [];
+        if ($apiKey !== '') {
+            $concurrentResults = $this->fetchAllQuadrantsConcurrently($quadrants, $sector, $apiKey, $title);
+        } else {
+            Log::warning('GOOGLE_PLACES_API_KEY is not configured; skipping Places API fetch.');
+        }
 
         foreach ($quadrants as $code => $quadrant) {
             $quadrantItems = $concurrentResults[$code] ?? [];

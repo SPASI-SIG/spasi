@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AnalysisHistory;
-use App\Models\Poi;
 use App\Services\SpatialScanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class AnalysisController extends Controller
 {
@@ -19,25 +18,25 @@ class AnalysisController extends Controller
         $this->scanService = $scanService;
     }
 
-    /**
-     * Endpoint scan spasial 4 kuadran (Google Places API New - hingga 240 titik bisnis)
-     */
     public function scanQuadrants(Request $request)
     {
         $request->validate([
-            'lat' => 'required|numeric',
-            'lng' => 'required|numeric',
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
             'radius' => 'nullable|integer|min:250|max:5000',
             'sector' => 'nullable|string|in:fnb,retail,services',
             'title' => 'nullable|string|max:255',
             'save' => 'nullable|boolean',
         ]);
 
-        $lat = (float)$request->input('lat');
-        $lng = (float)$request->input('lng');
-        $radius = (int)$request->input('radius', 1000);
-        $sector = $request->input('sector', 'fnb');
-        $title = $request->input('title', 'Analisis Spasial ' . strtoupper($sector));
+        $lat = (float) $request->input('lat');
+        $lng = (float) $request->input('lng');
+        $radius = (int) $request->input('radius', 1000);
+        $sector = (string) $request->input('sector', 'fnb');
+        $title = trim((string) $request->input('title', 'Analisis Spasial ' . strtoupper($sector)));
+        if ($title === '') {
+            $title = 'Analisis Spasial ' . strtoupper($sector);
+        }
         $shouldSave = $request->boolean('save', true);
 
         try {
@@ -65,9 +64,8 @@ class AnalysisController extends Controller
                     'raw_response' => json_encode($scanResult),
                 ]);
 
-                // Simpan PostGIS point
                 DB::statement(
-                    "UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?",
+                    'UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
                     [$lng, $lat, $savedHistory->id]
                 );
             }
@@ -78,28 +76,23 @@ class AnalysisController extends Controller
                 'data' => array_merge($scanResult, [
                     'analysis_id' => $savedHistory ? 'anls-' . $savedHistory->id : null,
                     'history_id' => $savedHistory ? $savedHistory->id : null,
-                ])
+                ]),
             ], 200);
+        } catch (\Throwable $e) {
+            Log::error('Spatial scan failed', ['error' => $e->getMessage()]);
 
-        } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal menjalankan analisis 4 kuadran: ' . $e->getMessage()
+                'message' => 'Gagal menjalankan analisis 4 kuadran. Silakan coba lagi.',
             ], 500);
         }
     }
 
-    /**
-     * Endpoint utama kalkulasi lokasi strategis (SPK & PostGIS / OSM analysis legacy fallback).
-     */
     public function calculate(Request $request)
     {
         return $this->scanQuadrants($request);
     }
 
-    /**
-     * List riwayat analisis user yang sedang login.
-     */
     public function history(Request $request)
     {
         $user = auth('sanctum')->user() ?? $request->user();
@@ -121,9 +114,9 @@ class AnalysisController extends Controller
                     'title' => $item->title,
                     'address' => $item->address ?: 'Kota Bogor',
                     'business_type' => $item->business_type ?: 'fnb',
-                    'coordinates' => [(float)$item->latitude, (float)$item->longitude],
-                    'radius_meters' => (int)$item->radius_meters,
-                    'score' => (float)$item->score,
+                    'coordinates' => [(float) $item->latitude, (float) $item->longitude],
+                    'radius_meters' => (int) $item->radius_meters,
+                    'score' => (float) $item->score,
                     'classification' => $item->classification,
                     'image_url' => $item->image_url ?: '/images/mock/cafe-pajajaran.jpg',
                     'created_at' => $item->created_at ? $item->created_at->toIso8601String() : now()->toIso8601String(),
@@ -132,36 +125,39 @@ class AnalysisController extends Controller
 
             return response()->json([
                 'message' => 'Daftar riwayat analisis berhasil diambil',
-                'data' => $formatted
+                'data' => $formatted,
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Failed to load analysis history', ['error' => $e->getMessage()]);
+
             return response()->json([
                 'message' => 'Daftar riwayat analisis berhasil diambil',
-                'data' => []
+                'data' => [],
             ], 200);
         }
     }
 
-    /**
-     * Detail 1 riwayat analisis berdasarkan ID.
-     */
     public function showHistory(Request $request, string $id)
     {
-        // Support id format 'anls-12' atau angka '12'
-        $numericId = str_replace('anls-', '', $id);
+        $numericId = str_starts_with($id, 'anls-') ? substr($id, 5) : $id;
+        if (! ctype_digit((string) $numericId)) {
+            return response()->json([
+                'message' => 'Riwayat analisis tidak ditemukan',
+            ], 404);
+        }
 
         try {
-            $item = AnalysisHistory::find($numericId);
-            if (!$item) {
+            $item = AnalysisHistory::find((int) $numericId);
+            if (! $item) {
                 return response()->json([
-                    'message' => 'Riwayat analisis tidak ditemukan'
+                    'message' => 'Riwayat analisis tidak ditemukan',
                 ], 404);
             }
 
             $user = auth('sanctum')->user() ?? $request->user();
-            if ($item->user_id !== null && (!$user || $item->user_id !== $user->id)) {
+            if ($item->user_id !== null && (! $user || $item->user_id !== $user->id)) {
                 return response()->json([
-                    'message' => 'Riwayat analisis tidak ditemukan'
+                    'message' => 'Riwayat analisis tidak ditemukan',
                 ], 404);
             }
 
@@ -173,65 +169,68 @@ class AnalysisController extends Controller
                     'title' => $item->title,
                     'address' => $item->address,
                     'business_type' => $item->business_type,
-                    'coordinates' => [(float)$item->latitude, (float)$item->longitude],
-                    'radius_meters' => (int)$item->radius_meters,
-                    'score' => (float)$item->score,
+                    'coordinates' => [(float) $item->latitude, (float) $item->longitude],
+                    'radius_meters' => (int) $item->radius_meters,
+                    'score' => (float) $item->score,
                     'classification' => $item->classification,
                     'image_url' => $item->image_url,
                     'raw_response' => is_string($item->raw_response) ? json_decode($item->raw_response, true) : $item->raw_response,
                     'created_at' => $item->created_at ? $item->created_at->toIso8601String() : now()->toIso8601String(),
-                ]
+                ],
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Failed to load analysis detail', ['id' => $id, 'error' => $e->getMessage()]);
+
             return response()->json([
-                'message' => 'Riwayat analisis tidak ditemukan'
+                'message' => 'Riwayat analisis tidak ditemukan',
             ], 404);
         }
     }
 
-    /**
-     * Simpan hasil kalkulasi analisis spasial ke riwayat user.
-     */
     public function saveHistory(Request $request)
     {
         $request->validate([
             'title' => 'nullable|string|max:255',
-            'business_type' => 'nullable|string|max:100',
-            'score' => 'nullable|numeric',
-            'classification' => 'nullable|string|max:100',
-            'coordinates' => 'nullable|array',
-            'radius_meters' => 'nullable|numeric',
+            'business_type' => 'nullable|string|in:fnb,retail,services',
+            'score' => 'nullable|numeric|between:0,100',
+            'classification' => 'nullable|string|in:Sangat Layak,Layak,Kurang Layak',
+            'coordinates' => 'nullable|array|size:2',
+            'coordinates.0' => 'numeric|between:-90,90',
+            'coordinates.1' => 'numeric|between:-180,180',
+            'radius_meters' => 'nullable|integer|min:250|max:5000',
         ]);
 
         $userId = $request->user() ? $request->user()->id : null;
         $coords = $request->input('coordinates', [-6.5971, 106.8060]);
-        $lat = $coords[0] ?? -6.5971;
-        $lng = $coords[1] ?? 106.8060;
+        $lat = (float) ($coords[0] ?? -6.5971);
+        $lng = (float) ($coords[1] ?? 106.8060);
 
         try {
             $history = AnalysisHistory::create([
                 'user_id' => $userId,
-                'title' => $request->input('title', 'Analisis Baru'),
+                'title' => trim((string) $request->input('title', 'Analisis Baru')) ?: 'Analisis Baru',
                 'business_type' => $request->input('business_type', 'fnb'),
                 'latitude' => $lat,
                 'longitude' => $lng,
-                'score' => $request->input('score', 0),
+                'score' => (float) $request->input('score', 0),
                 'classification' => $request->input('classification', 'Layak'),
-                'radius_meters' => $request->input('radius_meters', 1000),
+                'radius_meters' => (int) $request->input('radius_meters', 1000),
             ]);
 
             DB::statement(
-                "UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?",
+                'UPDATE analysis_histories SET geom = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE id = ?',
                 [$lng, $lat, $history->id]
             );
 
             return response()->json([
                 'message' => 'Riwayat analisis berhasil disimpan',
-                'data' => $history
+                'data' => $history,
             ], 201);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::error('Failed to save analysis history', ['error' => $e->getMessage()]);
+
             return response()->json([
-                'message' => 'Gagal menyimpan riwayat: ' . $e->getMessage()
+                'message' => 'Gagal menyimpan riwayat analisis. Silakan coba lagi.',
             ], 500);
         }
     }

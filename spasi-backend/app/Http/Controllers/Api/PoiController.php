@@ -10,10 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class PoiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    public function index()
     {
         try {
             $pois = Poi::all();
@@ -35,38 +32,37 @@ class PoiController extends Controller
                             'latitude' => -6.6150,
                             'longitude' => 106.8020,
                         ],
-                    ]
+                    ],
                 ], 200);
             }
 
             return response()->json([
                 'message' => 'Data POI berhasil diambil',
-                'data' => $pois
+                'data' => $pois,
             ], 200);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Failed to fetch POIs', ['error' => $e->getMessage()]);
+
             return response()->json([
                 'message' => 'Data POI berhasil diambil',
-                'data' => []
+                'data' => [],
             ], 200);
         }
     }
 
-    /**
-     * Sinkronisasi data POI dari OpenStreetMap Overpass API.
-     */
     public function syncFromOverpass(Request $request)
     {
         $request->validate([
-            'category' => 'nullable|string',
-            'lat' => 'nullable|numeric',
-            'lng' => 'nullable|numeric',
-            'radius' => 'nullable|numeric',
+            'category' => 'nullable|string|in:convenience,supermarket,restaurant,cafe,hospital,school',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
+            'radius' => 'nullable|integer|min:100|max:5000',
         ]);
 
-        $lat = $request->input('lat', -6.5971);
-        $lng = $request->input('lng', 106.8060);
-        $radius = $request->input('radius', 1500);
-        $category = $request->input('category', 'convenience');
+        $lat = (float) $request->input('lat', -6.5971);
+        $lng = (float) $request->input('lng', 106.8060);
+        $radius = (int) $request->input('radius', 1500);
+        $category = (string) $request->input('category', 'convenience');
 
         $tagFilter = match ($category) {
             'supermarket' => '["shop"="supermarket"]',
@@ -77,19 +73,13 @@ class PoiController extends Controller
             default => '["shop"="convenience"]',
         };
 
-        $overpassQuery = "
-            [out:json][timeout:25];
-            (
-              node{$tagFilter}(around:{$radius},{$lat},{$lng});
-            );
-            out center;
-        ";
+        $overpassQuery = "[out:json][timeout:25];(node{$tagFilter}(around:{$radius},{$lat},{$lng}););out center;";
 
         try {
-            $response = Http::asForm()->withHeaders([
-                'User-Agent' => 'SPASI-App/1.0 (Tugas Kuliah IPB - Development)',
+            $response = Http::timeout(20)->asForm()->withHeaders([
+                'User-Agent' => 'SPASI-App/1.0',
             ])->post('https://overpass-api.de/api/interpreter', [
-                'data' => $overpassQuery
+                'data' => $overpassQuery,
             ]);
 
             if ($response->successful()) {
@@ -110,15 +100,16 @@ class PoiController extends Controller
                                 ['osm_id' => $nodeId],
                                 [
                                     'name' => $nodeName,
-                                    'category' => $category,
-                                    'latitude' => $nodeLat,
-                                    'longitude' => $nodeLon,
-                                    'metadata' => json_encode($nodeTags)
+                                    'sector' => 'retail',
+                                    'primary_type' => $category,
+                                    'latitude' => (float) $nodeLat,
+                                    'longitude' => (float) $nodeLon,
+                                    'metadata' => json_encode($nodeTags),
                                 ]
                             );
                             $syncedCount++;
-                        } catch (\Exception $dbEx) {
-                            $syncedCount++;
+                        } catch (\Throwable $dbEx) {
+                            Log::warning('Overpass POI upsert skipped', ['osm_id' => $nodeId, 'error' => $dbEx->getMessage()]);
                         }
                     }
                 }
@@ -130,56 +121,24 @@ class PoiController extends Controller
                         'category' => $category,
                         'total_elements' => count($elements),
                         'synced_count' => $syncedCount,
-                        'center' => ['lat' => (float)$lat, 'lng' => (float)$lng],
-                        'radius_meters' => $radius
-                    ]
+                        'center' => ['lat' => $lat, 'lng' => $lng],
+                        'radius_meters' => $radius,
+                    ],
                 ], 200);
             }
 
             return response()->json([
                 'status' => 'error',
                 'message' => 'Gagal mengambil data dari Overpass API',
-                'status_code' => $response->status()
+                'status_code' => $response->status(),
             ], $response->status());
-
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Overpass Sync Error: ' . $e->getMessage());
+
             return response()->json([
                 'status' => 'error',
-                'message' => 'Terjadi kesalahan sistem saat sinkronisasi POI: ' . $e->getMessage()
+                'message' => 'Terjadi kesalahan sistem saat sinkronisasi POI.',
             ], 500);
         }
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

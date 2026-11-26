@@ -4,26 +4,21 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AnalysisHistory;
-use App\Models\Poi;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    /**
-     * Endpoint ringkasan dasbor beranda SPASI (/v1/home/overview)
-     */
     public function overview(Request $request)
     {
         $user = auth('sanctum')->user() ?? $request->user();
 
-        // 1. Ambil riwayat analisis terbaru (scope per user jika login, atau guest records)
         $historyQuery = AnalysisHistory::query();
         if ($user) {
             $historyQuery->where('user_id', $user->id);
         } else {
             $historyQuery->whereNull('user_id');
         }
-        $recentAnalyses = $historyQuery->orderBy('created_at', 'desc')->take(6)->get();
+        $recentAnalyses = $historyQuery->orderBy('created_at', 'desc')->take(20)->get();
 
         $formattedAnalyses = [];
         $totalScore = 0;
@@ -45,22 +40,21 @@ class HomeController extends Controller
                 ? $item->coordinates
                 : (is_string($item->coordinates) ? json_decode($item->coordinates, true) : null);
 
-            if (!$coords && $item->latitude && $item->longitude) {
-                $coords = [(float)$item->latitude, (float)$item->longitude];
+            if (! $coords && $item->latitude && $item->longitude) {
+                $coords = [(float) $item->latitude, (float) $item->longitude];
             }
 
-            if (!$coords) {
+            if (! $coords) {
                 $coords = [-6.5971, 106.8060];
             }
 
-            $score = (float)$item->score;
-            $radius = (int)($item->radius_meters ?: 1000);
+            $score = (float) $item->score;
+            $radius = (int) ($item->radius_meters ?: 1000);
             $sector = $item->business_type ?: 'fnb';
 
             $totalScore += $score;
             $totalRadius += $radius;
-            $area = pi() * pow($radius / 1000, 2);
-            $totalArea += $area;
+            $totalArea += pi() * pow($radius / 1000, 2);
 
             if ($item->classification === 'Sangat Layak') {
                 $classCounts['sangat_layak']++;
@@ -117,15 +111,14 @@ class HomeController extends Controller
                 ],
             ],
             'total_coverage_km2' => round($totalArea, 1),
-            'average_radius_meters' => $analysesCount > 0 ? (int)round($totalRadius / $analysesCount) : 1000,
+            'average_radius_meters' => $analysesCount > 0 ? (int) round($totalRadius / $analysesCount) : 1000,
             'decision_readiness_score' => $analysesCount > 0
-                ? (int)round((($classCounts['sangat_layak'] + $classCounts['layak']) / $analysesCount) * 100)
+                ? (int) round((($classCounts['sangat_layak'] + $classCounts['layak']) / $analysesCount) * 100)
                 : 0,
         ];
 
-        // Format user
         $userData = [
-            'id' => $user ? (string)$user->id : 'guest',
+            'id' => $user ? (string) $user->id : 'guest',
             'name' => $user ? $user->name : 'Pengguna SPASI',
             'email' => $user ? $user->email : 'user@spasi.local',
             'created_at' => $user && $user->created_at ? $user->created_at->toIso8601String() : now()->toIso8601String(),
@@ -140,8 +133,7 @@ class HomeController extends Controller
                 'recent_analyses' => $formattedAnalyses,
                 'recent_ai_sessions' => [],
                 'kpi' => $kpi,
-            ]
+            ],
         ], 200);
     }
 }
-
