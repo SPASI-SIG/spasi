@@ -66,18 +66,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
+      <html
       lang="id"
       className={`scroll-smooth ${hostGrotesk.variable} ${spaceGrotesk.variable}`}
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Space+Grotesk:wght@400..700&display=swap"
-        />
-      </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-accent-soft selection:text-accent-hover">
         <CircularTransitionProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>

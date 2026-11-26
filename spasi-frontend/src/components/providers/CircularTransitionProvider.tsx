@@ -69,8 +69,17 @@ export function CircularTransitionProvider({
   const previousPathRef = useRef(pathname);
   const isRouteReadyRef = useRef(false);
   const isExpansionDoneRef = useRef(false);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearNavTimer = useCallback(() => {
+    if (navTimerRef.current !== null) {
+      clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
+    }
+  }, []);
 
   const resetTransition = useCallback(() => {
+    clearNavTimer();
     isRouteReadyRef.current = false;
     isExpansionDoneRef.current = false;
     setTransitionState({
@@ -81,7 +90,7 @@ export function CircularTransitionProvider({
       targetX: 0,
       targetY: 0,
     });
-  }, []);
+  }, [clearNavTimer]);
 
   const checkAndProceed = useCallback(() => {
     if (!isExpansionDoneRef.current || !isRouteReadyRef.current) {
@@ -134,6 +143,7 @@ export function CircularTransitionProvider({
 
       if (transitionState.active) return;
 
+      clearNavTimer();
       isRouteReadyRef.current = false;
       isExpansionDoneRef.current = false;
       const direction = options?.direction || "forward";
@@ -149,9 +159,9 @@ export function CircularTransitionProvider({
           targetSelector: options?.targetSelector || "#navbar-logo",
         });
 
-        setTimeout(() => {
+        navTimerRef.current = setTimeout(() => {
           router.push(href);
-        }, 420);
+        }, 360);
       } else {
         setTransitionState({
           active: true,
@@ -162,12 +172,12 @@ export function CircularTransitionProvider({
           targetY: origin.y,
         });
 
-        setTimeout(() => {
+        navTimerRef.current = setTimeout(() => {
           router.push(href);
-        }, 540);
+        }, 460);
       }
     },
-    [router, transitionState.active]
+    [router, transitionState.active, clearNavTimer]
   );
 
   useEffect(() => {
@@ -187,10 +197,14 @@ export function CircularTransitionProvider({
     if (!transitionState.active) return;
     const safetyTimer = setTimeout(() => {
       resetTransition();
-    }, 4000);
+    }, 3500);
 
     return () => clearTimeout(safetyTimer);
   }, [transitionState.active, resetTransition]);
+
+  useEffect(() => {
+    return () => clearNavTimer();
+  }, [clearNavTimer]);
 
   const contextValue = useMemo(
     () => ({
@@ -199,6 +213,9 @@ export function CircularTransitionProvider({
     }),
     [navigateWithCircle, transitionState.active]
   );
+
+  const originAt = `${Math.round(transitionState.originX)}px ${Math.round(transitionState.originY)}px`;
+  const targetAt = `${Math.round(transitionState.targetX)}px ${Math.round(transitionState.targetY)}px`;
 
   return (
     <CircularTransitionContext.Provider value={contextValue}>
@@ -217,32 +234,17 @@ export function CircularTransitionProvider({
             {transitionState.phase === "forward-expand" && (
               <motion.div
                 key="forward-expand"
-                initial={{
-                  transform: "translate3d(-50%, -50%, 0) scale(0.0001)",
-                }}
-                animate={{
-                  transform: "translate3d(-50%, -50%, 0) scale(1)",
-                }}
+                initial={{ clipPath: `circle(0% at ${originAt})` }}
+                animate={{ clipPath: `circle(150% at ${originAt})` }}
                 transition={{
-                  duration: 0.85,
+                  duration: 0.65,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onAnimationComplete={() => {
                   isExpansionDoneRef.current = true;
                   checkAndProceed();
                 }}
-                style={{
-                  position: "absolute",
-                  left: transitionState.originX,
-                  top: transitionState.originY,
-                  width: "max(320vw, 320vh)",
-                  height: "max(320vw, 320vh)",
-                  borderRadius: "9999px",
-                  backgroundColor: "#ffffff",
-                  boxShadow: "0 0 100px 30px rgba(255, 255, 255, 0.85)",
-                  willChange: "transform",
-                  transformOrigin: "center center",
-                }}
+                className="fixed inset-0 bg-white"
               />
             )}
 
@@ -253,77 +255,43 @@ export function CircularTransitionProvider({
                 animate={{ opacity: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{
-                  duration: 0.32,
+                  duration: 0.28,
                   ease: "easeOut",
                 }}
                 onAnimationComplete={resetTransition}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  backgroundColor: "#ffffff",
-                  willChange: "opacity",
-                }}
+                className="fixed inset-0 bg-white"
+                style={{ willChange: "opacity" }}
               />
             )}
 
             {transitionState.phase === "reverse-expand" && (
               <motion.div
                 key="reverse-expand"
-                initial={{
-                  transform: "translate3d(-50%, -50%, 0) scale(0.0001)",
-                }}
-                animate={{
-                  transform: "translate3d(-50%, -50%, 0) scale(1)",
-                }}
+                initial={{ clipPath: `circle(0% at ${originAt})` }}
+                animate={{ clipPath: `circle(150% at ${originAt})` }}
                 transition={{
-                  duration: 0.65,
+                  duration: 0.55,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onAnimationComplete={() => {
                   isExpansionDoneRef.current = true;
                   checkAndProceed();
                 }}
-                style={{
-                  position: "absolute",
-                  left: transitionState.originX,
-                  top: transitionState.originY,
-                  width: "max(320vw, 320vh)",
-                  height: "max(320vw, 320vh)",
-                  borderRadius: "9999px",
-                  backgroundColor: "#ffffff",
-                  boxShadow: "0 0 100px 30px rgba(255, 255, 255, 0.85)",
-                  willChange: "transform",
-                  transformOrigin: "center center",
-                }}
+                className="fixed inset-0 bg-white"
               />
             )}
 
             {transitionState.phase === "reverse-contract" && (
               <motion.div
                 key="reverse-contract"
-                initial={{
-                  transform: "translate3d(-50%, -50%, 0) scale(1)",
-                }}
-                animate={{
-                  transform: "translate3d(-50%, -50%, 0) scale(0.0001)",
-                }}
+                initial={{ clipPath: `circle(150% at ${targetAt})` }}
+                animate={{ clipPath: `circle(0% at ${targetAt})` }}
                 transition={{
-                  duration: 0.85,
+                  duration: 0.65,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onAnimationComplete={resetTransition}
-                style={{
-                  position: "absolute",
-                  left: transitionState.targetX,
-                  top: transitionState.targetY,
-                  width: "max(320vw, 320vh)",
-                  height: "max(320vw, 320vh)",
-                  borderRadius: "9999px",
-                  backgroundColor: "#ffffff",
-                  boxShadow: "0 0 100px 30px rgba(255, 255, 255, 0.85)",
-                  willChange: "transform",
-                  transformOrigin: "center center",
-                }}
+                className="fixed inset-0 bg-white"
               />
             )}
           </div>

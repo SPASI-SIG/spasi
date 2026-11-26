@@ -8,12 +8,23 @@ interface SmoothScrollProviderProps {
   children: React.ReactNode;
 }
 
+const SKIP_LENIS_PREFIXES = [
+  "/home",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+];
+
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname === "/home" || pathname.startsWith("/home/")) {
+    const shouldSkip = SKIP_LENIS_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+    if (shouldSkip) {
       document.documentElement.classList.remove("lenis");
       return;
     }
@@ -54,18 +65,37 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       window.addEventListener("load", handleReset, { once: true });
     }
 
-    let rafId: number;
+    let rafId = 0;
 
     function raf(time: number) {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
 
-    rafId = requestAnimationFrame(raf);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    if (!document.hidden) {
+      rafId = requestAnimationFrame(raf);
+    }
 
     return () => {
       window.removeEventListener("load", handleReset);
-      cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (rafId) cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
       document.documentElement.classList.remove("lenis");

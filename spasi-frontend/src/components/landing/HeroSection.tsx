@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { KineticArrowButton } from "./KineticArrowButton";
 import { DitheredSpatialCanvas } from "./DitheredSpatialCanvas";
 import { BlueHourPrism } from "./BlueHourPrism";
@@ -28,6 +28,8 @@ const HERO_PRISM_STOPS = [
 ];
 
 export function HeroSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       className="relative overflow-hidden pt-60 pb-28 sm:pt-64 sm:pb-32 lg:pt-[272px] lg:pb-36"
@@ -79,11 +81,11 @@ export function HeroSection() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 32, filter: "blur(10px)", scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{
-            duration: 0.95,
-            delay: 0.35,
+            duration: shouldReduceMotion ? 0 : 0.85,
+            delay: shouldReduceMotion ? 0 : 0.25,
             ease: [0.16, 1, 0.3, 1],
           }}
           className="mx-auto mt-16 sm:mt-20 lg:mt-24 w-full max-w-6xl xl:max-w-7xl"

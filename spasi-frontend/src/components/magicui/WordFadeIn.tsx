@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface WordFadeInProps {
@@ -16,7 +16,12 @@ export function WordFadeIn({
   delay = 0.04,
   viewportMargin = "0px 0px -150px 0px",
 }: WordFadeInProps) {
+  const shouldReduceMotion = useReducedMotion();
   const _words = words.split(" ");
+
+  if (shouldReduceMotion) {
+    return <span className={cn("inline-block", className)}>{words}</span>;
+  }
 
   return (
     <motion.span
@@ -29,13 +34,12 @@ export function WordFadeIn({
         <motion.span
           key={`${word}-${i}`}
           variants={{
-            hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
+            hidden: { opacity: 0, y: 14 },
             visible: {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               transition: {
-                duration: 0.5,
+                duration: 0.45,
                 delay: i * delay,
                 ease: [0.16, 1, 0.3, 1],
               },

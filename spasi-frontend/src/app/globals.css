@@ -268,12 +268,13 @@
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 100ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-    transform: none !important;
   }
 
-  .animate-marker-pulse {
+  .animate-marker-pulse,
+  .user-location-pulse-dot {
+    animation: none !important;
     display: none !important;
   }
 }
