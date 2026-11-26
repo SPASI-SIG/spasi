@@ -391,9 +391,16 @@ export default function FullMapCanvas({
 
     map.on("click", handleClick);
     map.getContainer().style.cursor = isPickingLocation ? "crosshair" : "";
+    const markerPane = map.getPane("markerPane");
+    if (markerPane) {
+      markerPane.style.pointerEvents = isPickingLocation ? "none" : "";
+    }
 
     return () => {
       map.off("click", handleClick);
+      if (markerPane) {
+        markerPane.style.pointerEvents = "";
+      }
     };
   }, [isPickingLocation, onPickLocation, onEmptyMapClick]);
 
@@ -510,6 +517,7 @@ export default function FullMapCanvas({
       pickedMarkerRef.current = L.marker(pickedPoint, {
         icon: targetIcon,
         zIndexOffset: 2000,
+        interactive: false,
       }).addTo(map);
 
       map.flyTo(pickedPoint, 14, { duration: isReduced ? 0 : 0.6 });

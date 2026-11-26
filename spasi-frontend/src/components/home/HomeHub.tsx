@@ -473,7 +473,7 @@ export function HomeHub() {
         quadrantCount={activeScanForLayers ? 4 : 0}
       />
 
-      <MapLegend />
+      <MapLegend isPanelOpen={activePanel !== null} />
     </div>
   );
 }

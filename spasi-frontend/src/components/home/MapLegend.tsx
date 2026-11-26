@@ -18,13 +18,16 @@ const QUADRANT_SWATCHES = [
   { code: "SE", color: "bg-[#7C3AED]" },
 ];
 
-export function MapLegend() {
+export function MapLegend({ isPanelOpen = false }: { isPanelOpen?: boolean }) {
   const [isExpanded, setIsExpanded] = React.useState(true);
 
   return (
     <aside
       aria-label="Legenda Kelayakan dan Lapisan Peta"
-      className="pointer-events-auto fixed bottom-4 right-4 z-30 w-[288px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-[2px] shadow-hud select-none overflow-hidden"
+      className={cn(
+        "pointer-events-auto fixed bottom-4 right-4 z-30 w-[288px] rounded-2xl ring-1 ring-slate-950/10 bg-white/95 backdrop-blur-[2px] shadow-hud select-none overflow-hidden",
+        isPanelOpen && "max-[899px]:hidden"
+      )}
     >
       <button
         type="button"
