@@ -190,7 +190,7 @@ export function SectorShowcase() {
                         src={sector.imageSrc}
                         alt={sector.imageAlt}
                         fill
-                        loading="eager"
+                        loading={index === 0 ? "eager" : "lazy"}
                         sizes="(max-width: 1280px) 100vw, 1280px"
                         className="object-cover object-left-top"
                       />
