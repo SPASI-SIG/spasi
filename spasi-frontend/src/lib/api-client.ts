@@ -1,17 +1,30 @@
 const TOKEN_KEY = 'spasi_auth_token';
+const DEFAULT_TIMEOUT_MS = 25000;
 
 export const authStorage = {
   getToken: (): string | null => {
     if (typeof window === 'undefined') return null;
-    return localStorage.getItem(TOKEN_KEY);
+    try {
+      return window.localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
   },
   setToken: (token: string): void => {
     if (typeof window === 'undefined') return;
-    localStorage.setItem(TOKEN_KEY, token);
+    try {
+      window.localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+      // Storage unavailable (e.g. private browsing restrictions)
+    }
   },
   removeToken: (): void => {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(TOKEN_KEY);
+    try {
+      window.localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // Storage unavailable
+    }
   },
 };
 
@@ -27,13 +40,14 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
 export interface ApiClientFunction {
   <T>(endpoint: string, options?: RequestInit): Promise<T>;
   get<T>(endpoint: string, options?: RequestInit): Promise<T>;
   post<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
   put<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
+  patch<T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T>;
   delete<T>(endpoint: string, options?: RequestInit): Promise<T>;
 }
 
@@ -53,12 +67,20 @@ async function request<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+
+  const controller = !options.signal ? new AbortController() : null;
+  const timeoutId = controller
+    ? setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS)
+    : null;
 
   try {
     const response = await fetch(url, {
       ...options,
       headers,
+      signal: options.signal ?? controller?.signal,
     });
 
     const data = await response.json().catch(() => ({}));
@@ -79,10 +101,17 @@ async function request<T>(
     if (err instanceof ApiError) {
       throw err;
     }
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError('Permintaan melebihi batas waktu koneksi.', 0);
+    }
     throw new ApiError(
       err instanceof Error ? err.message : 'Network error or backend unreachable',
       0
     );
+  } finally {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+    }
   }
 }
 
@@ -99,6 +128,12 @@ export const apiClient: ApiClientFunction = Object.assign(request, {
     request<T>(endpoint, {
       ...options,
       method: 'PUT',
+      body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  patch: <T>(endpoint: string, body?: unknown, options?: RequestInit): Promise<T> =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'PATCH',
       body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     }),
   delete: <T>(endpoint: string, options?: RequestInit): Promise<T> =>

@@ -15,8 +15,8 @@ import {
   type MapLayerVisibility,
 } from "./FullMapWrapper";
 
-export const CARTO_API_KEY =
-  process.env.NEXT_PUBLIC_CARTO_API_KEY ?? "cb1_4n9g_1_45fdd3ddc004a3d8acdd2000";
+export const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY ?? "";
+const CARTO_KEY_QUERY = CARTO_API_KEY ? `?key=${encodeURIComponent(CARTO_API_KEY)}` : "";
 
 export interface FullMapCanvasProps {
   items: RecentAnalysis[];
@@ -179,7 +179,7 @@ function attachBasemapLayers(map: L.Map, basemap: BasemapId): L.TileLayer[] {
 
   if (basemap === "carto-positron") {
     const positron = L.tileLayer(
-      `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+      `https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${CARTO_KEY_QUERY}`,
       {
         maxZoom: 18,
         minZoom: 10,
@@ -200,7 +200,7 @@ function attachBasemapLayers(map: L.Map, basemap: BasemapId): L.TileLayer[] {
   }
 
   const base = L.tileLayer(
-    `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+    `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png${CARTO_KEY_QUERY}`,
     {
       maxZoom: 18,
       minZoom: 10,
@@ -216,7 +216,7 @@ function attachBasemapLayers(map: L.Map, basemap: BasemapId): L.TileLayer[] {
   }
 
   const labels = L.tileLayer(
-    `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`,
+    `https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png${CARTO_KEY_QUERY}`,
     {
       pane: "labelsPane",
       maxZoom: 18,
@@ -558,7 +558,7 @@ export default function FullMapCanvas({
         className:
           "!bg-slate-950/95 !text-white !border-2 !border-white !text-type-label !font-bold !px-2.5 !py-1 !rounded-lg !shadow-[0_4px_14px_rgba(2,6,23,0.45)]",
       })
-        .setContent(`${q.name} (${q.raw_count} titik)`)
+        .setContent(`${escapeHtml(q.name)} (${Number(q.raw_count) || 0} titik)`)
         .setLatLng([q.center.latitude, q.center.longitude]);
 
       rect.bindTooltip(label);
@@ -596,8 +596,8 @@ export default function FullMapCanvas({
           <h4 class="text-type-body font-bold text-slate-900">${escapeHtml(poi.name)}</h4>
           <p class="text-type-secondary text-slate-600 mt-1">${escapeHtml(poi.formatted_address || "Kota Bogor")}</p>
           <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-type-label">
-            <span class="font-semibold text-slate-800">${STAR_SVG}${poi.rating ?? "-"} (${poi.user_rating_count} ulasan)</span>
-            ${poi.distance_meters ? `<span class="text-slate-600 tabular-nums">${Math.round(poi.distance_meters)}m</span>` : ""}
+            <span class="font-semibold text-slate-800">${STAR_SVG}${Number.isFinite(Number(poi.rating)) ? Number(poi.rating).toFixed(1) : "-"} (${Number(poi.user_rating_count) || 0} ulasan)</span>
+            ${poi.distance_meters ? `<span class="text-slate-600 tabular-nums">${Math.round(Number(poi.distance_meters) || 0)}m</span>` : ""}
           </div>
         </div>
       `;
@@ -632,7 +632,7 @@ export default function FullMapCanvas({
             </div>
             <h4 class="text-type-body font-bold text-slate-900">${escapeHtml(anchor.name)}</h4>
             <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-type-label">
-              <span class="font-semibold text-emerald-700 tabular-nums">Jarak: ${Math.round(anchor.distance_meters)}m</span>
+              <span class="font-semibold text-emerald-700 tabular-nums">Jarak: ${Math.round(Number(anchor.distance_meters) || 0)}m</span>
               <span class="text-type-label px-2 py-0.5 rounded ${
                 anchor.within_radius
                   ? "bg-emerald-50 text-emerald-800 font-semibold"

@@ -10,8 +10,9 @@ import { ApiError } from "@/lib/api-client";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const defaultEmail = searchParams.get("email") || "user@spasi.com";
-  const token = searchParams.get("token") || "demo_reset_token";
+  const defaultEmail = (searchParams.get("email") || "").trim();
+  const token = (searchParams.get("token") || "").trim();
+  const hasValidParams = Boolean(defaultEmail && token);
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -24,6 +25,11 @@ function ResetPasswordForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    if (!hasValidParams) {
+      setErrorMessage("Tautan pemulihan kata sandi tidak lengkap atau tidak valid.");
+      return;
+    }
 
     if (password.length < 8) {
       setErrorMessage("Kata sandi minimal harus terdiri dari 8 karakter.");
@@ -54,6 +60,46 @@ function ResetPasswordForm() {
       setLoading(false);
     }
   };
+
+  if (!hasValidParams) {
+    return (
+      <div>
+        <AuthCardHeader subtitle="Atur Ulang Kata Sandi — Verifikasi tautan pemulihan akun Anda." />
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 space-y-4"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-1" strokeWidth={1.75} />
+            <div className="space-y-1">
+              <h2 className="font-display font-semibold text-type-body text-rose-900">
+                Tautan Pemulihan Tidak Valid
+              </h2>
+              <p className="font-sans text-type-body text-rose-800">
+                Token atau alamat e-mail pemulihan tidak ditemukan. Silakan ajukan tautan reset kata sandi baru.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <Link
+              href="/forgot-password"
+              className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-type-body font-semibold text-white hover:bg-accent-hover transition-colors"
+            >
+              Minta Tautan Baru
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-type-body font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+              <span>Kembali ke Masuk</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

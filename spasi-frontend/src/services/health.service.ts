@@ -1,7 +1,6 @@
-import { apiClient, ApiError } from '@/lib/api-client';
+import { API_BASE_URL, apiClient, ApiError } from '@/lib/api-client';
 import type { ServerConnectivityStatus } from '@/types/home';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 const IS_DEV = process.env.NODE_ENV === 'development';
 
 export const healthService = {
@@ -10,7 +9,7 @@ export const healthService = {
     const nowIso = new Date().toISOString();
 
     try {
-      await apiClient('/auth/me', { method: 'GET' });
+      await apiClient('/health', { method: 'GET' });
       const endTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const latency = Math.max(1, Math.round(endTime - startTime));
 

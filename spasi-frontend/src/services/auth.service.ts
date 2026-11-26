@@ -137,4 +137,24 @@ export const authService = {
       return null;
     }
   },
+
+  async updateProfile(payload: { name: string; email: string }): Promise<User> {
+    try {
+      const response = await apiClient.patch<{ data: User }>('/auth/me', payload);
+      return response.data;
+    } catch (err) {
+      if (IS_DEV && err instanceof ApiError && err.status === 0) {
+        return {
+          id: 1,
+          name: payload.name,
+          email: payload.email,
+        };
+      }
+      throw err;
+    }
+  },
+
+  isAuthenticated(): boolean {
+    return Boolean(authStorage.getToken());
+  },
 };

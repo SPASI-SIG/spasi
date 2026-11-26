@@ -1,10 +1,16 @@
 import { apiClient } from '@/lib/api-client';
+import type { RecentAnalysis } from '@/types/home';
 import type { ScanQuadrantsPayload, SpatialScanResult } from '@/types/scan';
 
 export interface ScanApiResponse {
   status: 'success' | 'error';
   message: string;
   data: SpatialScanResult;
+}
+
+export interface HistoryListApiResponse {
+  message: string;
+  data: RecentAnalysis[];
 }
 
 export interface HistoryDetailApiResponse {
@@ -32,6 +38,11 @@ export const scanService = {
       body: JSON.stringify(payload),
     });
     return res.data;
+  },
+
+  async getHistory(): Promise<RecentAnalysis[]> {
+    const res = await apiClient<HistoryListApiResponse>('/analysis/history');
+    return res.data ?? [];
   },
 
   async getAnalysisDetail(analysisId: string): Promise<SpatialScanResult | null> {
