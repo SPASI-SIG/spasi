@@ -173,15 +173,16 @@ EOT;
                 ],
                 'generationConfig' => [
                     'temperature' => 0.4,
-                    'maxOutputTokens' => 1024,
+                    'maxOutputTokens' => 1536,
                 ],
             ];
 
             $modelsToTry = array_values(array_unique(array_filter([
-                (string) config('services.gemini.model', 'gemini-2.5-flash'),
-                'gemini-2.5-flash',
-                'gemini-2.0-flash',
-                'gemini-flash-latest',
+                (string) config('services.gemini.model', 'gemini-3.5-flash-lite'),
+                'gemini-3.5-flash-lite',
+                'gemini-flash-lite-latest',
+                'gemini-3.1-flash-lite',
+                'gemini-3-flash-preview',
             ])));
 
             foreach ($modelsToTry as $model) {
@@ -193,11 +194,21 @@ EOT;
 
                     if ($response->successful()) {
                         $result = $response->json();
-                        $candidateText = $result['candidates'][0]['content']['parts'][0]['text'] ?? null;
-                        if ($candidateText) {
+                        $parts = $result['candidates'][0]['content']['parts'] ?? [];
+                        $textSegments = [];
+                        foreach ($parts as $part) {
+                            if (empty($part['thought']) && isset($part['text']) && is_string($part['text'])) {
+                                $textSegments[] = $part['text'];
+                            }
+                        }
+                        $candidateText = trim(implode("\n", $textSegments));
+                        if ($candidateText !== '') {
                             $aiText = $candidateText;
                             break;
                         }
+                        Log::warning("Gemini returned empty text on model {$model}: " . $response->body());
+                    } else {
+                        Log::warning("Gemini API HTTP {$response->status()} on model {$model}: " . $response->body());
                     }
                 } catch (\Throwable $e) {
                     Log::warning("Gemini attempt failed on model {$model}: " . $e->getMessage());
